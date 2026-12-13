@@ -6662,11 +6662,12 @@
       "type": "integer"
      },
      "method": {
-      "description": "Solver method: vbd is vertex block descent, implicit is implicit Euler with conjugate gradient, auto (the default) uses vbd when the garment has seams or links and implicit otherwise. Naming vbd or implicit pins the choice.",
+      "description": "Solver method: vbd is vertex block descent, implicit is implicit Euler with conjugate gradient, neural is the learned optimizer (NeDO) minimising the same implicit Euler step, with iterations per substep as its budget; it needs its model downloaded (model_download) and runs implicit until then. auto (the default) uses vbd when the garment has seams or links and implicit otherwise. Naming a method pins the choice.",
       "enum": [
        "auto",
        "vbd",
-       "implicit"
+       "implicit",
+       "neural"
       ],
       "type": "string"
      },
@@ -13875,5 +13876,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.34.1"
+ "version": "0.35.0"
 }

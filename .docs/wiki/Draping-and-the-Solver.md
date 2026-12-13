@@ -8,6 +8,7 @@ The drape runs the cloth simulation on the placed panels around the body. The Ru
 | --- | --- |
 | `native/crates/ffb-sim/src/` | the model, vertex block descent (VBD), the implicit solver (`implicit/`), contact, self collision, energy |
 | `native/crates/ffb-gpu/src/` | the GPU solver (`vbd.wgsl`, `contact.wgsl`) |
+| `native/crates/ffb-neural/src/`, `ffb-sim/src/neural.rs` | the neural method: the network, its checkpoint reader, and the step that drives it |
 | `native/crates/ffb-mesh/src/` | constrained Delaunay meshing at the particle distance |
 | `native/crates/ffb-commands/src/sim_cmds/` | `sim_` and `pin_` commands, wind, grab, pinch |
 | `frontend/src/workspace/drape/` | the Drape bar, simulation panel, pins, panel states |
@@ -31,6 +32,19 @@ The drape runs the cloth simulation on the placed panels around the body. The Ru
 | final | 12 x 25, self contact on | 6 substeps, 3 Newton iterations, self contact on |
 
 Other fields: `time_step` (1/240 to 1/15 s), `gravity`, `friction`, `collision_thickness`, `skin_offset`, `air_damping`, `self_collision`, and the closing phase (`close_frames`, `close_gap`, `seam_boost`) that starts a drape with stiffened seams, reduced gravity and strong damping so seams shut before the cloth falls.
+
+## Neural method
+
+`sim_settings` with `method` `neural` runs the Neural Deformable Optimizer (NeDO, NVIDIA and Dalian University of Technology): a small graph network (113,574 parameters, crate `ffb-neural`) that reads the gradient of the same implicit Euler step the Implicit method solves, plus its own last gradient and step, and proposes the next step for every vertex. `iterations` is its budget per substep: more iterations, closer to the converged answer. Body contact is a penalty in the gradient and every step is projected out of the body; self contact by truncation follows in 0.37.0.
+
+| Preset | Neural (substeps by iterations) |
+| --- | --- |
+| fast | 10 x 5 |
+| normal | 10 x 10 |
+| quality | 10 x 20, self contact on |
+| final | 10 x 30, self contact on |
+
+Ten substeps at 30 frames per second is a step of 1/300 s, the step the model was trained at. The model is not included: choose Download model in the Solver section, or [[Models]]. Until it is there, the method runs Implicit and the state's `neural.error` says why. Measured on a hanging square on two shared CPU cores: 30 iterations match the converged stretch exactly and sit within 2 mm on average of the converged positions; the CPU path costs about 15 microseconds per vertex per iteration, so it is for checking and small pieces, and the GPU path (0.38.0) is where the speed comes from.
 
 ## Auto method
 

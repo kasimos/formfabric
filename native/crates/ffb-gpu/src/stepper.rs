@@ -26,7 +26,7 @@ impl AnyStepper {
             return (AnyStepper::cpu(cloth, params), "cpu".to_string());
         }
         if params.method != Method::Vbd {
-            return (AnyStepper::cpu(cloth, params), "cpu (gpu path is vbd only)".to_string());
+            return (AnyStepper::cpu(cloth, params), if params.method == Method::Neural { "cpu (the neural solver runs on the cpu until its gpu path lands)" } else { "cpu (gpu path is vbd only)" }.to_string());
         }
         if !crate::available() {
             return (AnyStepper::cpu(cloth, params), "cpu (no gpu adapter)".to_string());
@@ -42,6 +42,20 @@ impl AnyStepper {
 
     pub fn is_gpu(&self) -> bool {
         matches!(self, AnyStepper::Gpu(_))
+    }
+
+    pub fn neural_residual(&self) -> Option<f32> {
+        match self {
+            AnyStepper::Cpu(s) => s.neural_residual(),
+            AnyStepper::Gpu(_) => None,
+        }
+    }
+
+    pub fn neural_error(&self) -> Option<&str> {
+        match self {
+            AnyStepper::Cpu(s) => s.neural_error(),
+            AnyStepper::Gpu(_) => None,
+        }
     }
 
     pub fn accepts(&self, params: &Params) -> bool {

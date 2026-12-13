@@ -126,6 +126,11 @@ impl State {
     }
 }
 
+pub(crate) fn gradient(s: &Solver, st: &mut State, h: f64, nl: crate::energy::NonLinear) {
+    st.cons.clear();
+    assemble::assemble(s, st, h, nl, false);
+}
+
 impl Solver {
     pub(crate) fn step_implicit(&mut self) -> StepStats {
         #[cfg(not(target_arch = "wasm32"))]
