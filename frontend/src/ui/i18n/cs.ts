@@ -1083,4 +1083,8 @@ export const cs: Record<string, string> = {
   "Downloading the model: {pct}%": "Stahování modelu: {pct} %",
   "Model ready: {name}, {license}.": "Model je připraven: {name}, {license}.",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Metoda Neural potřebuje svůj model, {size} KB z {source}. Do té doby simulace běží metodou Implicitní.",
+  "Handles": "Úchyty",
+  "Drag a hand, foot or the head in the 3D View.": "Táhněte ruku, chodidlo nebo hlavu ve 3D pohledu.",
+  "Mirror left to right": "Zrcadlit zleva doprava",
+  "Mirror right to left": "Zrcadlit zprava doleva",
 };

@@ -1083,4 +1083,8 @@ export const ja: Record<string, string> = {
   "Downloading the model: {pct}%": "モデルをダウンロード中: {pct}%",
   "Model ready: {name}, {license}.": "モデルの準備完了: {name}、{license}。",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Neural 方式にはモデルが必要です（{source} から {size} KB）。それまではシミュレーションは陰解法で実行されます。",
+  "Handles": "ハンドル",
+  "Drag a hand, foot or the head in the 3D View.": "3Dビューで手、足、頭をドラッグします。",
+  "Mirror left to right": "左を右にミラー",
+  "Mirror right to left": "右を左にミラー",
 };

@@ -1083,4 +1083,8 @@ export const ptBR: Record<string, string> = {
   "Downloading the model: {pct}%": "Baixando o modelo: {pct}%",
   "Model ready: {name}, {license}.": "Modelo pronto: {name}, {license}.",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "O método Neural precisa do seu modelo, {size} KB de {source}. Até lá, a simulação usa Implícito.",
+  "Handles": "Alças",
+  "Drag a hand, foot or the head in the 3D View.": "Arraste uma mão, um pé ou a cabeça na Visualização 3D.",
+  "Mirror left to right": "Espelhar da esquerda para a direita",
+  "Mirror right to left": "Espelhar da direita para a esquerda",
 };

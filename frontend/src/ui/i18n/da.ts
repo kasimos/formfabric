@@ -1083,4 +1083,8 @@ export const da: Record<string, string> = {
   "Downloading the model: {pct}%": "Henter modellen: {pct} %",
   "Model ready: {name}, {license}.": "Modellen er klar: {name}, {license}.",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Metoden Neural skal bruge sin model, {size} KB fra {source}. Indtil da kører simuleringen med Implicit.",
+  "Handles": "Håndtag",
+  "Drag a hand, foot or the head in the 3D View.": "Træk en hånd, en fod eller hovedet i 3D-visningen.",
+  "Mirror left to right": "Spejl venstre til højre",
+  "Mirror right to left": "Spejl højre til venstre",
 };

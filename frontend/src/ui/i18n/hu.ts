@@ -1083,4 +1083,8 @@ export const hu: Record<string, string> = {
   "Downloading the model: {pct}%": "A modell letöltése: {pct}%",
   "Model ready: {name}, {license}.": "A modell kész: {name}, {license}.",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "A Neural módszernek szüksége van a modelljére ({size} KB innen: {source}). Addig a szimuláció az Implicit módszerrel fut.",
+  "Handles": "Fogantyúk",
+  "Drag a hand, foot or the head in the 3D View.": "Húzzon egy kezet, lábfejet vagy a fejet a 3D nézetben.",
+  "Mirror left to right": "Tükrözés balról jobbra",
+  "Mirror right to left": "Tükrözés jobbról balra",
 };

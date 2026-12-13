@@ -1083,4 +1083,8 @@ export const id: Record<string, string> = {
   "Downloading the model: {pct}%": "Mengunduh model: {pct}%",
   "Model ready: {name}, {license}.": "Model siap: {name}, {license}.",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Metode Neural memerlukan modelnya, {size} KB dari {source}. Sampai saat itu simulasi berjalan dengan Implisit.",
+  "Handles": "Pegangan",
+  "Drag a hand, foot or the head in the 3D View.": "Seret tangan, kaki, atau kepala di Tampilan 3D.",
+  "Mirror left to right": "Cerminkan kiri ke kanan",
+  "Mirror right to left": "Cerminkan kanan ke kiri",
 };

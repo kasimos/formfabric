@@ -1083,4 +1083,8 @@ export const hi: Record<string, string> = {
   "Downloading the model: {pct}%": "मॉडल डाउनलोड हो रहा है: {pct}%",
   "Model ready: {name}, {license}.": "मॉडल तैयार है: {name}, {license}.",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Neural विधि को अपना मॉडल चाहिए, {source} से {size} KB। तब तक सिमुलेशन अंतर्निहित से चलता है।",
+  "Handles": "हैंडल",
+  "Drag a hand, foot or the head in the 3D View.": "3D व्यू में हाथ, पैर या सिर को खींचें।",
+  "Mirror left to right": "बाएँ को दाएँ पर मिरर करें",
+  "Mirror right to left": "दाएँ को बाएँ पर मिरर करें",
 };

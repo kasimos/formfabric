@@ -1083,4 +1083,8 @@ export const it: Record<string, string> = {
   "Downloading the model: {pct}%": "Download del modello: {pct}%",
   "Model ready: {name}, {license}.": "Modello pronto: {name}, {license}.",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Il metodo Neural ha bisogno del suo modello, {size} KB da {source}. Fino ad allora la simulazione usa Implicito.",
+  "Handles": "Maniglie",
+  "Drag a hand, foot or the head in the 3D View.": "Trascina una mano, un piede o la testa nella vista 3D.",
+  "Mirror left to right": "Specchia da sinistra a destra",
+  "Mirror right to left": "Specchia da destra a sinistra",
 };

@@ -1083,4 +1083,8 @@ export const srLatn: Record<string, string> = {
   "Downloading the model: {pct}%": "Preuzimanje modela: {pct}%",
   "Model ready: {name}, {license}.": "Model je spreman: {name}, {license}.",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Metodi Neural je potreban njen model, {size} KB sa {source}. Do tada simulacija radi metodom Implicitni.",
+  "Handles": "Ručice",
+  "Drag a hand, foot or the head in the 3D View.": "Prevucite šaku, stopalo ili glavu u 3D prikazu.",
+  "Mirror left to right": "Preslikaj levo na desno",
+  "Mirror right to left": "Preslikaj desno na levo",
 };

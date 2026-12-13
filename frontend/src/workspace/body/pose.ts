@@ -2,7 +2,8 @@ import { el, q, setDisabled } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import type { Ctx } from './ctx';
 import { MAIN_JOINTS, type JointInfo } from './types';
-import { label, selectRow, slideRow, type SelectRow, type SlideRow } from './widgets';
+import { poseMode, setPoseMode } from './posemode';
+import { label, selectRow, slideRow, titled, type SelectRow, type SlideRow } from './widgets';
 
 const POSES: Array<[string, string]> = [['rest', 'Rest pose'], ['A', 'A pose'], ['T', 'T pose']];
 const AXES = ['X', 'Y', 'Z'];
@@ -30,6 +31,8 @@ export class PoseSection {
   private readonly joint: SelectRow;
   private readonly sliders: SlideRow[] = [];
   private readonly reset: HTMLButtonElement;
+  private readonly handles: HTMLButtonElement;
+  private readonly mirrors: HTMLButtonElement[] = [];
   private names: string[] = [];
   private current = '';
 
@@ -56,7 +59,33 @@ export class PoseSection {
     label(this.reset.children[1] as HTMLElement, 'Reset');
     this.reset.addEventListener('click', (e) => { this.zero(); if (e.detail > 0) this.reset.blur(); });
     actions.appendChild(this.reset);
+    this.handles = el<HTMLButtonElement>(`<button class="ff-btn ff-bd-toggle" type="button" aria-pressed="false" disabled>${icon('pose', 14)}<span></span></button>`);
+    label(this.handles.children[1] as HTMLElement, 'Handles');
+    titled(this.handles, 'Drag a hand, foot or the head in the 3D View.');
+    this.handles.addEventListener('click', (e) => { this.toggleHandles(); if (e.detail > 0) this.handles.blur(); });
+    actions.appendChild(this.handles);
     host.appendChild(actions);
+    const mirrors = el('<div class="ff-bd-actions"></div>');
+    for (const [side, key] of [['left', 'Mirror left to right'], ['right', 'Mirror right to left']] as const) {
+      const b = el<HTMLButtonElement>(`<button class="ff-btn" type="button" disabled>${icon('tMirror', 14)}<span></span></button>`);
+      label(b.children[1] as HTMLElement, key);
+      b.addEventListener('click', (e) => { void this.ctx.store.run('body.pose', { id: this.ctx.selected()?.id, mirror: side }); if (e.detail > 0) b.blur(); });
+      mirrors.appendChild(b);
+      this.mirrors.push(b);
+    }
+    host.appendChild(mirrors);
+  }
+
+  private toggleHandles(): void {
+    const body = this.ctx.selected();
+    setPoseMode(!poseMode.on && !!body, body?.id ?? null);
+    this.paintHandles();
+  }
+
+  private paintHandles(): void {
+    const on = poseMode.on;
+    this.handles.classList.toggle('is-on', on);
+    if (this.handles.getAttribute('aria-pressed') !== String(on)) this.handles.setAttribute('aria-pressed', String(on));
   }
 
   private zero(): void {
@@ -98,6 +127,10 @@ export class PoseSection {
     this.joint.disable(off);
     for (const s of this.sliders) s.disable(off);
     setDisabled(this.reset, off);
+    setDisabled(this.handles, !body);
+    for (const b of this.mirrors) setDisabled(b, off);
+    if (poseMode.on) setPoseMode(!!body, body?.id ?? null);
+    this.paintHandles();
     this.paint();
   }
 }

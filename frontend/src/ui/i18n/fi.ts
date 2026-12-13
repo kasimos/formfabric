@@ -1083,4 +1083,8 @@ export const fi: Record<string, string> = {
   "Downloading the model: {pct}%": "Ladataan mallia: {pct} %",
   "Model ready: {name}, {license}.": "Malli on valmis: {name}, {license}.",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Neural-menetelmä tarvitsee mallinsa, {size} kt lähteestä {source}. Siihen asti simulaatio käyttää menetelmää Implisiittinen.",
+  "Handles": "Kahvat",
+  "Drag a hand, foot or the head in the 3D View.": "Vedä kättä, jalkaa tai päätä 3D-näkymässä.",
+  "Mirror left to right": "Peilaa vasemmalta oikealle",
+  "Mirror right to left": "Peilaa oikealta vasemmalle",
 };

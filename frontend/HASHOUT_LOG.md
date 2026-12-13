@@ -479,3 +479,10 @@ From the owner's test run (fixes made on v0.18.0, landed by hand on v0.23.0).
 
 - `engine/models.ts`: the models routes through the window's own `fetch` wrapper, which adds the window key to `/api/` requests.
 - `workspace/drape/simpanel.ts`: Method gains Neural (NeDO). Its block (Iterations, the model line, Download model) is one element shown only for that method; the model line polls every 500 ms while a download runs and stops when it ends. The model's licence note comes from the service in English, like the assistant's answers.
+
+### v0.39.0
+
+- `workspace/body/posemode.ts`: one shared switch, on and the body id, with listeners; the Poses section's Handles button sets it and follows the selected body.
+- `workspace/view3d/posehandles.ts`: draws on the existing overlay canvas only (the skeleton lines through the body and a ring per handle), so turning it on never rebuilds the 3D scene. A drag opens `pattern.begin_drag`, moves the handle in the plane through it facing the camera, keeps one `body.pose` request in flight with the latest point waiting (no queue), refreshes the joints from each reply, and closes with `pattern.end_drag` after the last request, so one drag is one undo step.
+- `view3d/index.ts`: a `pose` drag mode ahead of tools, grab and the gizmo; hover shows the grab cursor over a ring.
+- Checked in the window (headless Chrome, software GL): the hand followed to within 1 px of the release point, all five rings drawn on every move, two undos (mirror, then the drag) returned every ring within 0.5 px; again with the CPU throttled 4x and 150 ms latency: the same, 24 moves in 11.8 s.
