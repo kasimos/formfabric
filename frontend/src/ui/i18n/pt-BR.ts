@@ -1080,4 +1080,7 @@ export const ptBR: Record<string, string> = {
   "Zoom In": "Aumentar zoom",
   "Zoom Out": "Diminuir zoom",
   "Actual Size": "Tamanho real",
+  "Downloading the model: {pct}%": "Baixando o modelo: {pct}%",
+  "Model ready: {name}, {license}.": "Modelo pronto: {name}, {license}.",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "O método Neural precisa do seu modelo, {size} KB de {source}. Até lá, a simulação usa Implícito.",
 };

@@ -1080,4 +1080,7 @@ export const ko: Record<string, string> = {
   "Zoom In": "확대",
   "Zoom Out": "축소",
   "Actual Size": "실제 크기",
+  "Downloading the model: {pct}%": "모델 다운로드 중: {pct}%",
+  "Model ready: {name}, {license}.": "모델 준비 완료: {name}, {license}.",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Neural 방식에는 모델이 필요합니다({source}에서 {size} KB). 그때까지 시뮬레이션은 암시적으로 실행됩니다.",
 };

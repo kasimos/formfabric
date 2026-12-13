@@ -1080,4 +1080,7 @@ export const id: Record<string, string> = {
   "Zoom In": "Perbesar",
   "Zoom Out": "Perkecil",
   "Actual Size": "Ukuran Sebenarnya",
+  "Downloading the model: {pct}%": "Mengunduh model: {pct}%",
+  "Model ready: {name}, {license}.": "Model siap: {name}, {license}.",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Metode Neural memerlukan modelnya, {size} KB dari {source}. Sampai saat itu simulasi berjalan dengan Implisit.",
 };

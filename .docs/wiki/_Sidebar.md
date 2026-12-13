@@ -12,6 +12,7 @@
 
 **Simulating**
 - [[Draping-and-the-Solver]]
+- [[Models]]
 - [[3D-Editing]]
 - [[Animation]]
 

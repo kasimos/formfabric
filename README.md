@@ -51,7 +51,7 @@
 
 - **Sewing patterns.** Flat panels carry seams, darts, grain lines and notches, with a live seam check in millimetres.
 - **Exact drafting.** Draw panels in millimetres with numeric input, seam allowance and DXF-AAMA exchange.
-- **Cloth simulation.** Fast, normal, quality and final presets, with pins, wind and body collision with skin offset.
+- **Cloth simulation.** Fast, normal, quality and final presets, with pins, wind and body collision with skin offset. A third solver, Neural, runs NVIDIA & Dalian University of Technology's NeDO learned optimizer; its model is a one-click download, never bundled.
 - **Real bodies.** Drape on CC0 MPFB2 bodies or a Basic Form, then refit and re-drape as the pattern changes.
 - **Finishing details.** Zippers, buttons, topstitch, piping, elastic, pleats and gather.
 - **Animation.** A timeline with motion import and retargeting, recorded caches in layers, and keys for wind, fabric values and pins.

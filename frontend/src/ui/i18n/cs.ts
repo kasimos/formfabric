@@ -1080,4 +1080,7 @@ export const cs: Record<string, string> = {
   "Zoom In": "Přiblížit",
   "Zoom Out": "Oddálit",
   "Actual Size": "Skutečná velikost",
+  "Downloading the model: {pct}%": "Stahování modelu: {pct} %",
+  "Model ready: {name}, {license}.": "Model je připraven: {name}, {license}.",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Metoda Neural potřebuje svůj model, {size} KB z {source}. Do té doby simulace běží metodou Implicitní.",
 };

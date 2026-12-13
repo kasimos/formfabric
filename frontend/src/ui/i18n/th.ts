@@ -1080,4 +1080,7 @@ export const th: Record<string, string> = {
   "Zoom In": "ซูมเข้า",
   "Zoom Out": "ซูมออก",
   "Actual Size": "ขนาดจริง",
+  "Downloading the model: {pct}%": "กำลังดาวน์โหลดโมเดล: {pct}%",
+  "Model ready: {name}, {license}.": "โมเดลพร้อมแล้ว: {name}, {license}",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "วิธี Neural ต้องใช้โมเดลของตัวเอง ขนาด {size} KB จาก {source} ระหว่างนี้การจำลองจะใช้แบบโดยนัย",
 };

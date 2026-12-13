@@ -474,3 +474,8 @@ From the owner's test run (fixes made on v0.18.0, landed by hand on v0.23.0).
 ### v0.34.2
 
 - `index.html` linked `/src/styles/dock.css`, which does not exist: the dock stylesheet is `src/dock/dock.css`, imported by `app.ts`. The link stayed in every build as a 404 on each start; it is gone.
+
+### v0.36.0
+
+- `engine/models.ts`: the models routes through the window's own `fetch` wrapper, which adds the window key to `/api/` requests.
+- `workspace/drape/simpanel.ts`: Method gains Neural (NeDO). Its block (Iterations, the model line, Download model) is one element shown only for that method; the model line polls every 500 ms while a download runs and stops when it ends. The model's licence note comes from the service in English, like the assistant's answers.

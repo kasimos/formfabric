@@ -1080,4 +1080,7 @@ export const zhTW: Record<string, string> = {
   "Zoom In": "放大",
   "Zoom Out": "縮小",
   "Actual Size": "實際大小",
+  "Downloading the model: {pct}%": "正在下載模型：{pct}%",
+  "Model ready: {name}, {license}.": "模型已就緒：{name}，{license}。",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Neural 方法需要它的模型（來自 {source}，{size} KB）。在此之前，模擬使用隱式方法。",
 };

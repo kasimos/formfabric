@@ -1080,4 +1080,7 @@ export const ja: Record<string, string> = {
   "Zoom In": "拡大",
   "Zoom Out": "縮小",
   "Actual Size": "実際のサイズ",
+  "Downloading the model: {pct}%": "モデルをダウンロード中: {pct}%",
+  "Model ready: {name}, {license}.": "モデルの準備完了: {name}、{license}。",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Neural 方式にはモデルが必要です（{source} から {size} KB）。それまではシミュレーションは陰解法で実行されます。",
 };

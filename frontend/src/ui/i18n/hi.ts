@@ -1080,4 +1080,7 @@ export const hi: Record<string, string> = {
   "Zoom In": "ज़ूम इन",
   "Zoom Out": "ज़ूम आउट",
   "Actual Size": "वास्तविक आकार",
+  "Downloading the model: {pct}%": "मॉडल डाउनलोड हो रहा है: {pct}%",
+  "Model ready: {name}, {license}.": "मॉडल तैयार है: {name}, {license}.",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Neural विधि को अपना मॉडल चाहिए, {source} से {size} KB। तब तक सिमुलेशन अंतर्निहित से चलता है।",
 };

@@ -1080,4 +1080,7 @@ export const uk: Record<string, string> = {
   "Zoom In": "Збільшити",
   "Zoom Out": "Зменшити",
   "Actual Size": "Фактичний розмір",
+  "Downloading the model: {pct}%": "Завантаження моделі: {pct}%",
+  "Model ready: {name}, {license}.": "Модель готова: {name}, {license}.",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Методу Neural потрібна його модель, {size} КБ з {source}. Доти симуляція працює методом Неявний.",
 };

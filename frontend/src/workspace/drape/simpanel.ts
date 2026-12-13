@@ -1,3 +1,4 @@
+import { downloadModel, fetchModels } from '../../engine/models';
 import { call, onEngineChanged } from '../../engine/service';
 import { patchList, setDisabled, setHidden, setStyleVar, setText } from '../../ui/dom';
 import { onLanguage, t } from '../../ui/i18n';
@@ -13,13 +14,13 @@ interface BodyRow {
 }
 
 interface SettingsReply {
-  params?: { method?: string; untangle?: string };
+  params?: { method?: string; untangle?: string; iterations?: number };
   device?: { requested?: string; active?: string; gpu_available?: boolean; message?: string };
 }
 
 const KINDS: Array<[string, string]> = [['directional', 'Directional'], ['radial', 'Radial']];
 const METHODS: Array<[string, string]> = [['auto', 'Auto'], ['blend', 'Blend'], ['sweep', 'Sweep'], ['redrape', 'Redrape']];
-const SOLVERS: Array<[string, string]> = [['vbd', 'VBD'], ['implicit', 'Implicit']];
+const SOLVERS: Array<[string, string]> = [['vbd', 'VBD'], ['implicit', 'Implicit'], ['neural', 'Neural (NeDO)']];
 const DEVICES: Array<[string, string]> = [['cpu', 'CPU'], ['gpu', 'GPU']];
 const UNTANGLES: Array<[string, string]> = [['off', 'Off'], ['normal', 'Normal'], ['flipped', 'Flipped normal']];
 const REFIT_TOTAL = 80;
@@ -53,6 +54,11 @@ export class SimPanel {
   private readonly device: ReturnType<typeof selectField>;
   private readonly untangle: ReturnType<typeof selectField>;
   private readonly note: HTMLElement;
+  private readonly iters: Field<number>;
+  private readonly neural: HTMLElement;
+  private readonly modelText: HTMLElement;
+  private readonly modelButton: HTMLButtonElement;
+  private modelPoll = 0;
   private wind: WindJson | null = null;
   private bodies: BodyRow[] = [];
   private gpu = false;
@@ -102,11 +108,22 @@ export class SimPanel {
 
     this.secSolver = this.section('Solver');
     const sbody = this.secSolver.querySelector('.ffd-sec') as HTMLElement;
-    this.solver = selectField('Method', SOLVERS, 'implicit', (v) => void this.sendSettings({ method: v }));
+    this.solver = selectField('Method', SOLVERS, 'implicit', (v) => {
+      setHidden(this.neural, v !== 'neural');
+      if (v === 'neural') void this.refreshModel();
+      void this.sendSettings({ method: v });
+    });
     this.device = selectField('Device', DEVICES, 'cpu', (v) => void this.sendSettings({ device: v }));
     this.untangle = selectField('Untangle', UNTANGLES, 'off', (v) => void this.sendSettings({ untangle: v }));
     this.note = document.createElement('div');
-    sbody.append(this.solver.root, this.device.root, this.untangle.root, this.note);
+    this.iters = sliderField({ english: 'Iterations', min: 1, max: 60, step: 1, value: 10, fmt: (v) => String(Math.round(v)), commit: (v) => void this.sendSettings({ iterations: Math.round(v) }), row: true });
+    this.modelText = document.createElement('div');
+    this.modelText.className = 'ffd-note';
+    this.modelButton = button('Download model', () => void this.downloadModel());
+    this.neural = document.createElement('div');
+    this.neural.append(this.iters.root, this.modelText, this.modelButton);
+    setHidden(this.neural, true);
+    sbody.append(this.solver.root, this.neural, this.device.root, this.untangle.root, this.note);
 
     this.secShell = this.section('Fit shell');
     const hbody = this.secShell.querySelector('.ffd-sec') as HTMLElement;
@@ -184,10 +201,38 @@ export class SimPanel {
     this.sendWind({ direction: v });
   }
 
+  private async refreshModel(): Promise<void> {
+    try {
+      const m = (await fetchModels()).models[0];
+      const job = m.download;
+      const running = job.state === 'running';
+      let text: string;
+      if (m.present) text = t('Model ready: {name}, {license}.').replace('{name}', m.title).replace('{license}', m.license);
+      else if (running) text = t('Downloading the model: {pct}%').replace('{pct}', String(Math.floor((100 * job.done) / Math.max(1, job.total))));
+      else if (job.state === 'failed' && job.error) text = job.error;
+      else text = `${t('The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.').replace('{size}', String(Math.round(m.bytes / 1024))).replace('{source}', m.source)} ${m.note}`;
+      setText(this.modelText, text);
+      setHidden(this.modelButton, m.present);
+      setDisabled(this.modelButton, running);
+      window.clearTimeout(this.modelPoll);
+      if (running) this.modelPoll = window.setTimeout(() => void this.refreshModel(), 500);
+    } catch (err) { fail(err); }
+  }
+
+  private async downloadModel(): Promise<void> {
+    try {
+      await downloadModel();
+      await this.refreshModel();
+    } catch (err) { fail(err); }
+  }
+
   private async refreshSettings(): Promise<void> {
     try {
       const r = await call<SettingsReply>('sim.settings', {});
       this.solver.set(r.params?.method ?? 'implicit');
+      this.iters.set(r.params?.iterations ?? 10);
+      setHidden(this.neural, r.params?.method !== 'neural');
+      if (r.params?.method === 'neural') void this.refreshModel();
       this.untangle.set(r.params?.untangle ?? 'off');
       this.gpu = r.device?.gpu_available === true;
       this.device.set(r.device?.active ?? 'cpu');

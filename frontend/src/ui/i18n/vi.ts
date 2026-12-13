@@ -1080,4 +1080,7 @@ export const vi: Record<string, string> = {
   "Zoom In": "Phóng to",
   "Zoom Out": "Thu nhỏ",
   "Actual Size": "Kích thước thật",
+  "Downloading the model: {pct}%": "Đang tải mô hình: {pct}%",
+  "Model ready: {name}, {license}.": "Mô hình đã sẵn sàng: {name}, {license}.",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Phương pháp Neural cần mô hình của nó, {size} KB từ {source}. Cho đến lúc đó, mô phỏng chạy bằng Ẩn.",
 };
