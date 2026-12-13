@@ -1080,4 +1080,7 @@ export const fi: Record<string, string> = {
   "Zoom In": "Lähennä",
   "Zoom Out": "Loitonna",
   "Actual Size": "Todellinen koko",
+  "Downloading the model: {pct}%": "Ladataan mallia: {pct} %",
+  "Model ready: {name}, {license}.": "Malli on valmis: {name}, {license}.",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Neural-menetelmä tarvitsee mallinsa, {size} kt lähteestä {source}. Siihen asti simulaatio käyttää menetelmää Implisiittinen.",
 };

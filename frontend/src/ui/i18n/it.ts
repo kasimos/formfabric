@@ -1080,4 +1080,7 @@ export const it: Record<string, string> = {
   "Zoom In": "Ingrandisci",
   "Zoom Out": "Riduci",
   "Actual Size": "Dimensioni reali",
+  "Downloading the model: {pct}%": "Download del modello: {pct}%",
+  "Model ready: {name}, {license}.": "Modello pronto: {name}, {license}.",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Il metodo Neural ha bisogno del suo modello, {size} KB da {source}. Fino ad allora la simulazione usa Implicito.",
 };

@@ -1080,4 +1080,7 @@ export const el: Record<string, string> = {
   "Zoom In": "Μεγέθυνση",
   "Zoom Out": "Σμίκρυνση",
   "Actual Size": "Πραγματικό μέγεθος",
+  "Downloading the model: {pct}%": "Λήψη του μοντέλου: {pct}%",
+  "Model ready: {name}, {license}.": "Το μοντέλο είναι έτοιμο: {name}, {license}.",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Η μέθοδος Neural χρειάζεται το μοντέλο της, {size} KB από {source}. Μέχρι τότε η προσομοίωση τρέχει με Πεπλεγμένος.",
 };

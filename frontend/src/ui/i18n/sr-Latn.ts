@@ -1080,4 +1080,7 @@ export const srLatn: Record<string, string> = {
   "Zoom In": "Uvećaj",
   "Zoom Out": "Umanji",
   "Actual Size": "Stvarna veličina",
+  "Downloading the model: {pct}%": "Preuzimanje modela: {pct}%",
+  "Model ready: {name}, {license}.": "Model je spreman: {name}, {license}.",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Metodi Neural je potreban njen model, {size} KB sa {source}. Do tada simulacija radi metodom Implicitni.",
 };

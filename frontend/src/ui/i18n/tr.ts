@@ -1080,4 +1080,7 @@ export const tr: Record<string, string> = {
   "Zoom In": "Yakınlaştır",
   "Zoom Out": "Uzaklaştır",
   "Actual Size": "Gerçek Boyut",
+  "Downloading the model: {pct}%": "Model indiriliyor: %{pct}",
+  "Model ready: {name}, {license}.": "Model hazır: {name}, {license}.",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Neural yönteminin modeline ihtiyacı var, {source} kaynağından {size} KB. O zamana kadar simülasyon Kapalı yöntemiyle çalışır.",
 };

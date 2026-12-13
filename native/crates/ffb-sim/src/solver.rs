@@ -44,6 +44,8 @@ pub struct Solver {
     hst: Vec<(f64, f64)>,
     tst: Vec<TriState>,
     pub(crate) imp: Option<Box<crate::implicit::State>>,
+    pub(crate) neu: Option<Box<crate::neural::State>>,
+    pub(crate) neu_error: Option<String>,
     link_base: Vec<f64>,
     vprof: [f64; 6],
     pre_buf: Vec<DVec3>,
@@ -183,6 +185,8 @@ impl Solver {
             hst: Vec::new(),
             tst: Vec::new(),
             imp: None,
+            neu: None,
+            neu_error: None,
             link_base: Vec::new(),
             vprof: [0.0; 6],
             pre_buf: Vec::new(),
@@ -511,6 +515,9 @@ impl Solver {
     pub fn step(&mut self) -> StepStats {
         if self.params.method == crate::Method::Implicit {
             return self.step_implicit();
+        }
+        if self.params.method == crate::Method::Neural {
+            return self.step_neural();
         }
         #[cfg(not(target_arch = "wasm32"))]
         let t0 = std::time::Instant::now();

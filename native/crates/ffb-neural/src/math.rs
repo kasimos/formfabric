@@ -22,14 +22,23 @@ pub(crate) fn soft_clip(x: f32) -> f32 {
     10.0 * (x / 10.0).tanh()
 }
 
-pub(crate) fn linear(w: &[f32], b: &[f32], input: &[f32], out: &mut [f32]) {
-    let n_in = input.len();
-    for (o, (row, bias)) in out.iter_mut().zip(w.chunks_exact(n_in).zip(b)) {
-        let mut acc = *bias;
-        for (a, x) in row.iter().zip(input) {
-            acc += a * x;
+pub(crate) fn transpose(w: &[f32], rows: usize, cols: usize) -> Vec<f32> {
+    let mut t = vec![0.0f32; w.len()];
+    for r in 0..rows {
+        for c in 0..cols {
+            t[c * rows + r] = w[r * cols + c];
         }
-        *o = acc;
+    }
+    t
+}
+
+pub(crate) fn linear(wt: &[f32], b: &[f32], input: &[f32], out: &mut [f32]) {
+    let n_out = out.len();
+    out.copy_from_slice(&b[..n_out]);
+    for (x, col) in input.iter().zip(wt.chunks_exact(n_out)) {
+        for (o, w) in out.iter_mut().zip(col) {
+            *o += x * w;
+        }
     }
 }
 

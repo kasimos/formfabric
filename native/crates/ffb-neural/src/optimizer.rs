@@ -35,6 +35,7 @@ pub fn free_rms(g: &[[f32; 3]], pinned: &[bool]) -> f32 {
     (peak * (ms as f32).max(tiny).sqrt()).max(tiny)
 }
 
+#[derive(Debug, Clone)]
 pub struct Optimizer {
     pub net: Network,
     pub graph: MeshGraph,

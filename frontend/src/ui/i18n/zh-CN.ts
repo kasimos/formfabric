@@ -1080,4 +1080,7 @@ export const zhCN: Record<string, string> = {
   "Zoom In": "放大",
   "Zoom Out": "缩小",
   "Actual Size": "实际大小",
+  "Downloading the model: {pct}%": "正在下载模型：{pct}%",
+  "Model ready: {name}, {license}.": "模型已就绪：{name}，{license}。",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Neural 方法需要它的模型（来自 {source}，{size} KB）。在此之前，模拟使用隐式方法。",
 };

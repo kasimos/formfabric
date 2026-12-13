@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version v0.35.0" src="https://img.shields.io/badge/version-v0.35.0-f97316?style=flat-square">
+  <img alt="version v0.36.0" src="https://img.shields.io/badge/version-v0.36.0-f97316?style=flat-square">
   <img alt="Rust 1.99" src="https://img.shields.io/badge/Rust-1.99-000000?style=flat-square&logo=rust&logoColor=white">
   <img alt="TypeScript and Vite" src="https://img.shields.io/badge/TypeScript-Vite-3178C6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Linux, Windows" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux%20%C2%B7%20Windows-native-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.35.0" src="https://img.shields.io/badge/status-Live%20--%20v0.35.0-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.36.0" src="https://img.shields.io/badge/status-Live%20--%20v0.36.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -51,7 +51,7 @@
 
 - **Sewing patterns.** Flat panels carry seams, darts, grain lines and notches, with a live seam check in millimetres.
 - **Exact drafting.** Draw panels in millimetres with numeric input, seam allowance and DXF-AAMA exchange.
-- **Cloth simulation.** Fast, normal, quality and final presets, with pins, wind and body collision with skin offset.
+- **Cloth simulation.** Fast, normal, quality and final presets, with pins, wind and body collision with skin offset. A third solver, Neural, runs NVIDIA & Dalian University of Technology's NeDO learned optimizer; its model is a one-click download, never bundled.
 - **Real bodies.** Drape on CC0 MPFB2 bodies or a Basic Form, then refit and re-drape as the pattern changes.
 - **Finishing details.** Zippers, buttons, topstitch, piping, elastic, pleats and gather.
 - **Animation.** A timeline with motion import and retargeting, recorded caches in layers, and keys for wind, fabric values and pins.

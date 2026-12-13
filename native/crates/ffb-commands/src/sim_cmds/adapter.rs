@@ -92,6 +92,7 @@ pub(crate) fn method_name(p: &Params) -> &'static str {
     match p.method {
         Method::Vbd => "vbd",
         Method::Implicit => "implicit",
+        Method::Neural => "neural",
     }
 }
 
@@ -99,6 +100,7 @@ pub(crate) fn set_method(p: &mut Params, name: &str) -> bool {
     match name {
         "vbd" => p.method = Method::Vbd,
         "implicit" => p.method = Method::Implicit,
+        "neural" => p.method = Method::Neural,
         _ => return false,
     }
     true

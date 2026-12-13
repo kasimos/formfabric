@@ -16,6 +16,8 @@ pub fn methods() -> Vec<Method> {
     match arg_str("method", "both").as_str() {
         "vbd" => vec![Method::Vbd],
         "implicit" => vec![Method::Implicit],
+        "neural" => vec![Method::Neural],
+        "all" => vec![Method::Vbd, Method::Implicit, Method::Neural],
         _ => vec![Method::Vbd, Method::Implicit],
     }
 }
@@ -24,6 +26,7 @@ pub fn name(m: Method) -> &'static str {
     match m {
         Method::Vbd => "vbd",
         Method::Implicit => "implicit",
+        Method::Neural => "neural",
     }
 }
 

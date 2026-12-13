@@ -14,6 +14,7 @@ ffb-pattern.workspace = true
 ffb-fabric.workspace = true
 ffb-mesh.workspace = true
 ffb-sim.workspace = true
+ffb-neural.workspace = true
 ffb-body.workspace = true
 ffb-anim.workspace = true
 ffb-remesh.workspace = true

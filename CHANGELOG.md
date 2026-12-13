@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.36.0 · 2026-12-13
+
+A third solver, Neural: NVIDIA and Dalian University of Technology's NeDO learned optimizer drapes the garment, with its model downloaded only when you ask.
+
+- New: Drape settings, Solver, Method offers Neural (NeDO). It solves the same implicit Euler step as Implicit, guided by a small network; Iterations sets its budget per substep, and more iterations come closer to the exact answer. Its presets run 10 substeps per frame (the step it was trained at) by 5, 10, 20 or 30 iterations.
+- New: Download model. formfabric ships no weights; the Neural method shows where its model comes from, its licence and what it was trained on, and downloads it only when you choose to, checking it against a fixed checksum. Until then the Neural method runs Implicit and says so. The wiki's new Models page lists the model and its routes.
+- Known limits: on the CPU the Neural method is much slower than Implicit and Block Descent (about 1 second per frame on the 1,900-vertex sample dress on two cores at the Fast preset); its speed comes with the GPU path. Self contact for it follows in 0.37.0.
+- Under the hood: the network runs three times faster than in 0.35.0.
+
 ## v0.35.0 · 2026-12-13
 
 The groundwork for a neural cloth solver: formfabric can run the Neural Deformable Optimizer (NeDO) by NVIDIA and Dalian University of Technology, with no PyTorch.

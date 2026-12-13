@@ -1080,4 +1080,7 @@ export const ar: Record<string, string> = {
   "Zoom In": "تكبير",
   "Zoom Out": "تصغير",
   "Actual Size": "الحجم الفعلي",
+  "Downloading the model: {pct}%": "جارٍ تنزيل النموذج: {pct}%",
+  "Model ready: {name}, {license}.": "النموذج جاهز: {name}، {license}.",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "تحتاج طريقة Neural إلى نموذجها، {size} كيلوبايت من {source}. وحتى ذلك الحين تعمل المحاكاة بطريقة ضمني.",
 };

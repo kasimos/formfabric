@@ -1080,4 +1080,7 @@ export const nl: Record<string, string> = {
   "Zoom In": "Inzoomen",
   "Zoom Out": "Uitzoomen",
   "Actual Size": "Werkelijke grootte",
+  "Downloading the model: {pct}%": "Model downloaden: {pct}%",
+  "Model ready: {name}, {license}.": "Model klaar: {name}, {license}.",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "De methode Neural heeft haar model nodig, {size} KB van {source}. Tot die tijd draait de simulatie met Impliciet.",
 };

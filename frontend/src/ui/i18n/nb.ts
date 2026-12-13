@@ -1080,4 +1080,7 @@ export const nb: Record<string, string> = {
   "Zoom In": "Zoom inn",
   "Zoom Out": "Zoom ut",
   "Actual Size": "Faktisk størrelse",
+  "Downloading the model: {pct}%": "Laster ned modellen: {pct} %",
+  "Model ready: {name}, {license}.": "Modellen er klar: {name}, {license}.",
+  "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Metoden Neural trenger modellen sin, {size} KB fra {source}. Inntil da kjører simuleringen med Implisitt.",
 };

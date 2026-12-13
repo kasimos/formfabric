@@ -8,6 +8,7 @@ pub mod external;
 pub mod implicit;
 pub mod material;
 pub mod model;
+pub mod neural;
 pub mod par;
 pub mod reference;
 pub mod selfcol;
@@ -105,6 +106,7 @@ pub enum Method {
     #[default]
     Vbd,
     Implicit,
+    Neural,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -153,6 +155,10 @@ impl Params {
             (Method::Implicit, "fast") => Params { substeps: 2, newton: 2, cg_tolerance: 1.0e-2, ..base },
             (Method::Implicit, "quality" | "fine") => Params { substeps: 4, newton: 2, cg_tolerance: 1.0e-3, self_collision: true, collision_thickness: 1.0, ..base },
             (Method::Implicit, "final") => Params { substeps: 6, newton: 3, cg_iterations: 400, cg_tolerance: 3.0e-4, self_collision: true, collision_thickness: 0.8, ..base },
+            (Method::Neural, "fast") => Params { substeps: 10, iterations: 5, ..base },
+            (Method::Neural, "normal") => Params { substeps: 10, iterations: 10, ..base },
+            (Method::Neural, "quality" | "fine") => Params { substeps: 10, iterations: 20, self_collision: true, collision_thickness: 1.0, ..base },
+            (Method::Neural, "final") => Params { substeps: 10, iterations: 30, self_collision: true, collision_thickness: 0.8, ..base },
             _ => return None,
         };
         Some(p)

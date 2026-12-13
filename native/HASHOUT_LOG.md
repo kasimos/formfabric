@@ -295,3 +295,11 @@ Living context for the Rust engine. What would be comments in the crates lives h
 - Features: gradient, last gradient and last update, pinned rows zeroed; the first two over the free RMS (peak times the RMS of gradient over peak, counted over free vertices times 3), the third over the per-axis step scale; each soft-clipped at 10.
 - Parity, measured outside the tree against `LearnedOptimizer` from upstream at `50b39c7` on PyTorch 2.15 CPU, 2,070 vertices, 45 pinned, gradients at three scales (1, 1e-3, 1e4): largest update error 2.5e-6 of the peak update, log scale within 4.8e-7. One step is about 47 ms on 2,070 vertices on a shared two-core machine with rayon.
 - wasm32 builds with `--no-default-features` (no rayon).
+
+### v0.36.0
+
+- `Method::Neural` (`ffb-sim/src/neural.rs`). Each substep: `begin_substep` with the adaptive start, then per iteration the gradient from `implicit::gradient` (the implicit assembly with `hess` false and no constraint rows: inertia, triangles, hinges, links, grab), plus a body penalty of 50 times mass over h squared times the depth inside the skin offset; pinned rows zeroed; the network's step; pins put back; each moved vertex projected out of the colliders with `resolve`; the history takes the step actually applied. Then `end_substep`, the same as the other methods.
+- Units: positions are millimetres, so the history's first step scale is upstream's 1e-4 m as 0.1 mm, and the log scale is capped at ln(0.5 x 0.85 x 20 mm), upstream's cap for its 20 mm query radius.
+- The model is loaded from `FFB_MODELS_DIR/nedo-2026-12-08.pt` and cached by path and modification time. Without it the step runs `step_implicit` and keeps the reason for the state's `neural.error`.
+- `ffb-neural` linear layers run on transposed weights so the inner loop is a contiguous multiply-add the compiler vectorises: 47 to 15 ms per step on 2,070 vertices, parity unchanged.
+- Measured (probe outside the tree, hanging square, 30 frames, against `reference_step`): 441 vertices, 10 x 30: stretch +0.0035 (reference +0.0035), mean distance 1.99 mm; 10 x 10: +0.0023, 9.9 mm; 10 x 5: +0.0082, 7.3 mm. Residual falls with iterations (388,452 at 5, 363 at 30).

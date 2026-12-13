@@ -114,6 +114,7 @@ fn describe(c: &super::runtime::Core, session: &Session) -> Value {
         "fps": round(1.0 / f64::from(p.time_step), 2),
         "kinetic_energy": c.stepper.as_ref().map(|s| round(f64::from(s.kinetic_energy()), 3)),
         "seam_gap": c.stepper.as_ref().map(|s| round(f64::from(s.max_link_gap()), 2)),
+        "neural": neural_json(c.stepper.as_ref().and_then(|s| s.neural_residual()), c.stepper.as_ref().and_then(|s| s.neural_error()).map(str::to_string)),
         "closing": !c.closing_over && c.stepper.is_some(),
         "closing_frames_done": c.closing_done,
         "last": {
@@ -240,7 +241,7 @@ fn settings_schema() -> Value {
             "collision_thickness": {"type": "number", "minimum": 0, "maximum": 100, "unit": "mm"},
             "friction": {"type": "number", "minimum": 0, "maximum": 5},
             "self_collision": {"type": "boolean"},
-            "method": {"type": "string", "enum": ["auto", "vbd", "implicit"], "description": "Solver method: vbd is vertex block descent, implicit is implicit Euler with conjugate gradient, auto (the default) uses vbd when the garment has seams or links and implicit otherwise. Naming vbd or implicit pins the choice."},
+            "method": {"type": "string", "enum": ["auto", "vbd", "implicit", "neural"], "description": "Solver method: vbd is vertex block descent, implicit is implicit Euler with conjugate gradient, neural is the learned optimizer (NeDO) minimising the same implicit Euler step, with iterations per substep as its budget; it needs its model downloaded (model_download) and runs implicit until then. auto (the default) uses vbd when the garment has seams or links and implicit otherwise. Naming a method pins the choice."},
             "newton": {"type": "integer", "minimum": 1, "maximum": 10, "description": "Newton iterations per substep (implicit method)."},
             "cg_iterations": {"type": "integer", "minimum": 1, "maximum": 2000, "description": "Conjugate gradient iterations per Newton iteration (implicit method)."},
             "cg_tolerance": {"type": "number", "minimum": 0.000001, "maximum": 0.1, "description": "Conjugate gradient relative tolerance (implicit method)."},
@@ -252,6 +253,17 @@ fn settings_schema() -> Value {
         },
         "required": [],
         "additionalProperties": false
+    })
+}
+
+pub(crate) fn neural_json(residual: Option<f32>, error: Option<String>) -> Value {
+    let path = ffb_sim::neural::model_path();
+    let present = path.as_ref().is_some_and(|p| p.is_file());
+    json!({
+        "model": ffb_neural::MODEL_ID,
+        "model_present": present,
+        "residual": residual.map(|r| round(f64::from(r), 6)),
+        "error": error,
     })
 }
 
@@ -325,7 +337,7 @@ fn settings(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         } else if adapter::set_method(&mut p, name) {
             s.sim.auto_method = false;
         } else {
-            return Err(bad("method must be auto, vbd or implicit"));
+            return Err(bad("method must be auto, vbd, implicit or neural"));
         }
         if !manual && preset != "custom" {
             if let Some(q) = preset_params(&preset, p) {
@@ -405,7 +417,8 @@ fn settings(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         "changed": touched,
         "presets": ["fast", "normal", "quality", "final"],
         "method_auto": s.sim.auto_method,
-        "device": {"requested": requested, "active": active, "gpu_available": gpu, "message": message}
+        "device": {"requested": requested, "active": active, "gpu_available": gpu, "message": message},
+        "neural": neural_json(None, None)
     }))
 }
 

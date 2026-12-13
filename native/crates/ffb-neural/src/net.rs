@@ -11,6 +11,15 @@ pub struct Network {
     w: Weights,
 }
 
+fn transposed(mut w: Weights) -> Weights {
+    for t in w.tensors.values_mut() {
+        if let [rows, cols] = t.shape[..] {
+            t.data = crate::math::transpose(&t.data, rows, cols);
+        }
+    }
+    w
+}
+
 fn each<F>(n: usize, out: &mut [f32], width: usize, f: F)
 where
     F: Fn(usize, &mut [f32]) + Sync + Send,
@@ -30,7 +39,7 @@ where
 
 impl Network {
     pub fn new(weights: Weights) -> Network {
-        Network { w: weights }
+        Network { w: transposed(weights) }
     }
 
     pub fn initial_scale(&self) -> f32 {
