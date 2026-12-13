@@ -22,6 +22,7 @@ ffb-io = { path = "crates/ffb-io" }
 ffb-commands = { path = "crates/ffb-commands" }
 ffb-anim = { path = "crates/ffb-anim" }
 ffb-remesh = { path = "crates/ffb-remesh" }
+ffb-neural = { path = "crates/ffb-neural" }
 glam = "0.34"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }

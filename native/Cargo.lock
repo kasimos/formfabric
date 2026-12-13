@@ -417,6 +417,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ffb-neural"
+version = "0.34.2"
+dependencies = [
+ "rayon",
+ "zip",
+]
+
+[[package]]
 name = "ffb-pattern"
 version = "0.34.2"
 dependencies = [
