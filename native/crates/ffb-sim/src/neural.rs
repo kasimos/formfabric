@@ -6,7 +6,9 @@ use glam::DVec3;
 
 use ffb_neural::{History, MeshGraph, Network, Optimizer, Weights};
 
+use crate::bvh::{barycentric, closest_on_triangle};
 use crate::collide::{deepest, resolve};
+use crate::dat::Dat;
 use crate::implicit::Clock;
 use crate::solver::Solver;
 use crate::StepStats;
@@ -57,8 +59,11 @@ pub struct State {
     opt: Optimizer,
     hist: History,
     imp: Box<crate::implicit::State>,
+    dat: Dat,
+    skip: Vec<bool>,
     pub residual: f32,
     pub iterations: u32,
+    pub truncated: u32,
 }
 
 impl State {
@@ -68,7 +73,12 @@ impl State {
         let graph = MeshGraph::from_triangles(n, &tris);
         let opt = Optimizer::new(net.clone(), graph, s.pinned.clone());
         let hist = History::new(n, net.initial_scale() * UNITS_PER_METRE);
-        State { opt, hist, imp: Box::new(crate::implicit::State::new(&s.model)), residual: 0.0, iterations: 0 }
+        let dat = Dat::new(&s.model.triangles, f64::from(QUERY_RADIUS_MM), f64::from(DAT_GAMMA));
+        let mut skip = s.seam_flags();
+        for (k, p) in skip.iter_mut().zip(&s.pinned) {
+            *k |= *p;
+        }
+        State { opt, hist, imp: Box::new(crate::implicit::State::new(&s.model)), dat, skip, residual: 0.0, iterations: 0, truncated: 0 }
     }
 }
 
@@ -110,16 +120,51 @@ impl Solver {
         for sub in 0..substeps {
             let mut clock = Clock::now();
             self.begin_substep(h, (sub + 1) as f64 / substeps as f64, true);
+            st.dat.detect(&self.xn, &self.model.triangles, &self.model.neighbors, &st.skip);
+            let target = self.x.clone();
+            let mut from = self.xn.clone();
+            for _ in 0..8 {
+                let mut start = target.clone();
+                let refresh = st.dat.project(&from, &mut start, &self.model.triangles);
+                from = start;
+                if !refresh {
+                    break;
+                }
+                st.truncated += 1;
+                st.dat.detect(&from, &self.model.triangles, &self.model.neighbors, &st.skip);
+            }
+            self.x = from;
             for _ in 0..iters {
                 crate::implicit::gradient(self, &mut st.imp, h, nl);
                 let b = &st.imp.b;
+                let mut force = vec![DVec3::ZERO; n];
+                let thick = f64::from(self.params.collision_thickness.max(0.0));
+                if thick > 0.0 {
+                    for &(v, ti) in st.dat.vertex_triangle() {
+                        let t = self.model.triangles[ti as usize];
+                        let (p, a, bb, c) = (self.x[v as usize], self.x[t[0] as usize], self.x[t[1] as usize], self.x[t[2] as usize]);
+                        let (q, _) = closest_on_triangle(p, a, bb, c);
+                        let delta = p - q;
+                        let dist = delta.length();
+                        if dist >= thick || dist < 1.0e-12 {
+                            continue;
+                        }
+                        let k = CONTACT_GAIN * self.model.mass[v as usize] * ih2 * (thick - dist);
+                        let push = delta / dist * k;
+                        force[v as usize] += push;
+                        let w = barycentric(q, a, bb, c);
+                        for j in 0..3 {
+                            force[t[j] as usize] -= push * w[j];
+                        }
+                    }
+                }
                 let mut sum = 0.0f64;
                 for i in 0..n {
                     if self.pinned[i] {
                         grad[i] = [0.0; 3];
                         continue;
                     }
-                    let mut g = -DVec3::new(b[3 * i], b[3 * i + 1], b[3 * i + 2]);
+                    let mut g = -DVec3::new(b[3 * i], b[3 * i + 1], b[3 * i + 2]) - force[i];
                     if !self.colliders.is_empty() {
                         if let Some(c) = deepest(&self.colliders, self.x[i], offset) {
                             g -= c.normal * (CONTACT_GAIN * self.model.mass[i] * ih2 * c.depth.max(0.0));
@@ -130,20 +175,29 @@ impl Solver {
                 }
                 st.residual = sum.sqrt() as f32;
                 let step = st.opt.step(&grad, &st.hist);
+                let mut proposed: Vec<DVec3> = (0..n)
+                    .map(|i| {
+                        if self.pinned[i] {
+                            return self.pin_pos[i];
+                        }
+                        let u = step.update[i];
+                        let p = self.x[i] + DVec3::new(u[0] as f64, u[1] as f64, u[2] as f64);
+                        if self.colliders.is_empty() { p } else { resolve(&self.colliders, p, offset).0 }
+                    })
+                    .collect();
+                let refresh = st.dat.project(&self.x, &mut proposed, &self.model.triangles);
                 let mut applied = vec![[0.0f32; 3]; n];
                 for (i, out) in applied.iter_mut().enumerate() {
-                    if self.pinned[i] {
-                        self.x[i] = self.pin_pos[i];
-                        continue;
-                    }
-                    let u = step.update[i];
-                    let mut p = self.x[i] + DVec3::new(u[0] as f64, u[1] as f64, u[2] as f64);
-                    if !self.colliders.is_empty() {
-                        p = resolve(&self.colliders, p, offset).0;
-                    }
+                    let p = proposed[i];
                     let d = p - self.x[i];
-                    *out = [d.x as f32, d.y as f32, d.z as f32];
+                    if !self.pinned[i] {
+                        *out = [d.x as f32, d.y as f32, d.z as f32];
+                    }
                     self.x[i] = p;
+                }
+                if refresh {
+                    st.truncated += 1;
+                    st.dat.detect(&self.x, &self.model.triangles, &self.model.neighbors, &st.skip);
                 }
                 Optimizer::accept(&mut st.hist, &step, applied, cap);
             }

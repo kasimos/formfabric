@@ -436,7 +436,8 @@ impl Solver {
     pub(crate) fn end_substep(&mut self, h: f64) -> f64 {
         let n = self.x.len();
         let offset = self.params.skin_offset.max(0.0) as f64;
-        if self.params.self_collision && n > 0 {
+        let own_contact = self.params.self_collision && self.params.method != crate::Method::Neural;
+        if own_contact && n > 0 {
             self.resolve_self_contact();
         }
         let mut pre = std::mem::take(&mut self.pre_buf);
@@ -445,12 +446,13 @@ impl Solver {
         if !self.colliders.is_empty() {
             let (xc, cc, pc) = (Cells::new(&mut self.x), Cells::new(&mut self.contact), Cells::new(&mut pre));
             let (xn, pinned, colliders) = (&self.xn, &self.pinned, &self.colliders);
+            let truncated = self.params.method == crate::Method::Neural;
             for_range(n, 32, |i| {
                 if pinned[i] {
                     return;
                 }
                 let xi = unsafe { xc.get_mut(i) };
-                let cap = APPROACH_CAP * offset;
+                let cap = if truncated { 0.0 } else { APPROACH_CAP * offset };
                 if cap > 0.0 && (*xi - xn[i]).length_squared() > cap * cap {
                     let zone = (APPROACH_ZONE * offset).max(20.0);
                     if let Some((sd, nrm)) = nearest(colliders, xn[i], zone) {
@@ -464,7 +466,7 @@ impl Solver {
                     *pc.get_mut(i) = *xi;
                 }
                 let moved = (*xi - xn[i]).length();
-                if moved > 0.5 * offset.max(0.5) {
+                if !truncated && moved > 0.5 * offset.max(0.5) {
                     for col in colliders {
                         if let Some(ct) = col.sweep(xn[i], *xi, offset) {
                             *xi += ct.normal * ct.depth.max(0.0);
@@ -478,7 +480,7 @@ impl Solver {
                 }
             });
         }
-        if self.params.self_collision && n > 0 {
+        if own_contact && n > 0 {
             self.settle_self_contact();
         }
         let mut vmax: f64 = 0.0;

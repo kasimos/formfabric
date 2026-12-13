@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 pub mod bvh;
 pub mod collide;
 pub mod contact;
+pub mod dat;
 pub mod energy;
 pub mod external;
 pub mod implicit;
@@ -157,8 +158,8 @@ impl Params {
             (Method::Implicit, "final") => Params { substeps: 6, newton: 3, cg_iterations: 400, cg_tolerance: 3.0e-4, self_collision: true, collision_thickness: 0.8, ..base },
             (Method::Neural, "fast") => Params { substeps: 10, iterations: 5, ..base },
             (Method::Neural, "normal") => Params { substeps: 10, iterations: 10, ..base },
-            (Method::Neural, "quality" | "fine") => Params { substeps: 10, iterations: 20, self_collision: true, collision_thickness: 1.0, ..base },
-            (Method::Neural, "final") => Params { substeps: 10, iterations: 30, self_collision: true, collision_thickness: 0.8, ..base },
+            (Method::Neural, "quality" | "fine") => Params { substeps: 10, iterations: 20, collision_thickness: 1.0, ..base },
+            (Method::Neural, "final") => Params { substeps: 10, iterations: 30, collision_thickness: 0.8, ..base },
             _ => return None,
         };
         Some(p)
