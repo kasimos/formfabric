@@ -61,7 +61,7 @@ The tool reference below is generated from the engine's command registry by `./f
 ## Tool reference
 
 [ffb-tools:begin]
-Generated from the engine's command registry (formfabric 0.38.0) by `./formfabric agents sync`; do not edit between the markers by hand.
+Generated from the engine's command registry (formfabric 0.39.0) by `./formfabric agents sync`; do not edit between the markers by hand.
 
 - Engine: `system_info`, `system_capabilities`
 - Files: `file_new`, `file_save`, `file_open`, `sample_list`, `sample_load`, `exchange_import_dxf`, `exchange_export_dxf`, `snapshot_save`, `snapshot_list`, `snapshot_restore`, `snapshot_remove`, `library_list`, `library_add`, `library_insert`, `library_remove`, `library_roots`, `library_set_roots`, `component_save`
@@ -1248,11 +1248,13 @@ Deform a body to target measurements in millimetres: height and inseam (vertical
 
 ### body_pose
 
-Pose a body with linear blend skinning: a named pose (rest, A, T) or joint rotations as quaternions [x, y, z, w], {euler: degrees} or {axis, angle}, applied on top of the rest pose. Joints given alone merge into the current pose; replace clears it first. One undo step.
+Pose a body with linear blend skinning: a named pose (rest, A, T) or joint rotations as quaternions [x, y, z, w], {euler: degrees} or {axis, angle}, applied on top of the rest pose. Joints given alone merge into the current pose; replace clears it first. reach moves a hand or foot to a point with two-bone IK (the elbow or knee bends toward pole, else keeps its bend) or turns the head toward a point; body.joints lists the handles. mirror copies one side's pose onto the other. Applied in the order name, joints, reach, mirror. One undo step; wrap a mouse drag in pattern.begin_drag and pattern.end_drag.
 
 - `id`: integer
 - `joints`: object; Joint name to rotation.
+- `mirror`: string (left | right); Copy this side's pose onto the other side.
 - `name`: string; rest, A or T.
+- `reach`: array of object; Points for handles to reach, in order.
 - `replace`: boolean
 
 Note: safe to repeat.
@@ -1275,7 +1277,7 @@ Note: read-only.
 
 ### body_joints
 
-The skeleton of a body: each joint with parent, local rest offset, rest and posed world positions and its pose rotation as a quaternion [x, y, z, w].
+The skeleton of a body: each joint with parent, local rest offset, rest and posed world positions and its pose rotation as a quaternion [x, y, z, w], plus the reach handles body.pose accepts (hands, feet and head) with their posed positions.
 
 - `id`: integer; Body id. Defaults to the first body.
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.39.0 · 2026-12-13
+
+Pose the mannequin by dragging it.
+
+- New: in the Body drawer, Poses, Handles shows the skeleton through the body with a ring on each hand, foot and the head. Drag a ring in the 3D View and the arm or leg follows, bending at the elbow or knee; drag the head ring and the head turns to look. One drag is one undo step.
+- New: Mirror left to right and Mirror right to left copy one side's pose onto the other.
+- New for agents: body_pose takes reach (a handle and a point) and mirror; body_joints lists the handles.
+- Fixed: the modeling skill's tool reference is regenerated with each release, so the agents check passes again (it failed on main after 0.36.0).
+- Known limits: no joint limits yet beyond how two bones can bend, and the hips do not move with a drag.
+
 ## v0.38.0 · 2026-12-13
 
 The Neural method uses the GPU.

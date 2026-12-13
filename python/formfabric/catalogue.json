@@ -7422,7 +7422,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Pose a body with linear blend skinning: a named pose (rest, A, T) or joint rotations as quaternions [x, y, z, w], {euler: degrees} or {axis, angle}, applied on top of the rest pose. Joints given alone merge into the current pose; replace clears it first. One undo step.",
+   "description": "Pose a body with linear blend skinning: a named pose (rest, A, T) or joint rotations as quaternions [x, y, z, w], {euler: degrees} or {axis, angle}, applied on top of the rest pose. Joints given alone merge into the current pose; replace clears it first. reach moves a hand or foot to a point with two-bone IK (the elbow or knee bends toward pole, else keeps its bend) or turns the head toward a point; body.joints lists the handles. mirror copies one side's pose onto the other. Applied in the order name, joints, reach, mirror. One undo step; wrap a mouse drag in pattern.begin_drag and pattern.end_drag.",
    "group": "body",
    "id": "body.pose",
    "inputSchema": {
@@ -7435,9 +7435,53 @@
       "description": "Joint name to rotation.",
       "type": "object"
      },
+     "mirror": {
+      "description": "Copy this side's pose onto the other side.",
+      "enum": [
+       "left",
+       "right"
+      ],
+      "type": "string"
+     },
      "name": {
       "description": "rest, A or T.",
       "type": "string"
+     },
+     "reach": {
+      "description": "Points for handles to reach, in order.",
+      "items": {
+       "additionalProperties": false,
+       "properties": {
+        "handle": {
+         "description": "hand_l, hand_r, foot_l, foot_r, head (looks at the point) or the name of any joint with two joints above it.",
+         "type": "string"
+        },
+        "pole": {
+         "description": "World point the elbow or knee bends toward.",
+         "items": {
+          "type": "number"
+         },
+         "maxItems": 3,
+         "minItems": 3,
+         "type": "array"
+        },
+        "to": {
+         "description": "World point in millimetres.",
+         "items": {
+          "type": "number"
+         },
+         "maxItems": 3,
+         "minItems": 3,
+         "type": "array"
+        }
+       },
+       "required": [
+        "handle",
+        "to"
+       ],
+       "type": "object"
+      },
+      "type": "array"
      },
      "replace": {
       "type": "boolean"
@@ -7502,7 +7546,7 @@
     "openWorldHint": false,
     "readOnlyHint": true
    },
-   "description": "The skeleton of a body: each joint with parent, local rest offset, rest and posed world positions and its pose rotation as a quaternion [x, y, z, w].",
+   "description": "The skeleton of a body: each joint with parent, local rest offset, rest and posed world positions and its pose rotation as a quaternion [x, y, z, w], plus the reach handles body.pose accepts (hands, feet and head) with their posed positions.",
    "group": "body",
    "id": "body.joints",
    "inputSchema": {
@@ -13876,5 +13920,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.35.0"
+ "version": "0.39.0"
 }
