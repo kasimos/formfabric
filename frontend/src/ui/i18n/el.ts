@@ -1083,4 +1083,8 @@ export const el: Record<string, string> = {
   "Downloading the model: {pct}%": "Λήψη του μοντέλου: {pct}%",
   "Model ready: {name}, {license}.": "Το μοντέλο είναι έτοιμο: {name}, {license}.",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Η μέθοδος Neural χρειάζεται το μοντέλο της, {size} KB από {source}. Μέχρι τότε η προσομοίωση τρέχει με Πεπλεγμένος.",
+  "Handles": "Λαβές",
+  "Drag a hand, foot or the head in the 3D View.": "Σύρετε ένα χέρι, ένα πόδι ή το κεφάλι στην τρισδιάστατη προβολή.",
+  "Mirror left to right": "Κατοπτρισμός από αριστερά προς δεξιά",
+  "Mirror right to left": "Κατοπτρισμός από δεξιά προς αριστερά",
 };

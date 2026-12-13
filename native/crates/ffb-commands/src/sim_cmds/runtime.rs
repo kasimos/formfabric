@@ -89,7 +89,7 @@ impl Core {
 
     pub fn make_stepper(&mut self, cloth: Cloth) -> Stepper {
         let (stepper, note) = adapter::new_stepper(cloth, self.params, self.want_gpu);
-        self.on_gpu = adapter::is_gpu(&stepper);
+        self.on_gpu = adapter::is_gpu(&stepper) || (self.params.method == ffb_sim::Method::Neural && note.starts_with("gpu:"));
         self.device_note = note;
         stepper
     }

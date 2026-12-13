@@ -1083,4 +1083,8 @@ export const nb: Record<string, string> = {
   "Downloading the model: {pct}%": "Laster ned modellen: {pct} %",
   "Model ready: {name}, {license}.": "Modellen er klar: {name}, {license}.",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Metoden Neural trenger modellen sin, {size} KB fra {source}. Inntil da kjører simuleringen med Implisitt.",
+  "Handles": "Håndtak",
+  "Drag a hand, foot or the head in the 3D View.": "Dra en hånd, en fot eller hodet i 3D-visningen.",
+  "Mirror left to right": "Speil venstre til høyre",
+  "Mirror right to left": "Speil høyre til venstre",
 };

@@ -32,6 +32,7 @@
 .ff-bd-path { flex: 1 1 auto; min-width: 0; box-sizing: border-box; }
 .ff-bd-browse { flex: none; width: 28px; }
 .ff-bd-actions { display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
+.ff-bd-toggle.is-on { border-color: var(--accent-color); background: var(--accent-color-dim); color: var(--accent-color); }
 .ff-bd-actions .ff-btn { display: inline-flex; align-items: center; gap: var(--space-1); }
 .ff-bd-n { font-variant-numeric: tabular-nums; min-width: 14px; text-align: left; }
 

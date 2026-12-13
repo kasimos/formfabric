@@ -22,11 +22,20 @@ impl AnyStepper {
     }
 
     pub fn new(cloth: Cloth, params: Params, want_gpu: bool) -> (AnyStepper, String) {
+        crate::neural::install(want_gpu && params.method == Method::Neural && crate::available());
         if !want_gpu {
             return (AnyStepper::cpu(cloth, params), "cpu".to_string());
         }
+        if params.method == Method::Neural {
+            let name = crate::adapter_info();
+            return if crate::available() {
+                (AnyStepper::cpu(cloth, params), format!("gpu: the network on {name}; gradient and contact on the cpu"))
+            } else {
+                (AnyStepper::cpu(cloth, params), "cpu (no gpu adapter)".to_string())
+            };
+        }
         if params.method != Method::Vbd {
-            return (AnyStepper::cpu(cloth, params), if params.method == Method::Neural { "cpu (the neural solver runs on the cpu until its gpu path lands)" } else { "cpu (gpu path is vbd only)" }.to_string());
+            return (AnyStepper::cpu(cloth, params), "cpu (gpu path is vbd only)".to_string());
         }
         if !crate::available() {
             return (AnyStepper::cpu(cloth, params), "cpu (no gpu adapter)".to_string());

@@ -1083,4 +1083,8 @@ export const ar: Record<string, string> = {
   "Downloading the model: {pct}%": "جارٍ تنزيل النموذج: {pct}%",
   "Model ready: {name}, {license}.": "النموذج جاهز: {name}، {license}.",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "تحتاج طريقة Neural إلى نموذجها، {size} كيلوبايت من {source}. وحتى ذلك الحين تعمل المحاكاة بطريقة ضمني.",
+  "Handles": "المقابض",
+  "Drag a hand, foot or the head in the 3D View.": "اسحب يدًا أو قدمًا أو الرأس في العرض ثلاثي الأبعاد.",
+  "Mirror left to right": "انسخ اليسار إلى اليمين",
+  "Mirror right to left": "انسخ اليمين إلى اليسار",
 };

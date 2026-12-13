@@ -1083,4 +1083,8 @@ export const zhCN: Record<string, string> = {
   "Downloading the model: {pct}%": "正在下载模型：{pct}%",
   "Model ready: {name}, {license}.": "模型已就绪：{name}，{license}。",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Neural 方法需要它的模型（来自 {source}，{size} KB）。在此之前，模拟使用隐式方法。",
+  "Handles": "控制点",
+  "Drag a hand, foot or the head in the 3D View.": "在 3D 视图中拖动手、脚或头部。",
+  "Mirror left to right": "左侧镜像到右侧",
+  "Mirror right to left": "右侧镜像到左侧",
 };

@@ -35,14 +35,16 @@ Other fields: `time_step` (1/240 to 1/15 s), `gravity`, `friction`, `collision_t
 
 ## Neural method
 
-`sim_settings` with `method` `neural` runs the Neural Deformable Optimizer (NeDO, NVIDIA and Dalian University of Technology): a small graph network (113,574 parameters, crate `ffb-neural`) that reads the gradient of the same implicit Euler step the Implicit method solves, plus its own last gradient and step, and proposes the next step for every vertex. `iterations` is its budget per substep: more iterations, closer to the converged answer. Body contact is a penalty in the gradient and every step is projected out of the body; self contact by truncation follows in 0.37.0.
+`sim_settings` with `method` `neural` runs the Neural Deformable Optimizer (NeDO, NVIDIA and Dalian University of Technology): a small graph network (113,574 parameters, crate `ffb-neural`) that reads the gradient of the same implicit Euler step the Implicit method solves, plus its own last gradient and step, and proposes the next step for every vertex. `iterations` is its budget per substep: more iterations, closer to the converged answer. Body contact is a penalty in the gradient and every step is projected out of the body. Self contact is Divide and Truncate (DAT, `ffb-sim/src/dat.rs`): at each substep start every vertex-triangle and edge-edge pair within 20 mm is found, and after every step each pair gets a separating plane that no vertex may cross; a vertex also stays within 8.5 mm of where the pairs were found, and the pairs are found again when one reaches that edge. A thickness penalty (the collision thickness) in the gradient keeps layers apart, the truncation keeps them from crossing. Pairs that touch seam vertices are skipped so seams can close, as formfabric's own self contact does. The Neural method does not run the older self contact passes, whatever `self_collision` says.
 
 | Preset | Neural (substeps by iterations) |
 | --- | --- |
 | fast | 10 x 5 |
 | normal | 10 x 10 |
-| quality | 10 x 20, self contact on |
-| final | 10 x 30, self contact on |
+| quality | 10 x 20, contact thickness 1.0 mm |
+| final | 10 x 30, contact thickness 0.8 mm |
+
+Measured on two shared CPU cores (sheets of 1,352 and 1,681 vertices, 40 to 60 frames): two sheets dropped on a floor cross nowhere with any method; a sheet dropped on a 150 mm sphere, folding onto itself, reached 169 crossed triangle pairs with Block Descent Quality and 146 with Implicit Quality, and none in any frame with Neural Fast and DAT.
 
 Ten substeps at 30 frames per second is a step of 1/300 s, the step the model was trained at. The model is not included: choose Download model in the Solver section, or [[Models]]. Until it is there, the method runs Implicit and the state's `neural.error` says why. Measured on a hanging square on two shared CPU cores: 30 iterations match the converged stretch exactly and sit within 2 mm on average of the converged positions; the CPU path costs about 15 microseconds per vertex per iteration, so it is for checking and small pieces, and the GPU path (0.38.0) is where the speed comes from.
 
@@ -60,7 +62,9 @@ Contact reaches 40 mm per substep and clamps the approach to the body, with pene
 
 ## GPU (opt-in)
 
-`sim_settings` with `device` gpu needs an engine built with the `gpu` feature and an adapter; otherwise the state says unavailable and the simulation stays on the CPU. The GPU path supports block descent only. It is not the default.
+`sim_settings` with `device` gpu needs an engine built with the `gpu` feature and an adapter; otherwise the state says unavailable and the simulation stays on the CPU. The GPU path runs block descent whole, and for the Neural method it runs the network (about four fifths of a neural step's work, `ffb-gpu/src/neural.wgsl`) while the gradient and DAT stay on the CPU; `device_note` says which. It is not the default.
+
+The network on the GPU was checked against upstream's PyTorch implementation on a software Vulkan device (llvmpipe): the largest difference is 3.3e-6 of the largest step, the same as the CPU path. Speed was not measured on a real GPU; a software device runs it far slower than the CPU and says nothing about real hardware. Moving the gradient and DAT to the GPU as well is the next step for this path.
 
 ## Rayon
 

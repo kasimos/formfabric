@@ -1083,4 +1083,8 @@ export const ko: Record<string, string> = {
   "Downloading the model: {pct}%": "모델 다운로드 중: {pct}%",
   "Model ready: {name}, {license}.": "모델 준비 완료: {name}, {license}.",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Neural 방식에는 모델이 필요합니다({source}에서 {size} KB). 그때까지 시뮬레이션은 암시적으로 실행됩니다.",
+  "Handles": "핸들",
+  "Drag a hand, foot or the head in the 3D View.": "3D 뷰에서 손, 발 또는 머리를 드래그하세요.",
+  "Mirror left to right": "왼쪽을 오른쪽으로 미러",
+  "Mirror right to left": "오른쪽을 왼쪽으로 미러",
 };

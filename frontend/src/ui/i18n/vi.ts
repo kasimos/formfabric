@@ -1083,4 +1083,8 @@ export const vi: Record<string, string> = {
   "Downloading the model: {pct}%": "Đang tải mô hình: {pct}%",
   "Model ready: {name}, {license}.": "Mô hình đã sẵn sàng: {name}, {license}.",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "Phương pháp Neural cần mô hình của nó, {size} KB từ {source}. Cho đến lúc đó, mô phỏng chạy bằng Ẩn.",
+  "Handles": "Tay nắm",
+  "Drag a hand, foot or the head in the 3D View.": "Kéo bàn tay, bàn chân hoặc đầu trong chế độ xem 3D.",
+  "Mirror left to right": "Đối xứng trái sang phải",
+  "Mirror right to left": "Đối xứng phải sang trái",
 };

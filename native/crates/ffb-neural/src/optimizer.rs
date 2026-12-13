@@ -1,3 +1,6 @@
+use std::sync::Arc;
+
+use crate::accel::Accelerator;
 use crate::graph::MeshGraph;
 use crate::math::soft_clip;
 use crate::net::Network;
@@ -40,11 +43,21 @@ pub struct Optimizer {
     pub net: Network,
     pub graph: MeshGraph,
     pub pinned: Vec<bool>,
+    pub accel: Option<Arc<dyn Accelerator>>,
+    pub accel_note: String,
 }
 
 impl Optimizer {
     pub fn new(net: Network, graph: MeshGraph, pinned: Vec<bool>) -> Optimizer {
-        Optimizer { net, graph, pinned }
+        let (accel, accel_note) = match crate::accel::factory().map(|f| f.make(&net, &graph)) {
+            Some(Ok(a)) => {
+                let name = a.name();
+                (Some(a), name)
+            }
+            Some(Err(e)) => (None, e),
+            None => (None, String::new()),
+        };
+        Optimizer { net, graph, pinned, accel, accel_note }
     }
 
     pub fn history(&self) -> History {
@@ -73,8 +86,21 @@ impl Optimizer {
 
     pub fn step(&self, gradient: &[[f32; 3]], history: &History) -> Step {
         let (features, raw_gradient) = self.features(gradient, history);
-        let (hidden, direction) = self.net.encode(&features, &self.graph);
-        let c = self.net.controller(&hidden);
+        let mut fast = None;
+        if let Some(a) = &self.accel {
+            let mut pooled = vec![0.0f32; crate::net::WIDTH];
+            let mut dir = vec![0.0f32; gradient.len() * 3];
+            if a.run(&features, &mut pooled, &mut dir).is_ok() {
+                fast = Some((self.net.controller_pooled(&pooled), dir));
+            }
+        }
+        let (c, direction) = match fast {
+            Some(done) => done,
+            None => {
+                let (hidden, direction) = self.net.encode(&features, &self.graph);
+                (self.net.controller(&hidden), direction)
+            }
+        };
         let mut log_scale = [0.0f32; 3];
         for k in 0..3 {
             log_scale[k] = (history.log_scale[k] + c[k]).max(MIN_LOG_SCALE);

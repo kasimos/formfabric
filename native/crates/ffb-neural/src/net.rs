@@ -111,6 +111,10 @@ impl Network {
         (out, dir)
     }
 
+    pub fn weights(&self) -> &Weights {
+        &self.w
+    }
+
     pub fn controller(&self, hidden: &[f32]) -> [f32; 3] {
         let n = (hidden.len() / WIDTH).max(1);
         let mut pool = [0.0f64; WIDTH];
@@ -120,8 +124,12 @@ impl Network {
             }
         }
         let pool: Vec<f32> = pool.iter().map(|p| (p / n as f64) as f32).collect();
+        self.controller_pooled(&pool)
+    }
+
+    pub fn controller_pooled(&self, pool: &[f32]) -> [f32; 3] {
         let mut a = [0.0f32; WIDTH];
-        linear(self.w.get("scale_head.0.weight"), self.w.get("scale_head.0.bias"), &pool, &mut a);
+        linear(self.w.get("scale_head.0.weight"), self.w.get("scale_head.0.bias"), pool, &mut a);
         for x in a.iter_mut() {
             *x = silu(*x);
         }

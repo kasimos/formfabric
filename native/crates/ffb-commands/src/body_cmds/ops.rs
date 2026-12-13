@@ -1,7 +1,7 @@
 use ffb_body::import::{self, Options, Units};
 use ffb_body::math::{self, Q};
 use ffb_body::resize::{self, Targets};
-use ffb_body::{light_copy, measure, pose, skin, Body, BodyChange};
+use ffb_body::{ik, light_copy, measure, pose, skin, Body, BodyChange};
 use serde_json::{json, Map, Value};
 
 use super::stream::OBJECT_BASE;
@@ -229,8 +229,26 @@ fn pose_body(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
             }
             next.insert(k.clone(), quaternion(k, v)?);
         }
-    } else if a.get("name").is_none() && a.get("replace").and_then(Value::as_bool) != Some(true) {
-        return Err(bad("give a pose name (rest, A, T) or joints"));
+    } else if a.get("name").is_none() && a.get("replace").and_then(Value::as_bool) != Some(true) && a.get("reach").is_none() && a.get("mirror").is_none() {
+        return Err(bad("give a pose name (rest, A, T), joints, reach or mirror"));
+    }
+    let mut reached = Vec::new();
+    if let Some(list) = a.get("reach") {
+        let list = list.as_array().ok_or_else(|| bad("reach must be a list of {handle, to}"))?;
+        for r in list {
+            let t = reach_target(r)?;
+            let left = ik::solve(&s.bodies[i], &mut next, &t).map_err(|e| CommandError::new("not_found", e))?;
+            reached.push(json!({"handle": t.handle, "residual": left}));
+        }
+    }
+    let mut mirrored = 0;
+    if let Some(m) = a.get("mirror") {
+        let from = match m.as_str().map(str::to_lowercase).as_deref() {
+            Some("left") => measure::Side::Left,
+            Some("right") => measure::Side::Right,
+            _ => return Err(bad("mirror is left or right: the side that is copied onto the other")),
+        };
+        mirrored = ik::mirror(&s.bodies[i], &mut next, from);
     }
     let changed = light_change(s, i, "Pose Body", |b| {
         b.pose = next;
@@ -238,7 +256,26 @@ fn pose_body(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     });
     let b = &s.bodies[i];
     let posed: Map<String, Value> = b.pose.iter().map(|(k, q)| (k.clone(), json!(q))).collect();
-    Ok(json!({"id": b.id, "changed": changed, "pose": posed, "measurements": b.measurements, "vertices": skin::posed_positions(b).len()}))
+    Ok(json!({"id": b.id, "changed": changed, "pose": posed, "reach": reached, "mirrored": mirrored, "measurements": b.measurements, "vertices": skin::posed_positions(b).len()}))
+}
+
+fn reach_target(v: &Value) -> Result<ik::Target, CommandError> {
+    let point = |key: &str| -> Result<Option<[f32; 3]>, CommandError> {
+        match v.get(key) {
+            None | Some(Value::Null) => Ok(None),
+            Some(p) => {
+                let l = p.as_array().filter(|l| l.len() == 3).ok_or_else(|| bad(format!("{key} must be [x, y, z] in millimetres")))?;
+                let mut out = [0.0f32; 3];
+                for (o, x) in out.iter_mut().zip(l) {
+                    *o = x.as_f64().filter(|x| x.is_finite()).ok_or_else(|| bad(format!("{key} must hold numbers")))? as f32;
+                }
+                Ok(Some(out))
+            }
+        }
+    };
+    let handle = v.get("handle").and_then(Value::as_str).ok_or_else(|| bad("each reach needs a handle: hand_l, hand_r, foot_l, foot_r, head or a joint name"))?;
+    let to = point("to")?.ok_or_else(|| bad("each reach needs to: [x, y, z]"))?;
+    Ok(ik::Target { handle: handle.to_string(), to, pole: point("pole")? })
 }
 
 pub(super) fn commands() -> Vec<Command> {
@@ -352,7 +389,7 @@ pub(super) fn commands() -> Vec<Command> {
             mcp: "body_pose",
             group: Group::Body,
             label: "Pose Body",
-            description: "Pose a body with linear blend skinning: a named pose (rest, A, T) or joint rotations as quaternions [x, y, z, w], {euler: degrees} or {axis, angle}, applied on top of the rest pose. Joints given alone merge into the current pose; replace clears it first. One undo step.",
+            description: "Pose a body with linear blend skinning: a named pose (rest, A, T) or joint rotations as quaternions [x, y, z, w], {euler: degrees} or {axis, angle}, applied on top of the rest pose. Joints given alone merge into the current pose; replace clears it first. reach moves a hand or foot to a point with two-bone IK (the elbow or knee bends toward pole, else keeps its bend) or turns the head toward a point; body.joints lists the handles. mirror copies one side's pose onto the other. Applied in the order name, joints, reach, mirror. One undo step; wrap a mouse drag in pattern.begin_drag and pattern.end_drag.",
             keys: &[],
             hints: SET,
             schema: || {
@@ -362,7 +399,22 @@ pub(super) fn commands() -> Vec<Command> {
                         "id": {"type": "integer"},
                         "name": {"type": "string", "description": "rest, A or T."},
                         "joints": {"type": "object", "description": "Joint name to rotation."},
-                        "replace": {"type": "boolean"}
+                        "replace": {"type": "boolean"},
+                        "reach": {
+                            "type": "array",
+                            "description": "Points for handles to reach, in order.",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "handle": {"type": "string", "description": "hand_l, hand_r, foot_l, foot_r, head (looks at the point) or the name of any joint with two joints above it."},
+                                    "to": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3, "description": "World point in millimetres."},
+                                    "pole": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3, "description": "World point the elbow or knee bends toward."}
+                                },
+                                "required": ["handle", "to"],
+                                "additionalProperties": false
+                            }
+                        },
+                        "mirror": {"type": "string", "enum": ["left", "right"], "description": "Copy this side's pose onto the other side."}
                     },
                     "required": [],
                     "additionalProperties": false

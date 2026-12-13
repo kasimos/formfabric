@@ -1083,4 +1083,8 @@ export const nl: Record<string, string> = {
   "Downloading the model: {pct}%": "Model downloaden: {pct}%",
   "Model ready: {name}, {license}.": "Model klaar: {name}, {license}.",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "De methode Neural heeft haar model nodig, {size} KB van {source}. Tot die tijd draait de simulatie met Impliciet.",
+  "Handles": "Grepen",
+  "Drag a hand, foot or the head in the 3D View.": "Sleep een hand, een voet of het hoofd in de 3D-weergave.",
+  "Mirror left to right": "Links naar rechts spiegelen",
+  "Mirror right to left": "Rechts naar links spiegelen",
 };

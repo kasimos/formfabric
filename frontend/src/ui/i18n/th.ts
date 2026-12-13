@@ -1083,4 +1083,8 @@ export const th: Record<string, string> = {
   "Downloading the model: {pct}%": "กำลังดาวน์โหลดโมเดล: {pct}%",
   "Model ready: {name}, {license}.": "โมเดลพร้อมแล้ว: {name}, {license}",
   "The Neural method needs its model, {size} KB from {source}. Until then the simulation runs Implicit.": "วิธี Neural ต้องใช้โมเดลของตัวเอง ขนาด {size} KB จาก {source} ระหว่างนี้การจำลองจะใช้แบบโดยนัย",
+  "Handles": "จุดจับ",
+  "Drag a hand, foot or the head in the 3D View.": "ลากมือ เท้า หรือศีรษะในมุมมอง 3D",
+  "Mirror left to right": "สะท้อนซ้ายไปขวา",
+  "Mirror right to left": "สะท้อนขวาไปซ้าย",
 };

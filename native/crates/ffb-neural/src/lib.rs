@@ -1,3 +1,4 @@
+mod accel;
 mod graph;
 mod math;
 mod net;
@@ -5,6 +6,7 @@ mod optimizer;
 mod pickle;
 mod weights;
 
+pub use accel::{factory, install, Accelerator, AcceleratorFactory};
 pub use graph::MeshGraph;
 pub use net::{Network, WIDTH};
 pub use optimizer::{free_rms, History, Optimizer, Step, MIN_LOG_SCALE};

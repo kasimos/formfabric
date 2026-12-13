@@ -16,6 +16,7 @@ import { Frame } from './frame';
 import { StageGL, parseBackground } from './stagegl';
 import { StyleGL, parseStyleLines } from './stylegl';
 import { Gizmo, type Handle } from './gizmo';
+import { PoseHandles } from './posehandles';
 import { Hud, type Preset } from './hud';
 import { VIEW_STYLES, type GarmentFull, type PanelFull, type ViewStyle } from './model';
 import { Picker } from './pick';
@@ -116,7 +117,7 @@ export class View3D {
   private dpr = 1;
   private lost = false;
   private queued = false;
-  private drag: { x: number; y: number; sx: number; sy: number; left: number; top: number; mode: 'orbit' | 'pan' | 'gizmo' | 'grab' | 'tool'; moved: boolean; shift: boolean; button: number } | null = null;
+  private drag: { x: number; y: number; sx: number; sy: number; left: number; top: number; mode: 'orbit' | 'pan' | 'gizmo' | 'grab' | 'tool' | 'pose'; moved: boolean; shift: boolean; button: number } | null = null;
   private grabPlane: { panel: number; p: Float64Array } | null = null;
   private foldPanel = -1;
   private foldStart: { tri: number; u: number; v: number } | null = null;
@@ -135,6 +136,7 @@ export class View3D {
   private readonly feedIn: MeshFeed;
   private readonly picker = new Picker();
   private readonly gizmo = new Gizmo();
+  private readonly poser = new PoseHandles(() => this.redraw());
   private readonly hud: Hud;
   private readonly doc: DocLike;
   private readonly sel: Selection;
@@ -282,6 +284,7 @@ export class View3D {
       this.fur?.setFur(this.vizJson.fur);
     }
     this.viz?.docChanged();
+    this.poser.docChanged();
     this.scheduleStyle();
     this.redraw();
   }
@@ -556,6 +559,15 @@ export class View3D {
     const pan = e.button === 1 || e.button === 2 || (e.button === 0 && e.shiftKey);
     let mode: 'orbit' | 'pan' | 'gizmo' = pan ? 'pan' : 'orbit';
     this.drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, left: r.left, top: r.top, mode, moved: false, shift: e.shiftKey, button: e.button };
+    if (e.button === 0 && !e.shiftKey && this.poser.active) {
+      this.ensureFrame();
+      const i = this.poser.hit(this.frame, e.clientX - r.left, e.clientY - r.top);
+      if (i >= 0) {
+        this.drag.mode = 'pose';
+        this.poser.begin(this.frame, i);
+        return;
+      }
+    }
     const tool = this.drape.tools.active;
     if (e.button === 0 && !e.shiftKey && this.startTool(tool, e.clientX - r.left, e.clientY - r.top)) {
       this.drag.mode = 'tool';
@@ -687,6 +699,12 @@ export class View3D {
       return;
     }
     if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > CLICK_SLOP) d.moved = true;
+    if (d.mode === 'pose') {
+      if (!d.moved) return;
+      this.ensureFrame();
+      this.poser.move(this.frame, e.clientX - d.left, e.clientY - d.top);
+      return;
+    }
     if (d.mode === 'grab') {
       this.moveGrab(e.clientX - d.left, e.clientY - d.top);
       return;
@@ -722,6 +740,10 @@ export class View3D {
     const d = this.drag;
     this.drag = null;
     if (!d) return;
+    if (d.mode === 'pose') {
+      void this.poser.end();
+      return;
+    }
     if (d.mode === 'grab') {
       this.grabPlane = null;
       this.drape.grabEnd();
@@ -757,6 +779,17 @@ export class View3D {
     this.hoverQueued = false;
     if (this.drag || this.w === 0) return;
     this.ensureFrame();
+    if (this.poser.active) {
+      const ph = this.poser.hit(this.frame, this.hoverX, this.hoverY);
+      if (ph !== this.poser.hot) {
+        this.poser.hot = ph;
+        this.redraw();
+      }
+      if (ph >= 0) {
+        this.setCursor('grab');
+        return;
+      }
+    }
     const target = this.gizmoTarget();
     let hot: Handle | null = null;
     if (target) {
@@ -1073,6 +1106,7 @@ export class View3D {
     if (wind?.enabled) drawWind(ctx, this.frame, this.dpr, wind, this.camera.worldPerPixel(this.h), this.accentCss);
     drawTapes(ctx, this.frame, this.scene, this.drape.tapes, this.dpr, this.accentCss, this.ringCss, (mm) => fmtLen(mm, this.doc.garment.units));
     this.viz?.draw(ctx, this.frame, this.scene, this.dpr, this.accentCss, this.ringCss);
+    this.poser.draw(ctx, this.frame, this.dpr, this.accentCss, this.ringCss);
     const target = this.gizmoTarget();
     if (target) {
       if (!this.gizmo.drag) this.placeGizmo(target);

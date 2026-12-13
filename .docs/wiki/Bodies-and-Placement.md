@@ -18,7 +18,9 @@ A body is a collider for the cloth: a mesh with a skeleton and skin weights, a c
 - `body_import` reads OBJ, glTF, GLB (skins and skeletons included), FBX (native builds only; every skinned mesh in the file shares one skeleton made from all their bones and the parents above them, so clothes, hair and body all follow a pose) or Alembic `.abc` (Ogawa; every polygon mesh in the file, concatenated, with transforms ignored; `sample` picks the frame of an animated file, default the first; HDF5 files are not read) and stands the body on y = 0. Give `units` and `up` when the file is not metres and y up.
 - `body_list`, `body_show`, `body_remove`, and `body_set` (collision skin offset 0 to 100 mm, default 3, friction, name).
 - `body_resize` deforms to height, inseam, chest or bust, waist, hip, shoulder width and arm length in millimetres; targets are met within 1 mm. `body_measure` reads the same measurements back.
-- `body_pose` poses by linear blend skinning: a named pose (rest, A, T) or joint rotations; `body_joints` lists the skeleton.
+- `body_pose` poses by linear blend skinning: a named pose (rest, A, T) or joint rotations; `body_joints` lists the skeleton and the reach handles (hand_l, hand_r, foot_l, foot_r, head).
+- `body_pose` `reach` moves a hand or foot to a world point with two-bone IK: the upper and lower limb turn, bone lengths stay, the hand or foot keeps its world orientation, and the elbow or knee bends toward `pole` or else keeps the bend it has. A point out of reach leaves the limb straight toward it and the reply's `residual` says how far it fell short. The head handle turns the head toward the point, up to 75 degrees, with the neck taking 40 percent. `mirror` (left or right) copies one side's pose onto the other in world space, by joint names that differ only in their side (Left/Right, .L/.R, _l/_r, l_/r_).
+- In the window: Body drawer, Poses, Handles draws the skeleton through the body in the 3D View with a ring on each hand, foot and the head; drag a ring and the limb follows in the plane facing the camera. One drag is one undo step. Mirror left to right and Mirror right to left sit under it.
 - `fitshell_set` replaces the body as the collider with an offset shell for a fitting ease, see [[3D-Editing]].
 
 ## Placement
@@ -36,4 +38,4 @@ A body is a collider for the cloth: a mesh with a skeleton and skin weights, a c
 
 ## Known limits
 
-FBX body import is compiled and exercised only lightly; a dedicated X-ray joints toggle was not found; Pose transitions come from pose keys and lead-in, see [[Animation]].
+FBX body import is compiled and exercised only lightly; reach has no joint limits beyond the two-bone geometry (an elbow can be dragged to bend backward with a pole behind it) and does not move the hips; Pose transitions come from pose keys and lead-in, see [[Animation]].

@@ -1,5 +1,32 @@
 # Changelog
 
+## v0.39.0 · 2026-12-13
+
+Pose the mannequin by dragging it.
+
+- New: in the Body drawer, Poses, Handles shows the skeleton through the body with a ring on each hand, foot and the head. Drag a ring in the 3D View and the arm or leg follows, bending at the elbow or knee; drag the head ring and the head turns to look. One drag is one undo step.
+- New: Mirror left to right and Mirror right to left copy one side's pose onto the other.
+- New for agents: body_pose takes reach (a handle and a point) and mirror; body_joints lists the handles.
+- Fixed: the modeling skill's tool reference is regenerated with each release, so the agents check passes again (it failed on main after 0.36.0).
+- Known limits: no joint limits yet beyond how two bones can bend, and the hips do not move with a drag.
+
+## v0.38.0 · 2026-12-13
+
+The Neural method uses the GPU.
+
+- New: with Device set to GPU, the Neural method runs its network on the graphics card, the larger part of each step; the gradient and the self contact checks stay on the CPU for now. Drape settings show which card is used.
+- The GPU network gives the same answer as the CPU one: it was checked against the original PyTorch implementation to within a few millionths of the largest step.
+- Known limits: the speed on real graphics cards has not been measured yet; it was built and checked on a software graphics device.
+
+## v0.37.0 · 2026-12-13
+
+The Neural method keeps cloth from passing through itself.
+
+- New: with the Neural method, every step is checked against the pairs of cloth that are close, and cut short where it would cross; layers are also held apart by the contact thickness. On a sheet folding onto itself over a sphere, Block Descent Quality crossed itself in up to 169 places and Implicit Quality in 146; Neural crossed nowhere, in any frame.
+- Changed: the Neural presets no longer turn on the older self contact passes; Neural does not use them.
+- Seams still close: pairs at a seam are left to the seam.
+- Under the hood: Divide and Truncate, as published with NeDO (adapted from Newton); NOTICE.md credits both.
+
 ## v0.36.0 · 2026-12-13
 
 A third solver, Neural: NVIDIA and Dalian University of Technology's NeDO learned optimizer drapes the garment, with its model downloaded only when you ask.
