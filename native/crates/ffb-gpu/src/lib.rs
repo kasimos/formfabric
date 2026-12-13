@@ -1,5 +1,6 @@
 pub mod colliders;
 pub mod model;
+pub mod neural;
 mod selfcontact;
 pub mod solver;
 pub mod stepper;

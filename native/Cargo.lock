@@ -390,6 +390,7 @@ version = "0.37.0"
 dependencies = [
  "bytemuck",
  "ffb-fabric",
+ "ffb-neural",
  "ffb-sim",
  "glam",
  "pollster",

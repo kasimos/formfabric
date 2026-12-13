@@ -62,7 +62,9 @@ Contact reaches 40 mm per substep and clamps the approach to the body, with pene
 
 ## GPU (opt-in)
 
-`sim_settings` with `device` gpu needs an engine built with the `gpu` feature and an adapter; otherwise the state says unavailable and the simulation stays on the CPU. The GPU path supports block descent only. It is not the default.
+`sim_settings` with `device` gpu needs an engine built with the `gpu` feature and an adapter; otherwise the state says unavailable and the simulation stays on the CPU. The GPU path runs block descent whole, and for the Neural method it runs the network (about four fifths of a neural step's work, `ffb-gpu/src/neural.wgsl`) while the gradient and DAT stay on the CPU; `device_note` says which. It is not the default.
+
+The network on the GPU was checked against upstream's PyTorch implementation on a software Vulkan device (llvmpipe): the largest difference is 3.3e-6 of the largest step, the same as the CPU path. Speed was not measured on a real GPU; a software device runs it far slower than the CPU and says nothing about real hardware. Moving the gradient and DAT to the GPU as well is the next step for this path.
 
 ## Rayon
 
