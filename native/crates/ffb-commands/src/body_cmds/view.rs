@@ -33,7 +33,8 @@ fn joints(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
             json!({"index": k, "name": j.name, "parent": j.parent, "rest": j.rest, "position": bind.pos[k], "posed_position": posed.pos[k], "pose": q})
         })
         .collect();
-    Ok(json!({"id": body.id, "count": list.len(), "joints": list}))
+    let handles: Vec<Value> = ffb_body::ik::handles(body).into_iter().map(|(h, k)| json!({"handle": h, "joint": body.joints[k].name, "index": k, "posed_position": posed.pos[k]})).collect();
+    Ok(json!({"id": body.id, "count": list.len(), "joints": list, "handles": handles}))
 }
 
 pub(super) fn commands() -> Vec<Command> {
@@ -65,7 +66,7 @@ pub(super) fn commands() -> Vec<Command> {
             mcp: "body_joints",
             group: Group::Body,
             label: "Skeleton",
-            description: "The skeleton of a body: each joint with parent, local rest offset, rest and posed world positions and its pose rotation as a quaternion [x, y, z, w].",
+            description: "The skeleton of a body: each joint with parent, local rest offset, rest and posed world positions and its pose rotation as a quaternion [x, y, z, w], plus the reach handles body.pose accepts (hands, feet and head) with their posed positions.",
             keys: &[],
             hints: READ,
             schema: id_schema,

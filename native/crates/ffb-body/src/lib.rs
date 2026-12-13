@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 
 mod collide;
 mod form;
+pub mod ik;
 pub mod import;
 pub mod math;
 pub mod measure;
