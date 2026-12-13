@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.35.0 · 2026-12-13
+
+The groundwork for a neural cloth solver: formfabric can run the Neural Deformable Optimizer (NeDO) by NVIDIA and Dalian University of Technology, with no PyTorch.
+
+- Under the hood: the new engine crate `ffb-neural` reads a NeDO checkpoint and runs its network. It matches upstream's own implementation to within a few millionths of the largest step. Nothing in the window changes yet; the solver, and a Download model button, follow in 0.36.0.
+- No weights are included or shipped. The model will be downloaded only when you ask for it.
+
 ## v0.34.2 · 2026-12-13
 
 Figures from FBX files follow a pose with every part of them, and animation packs give up all their takes.
