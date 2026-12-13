@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.37.0 · 2026-12-13
+
+The Neural method keeps cloth from passing through itself.
+
+- New: with the Neural method, every step is checked against the pairs of cloth that are close, and cut short where it would cross; layers are also held apart by the contact thickness. On a sheet folding onto itself over a sphere, Block Descent Quality crossed itself in up to 169 places and Implicit Quality in 146; Neural crossed nowhere, in any frame.
+- Changed: the Neural presets no longer turn on the older self contact passes; Neural does not use them.
+- Seams still close: pairs at a seam are left to the seam.
+- Under the hood: Divide and Truncate, as published with NeDO (adapted from Newton); NOTICE.md credits both.
+
 ## v0.36.0 · 2026-12-13
 
 A third solver, Neural: NVIDIA and Dalian University of Technology's NeDO learned optimizer drapes the garment, with its model downloaded only when you ask.
