@@ -1823,7 +1823,7 @@ Note: safe to repeat.
 
 Read a motion file (.bvh, .glb or .gltf animation with linear, step and cubic spline channels, and .fbx on desktop) and retarget it onto a body by joint-name mapping with rest pose alignment (A pose or T pose source), a root motion option (inplace, keep or off) and a lead-in. The converted motion is stored in the project. Returns which joints mapped.
 
-- `animation`: string; glTF animation name or index. Default the first.
+- `animation`: string; glTF animation or FBX take, by name or index. Default the first one that holds animation.
 - `body`: integer; Body id the motion drives. Defaults to the first body.
 - `fps`: number; range 1 to 240; Sampling rate for glTF and FBX motions. Default 30.
 - `lead_in`: integer; range 0 to 1000; Frames spent blending from the current pose to the first motion pose.

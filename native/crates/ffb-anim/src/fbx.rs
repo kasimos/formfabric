@@ -14,7 +14,7 @@ fn vec3(v: &ufbx::Vec3) -> V3 {
     [v.x as f32, v.y as f32, v.z as f32]
 }
 
-pub fn parse(path: &str, fps: f32, name: String) -> Result<Clip, String> {
+fn load(path: &str) -> Result<ufbx::SceneRoot, String> {
     let meta = std::fs::metadata(path).map_err(|e| format!("could not read {path}: {e}"))?;
     if !meta.is_file() || meta.len() > MAX_BYTES {
         return Err(format!("{path} is not a regular file under {} MB", MAX_BYTES >> 20));
@@ -27,7 +27,38 @@ pub fn parse(path: &str, fps: f32, name: String) -> Result<Clip, String> {
         target_unit_meters: 0.001,
         ..Default::default()
     };
-    let scene = ufbx::load_file(path, opts).map_err(|e| format!("could not read the FBX file: {}", e.description))?;
+    ufbx::load_file(path, opts).map_err(|e| format!("could not read the FBX file: {}", e.description))
+}
+
+pub fn takes(path: &str) -> Result<Vec<(String, f64)>, String> {
+    let scene = load(path)?;
+    Ok(scene.anim_stacks.iter().map(|s| (s.element.name.to_string(), (s.time_end - s.time_begin).max(0.0))).collect())
+}
+
+fn pick_take(scene: &ufbx::Scene, take: Option<&str>) -> Result<usize, String> {
+    let stacks = &scene.anim_stacks;
+    let filled = |i: &usize| stacks[*i].time_end > stacks[*i].time_begin;
+    let all = 0..stacks.len();
+    match take.map(str::trim).filter(|t| !t.is_empty()) {
+        None => all.clone().find(filled).ok_or_else(|| "the FBX file has no take with animation".to_string()),
+        Some(t) => {
+            if let Some(i) = all.clone().find(|i| stacks[*i].element.name.eq_ignore_ascii_case(t)) {
+                return Ok(i);
+            }
+            match t.parse::<usize>() {
+                Ok(i) if i < stacks.len() => Ok(i),
+                _ => {
+                    let names: Vec<String> = all.filter(filled).take(12).map(|i| stacks[i].element.name.to_string()).collect();
+                    Err(format!("the FBX file has no take named {t}; it has: {}", names.join(", ")))
+                }
+            }
+        }
+    }
+}
+
+pub fn parse(path: &str, fps: f32, name: String, take: Option<&str>) -> Result<Clip, String> {
+    let scene = load(path)?;
+    let stack = &scene.anim_stacks[pick_take(&scene, take)?];
     let mut list: Vec<usize> = Vec::new();
     for (i, node) in scene.nodes.iter().enumerate() {
         if node.bone.is_some() && !node.is_root {
@@ -44,7 +75,7 @@ pub fn parse(path: &str, fps: f32, name: String) -> Result<Clip, String> {
     for (k, i) in list.iter().enumerate() {
         index_of.insert(scene.nodes[*i].element.element_id, k);
     }
-    let (t0, t1) = (scene.anim.time_begin, scene.anim.time_end);
+    let (t0, t1) = (stack.time_begin, stack.time_end);
     if t1.is_nan() || t0.is_nan() || t1 <= t0 || t1 - t0 > 3600.0 {
         return Err("the FBX file has no animation of up to one hour".into());
     }
@@ -73,7 +104,7 @@ pub fn parse(path: &str, fps: f32, name: String) -> Result<Clip, String> {
     for f in 0..frames {
         let time = t0 + f as f64 / f64::from(fps);
         for i in &list {
-            let tr = ufbx::evaluate_transform(&scene.anim, &scene.nodes[*i], time);
+            let tr = ufbx::evaluate_transform(&stack.anim, &scene.nodes[*i], time);
             rot.push(quat(&tr.rotation));
             pos.push(vec3(&tr.translation));
         }

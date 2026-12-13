@@ -122,7 +122,7 @@ fn import_schema() -> Value {
             "units": {"type": "string", "enum": ["auto", "mm", "cm", "m", "in", "ft"], "description": "Units of the motion file. BVH defaults to a guess from the skeleton height, glTF to metres. FBX is converted by the reader."},
             "up": {"type": "string", "description": "BVH up axis: y, -y, z, -z, x or -x. Default y."},
             "fps": {"type": "number", "minimum": 1, "maximum": 240, "description": "Sampling rate for glTF and FBX motions. Default 30."},
-            "animation": {"type": "string", "description": "glTF animation name or index. Default the first."},
+            "animation": {"type": "string", "description": "glTF animation or FBX take, by name or index. Default the first one that holds animation."},
             "start": {"type": "integer", "minimum": 0, "maximum": MAX_FRAME, "description": "Timeline frame where the motion begins. Default the play range start."},
             "lead_in": {"type": "integer", "minimum": 0, "maximum": 1000, "description": "Frames spent blending from the current pose to the first motion pose."},
             "retarget": {"type": "object", "description": "{map: {motion joint: body joint}, root: keep|inplace|off, scale, loop, align}."}
@@ -182,7 +182,7 @@ fn read_clip(path: &str, a: &Value, name: &str) -> Result<Clip, CommandError> {
             gltf::parse(&bytes, std::path::Path::new(path).parent(), &options).map_err(fail)
         }
         #[cfg(not(target_arch = "wasm32"))]
-        "fbx" => ffb_anim::fbx::parse(path, fps, name.to_string()).map_err(fail),
+        "fbx" => ffb_anim::fbx::parse(path, fps, name.to_string(), a.get("animation").and_then(Value::as_str)).map_err(fail),
         #[cfg(target_arch = "wasm32")]
         "fbx" => Err(CommandError::new("unsupported", "FBX motion import is not available in the browser build")),
         other => Err(bad(format!("unsupported motion format .{other}; motion.import reads .bvh, .glb, .gltf and .fbx"))),

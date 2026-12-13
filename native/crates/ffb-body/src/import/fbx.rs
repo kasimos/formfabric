@@ -39,33 +39,37 @@ pub fn read_memory(bytes: &[u8], memory_limit: usize) -> Result<Raw, String> {
 
 fn build(scene: &ufbx::Scene) -> Result<Raw, String> {
     let mut raw = Raw { unit_mm: Some(1.0), ..Raw::default() };
-    let skinned_mesh = scene.nodes.iter().find_map(|n| n.mesh.as_ref().filter(|m| !m.skin_deformers.is_empty()));
-    let deformer = skinned_mesh.and_then(|m| m.skin_deformers.first());
     let mut bone_ids: Vec<u32> = Vec::new();
-    if let Some(d) = deformer {
-        if d.clusters.len() > super::MAX_JOINTS {
-            return Err(format!("the FBX skin has more than {} joints", super::MAX_JOINTS));
-        }
-        for c in d.clusters.iter() {
-            bone_ids.push(c.bone_node.as_ref().map(|n| n.element.element_id).unwrap_or(u32::MAX));
-        }
-        for (k, c) in d.clusters.iter().enumerate() {
-            let Some(node) = c.bone_node.as_ref() else {
-                raw.joints.push(RawJoint { name: format!("joint_{k}"), parent: None, pos: [0.0; 3], rot: IDENTITY });
-                continue;
-            };
-            let mut parent = None;
-            let mut up = node.parent.as_ref();
-            while let Some(p) = up {
-                if let Some(j) = bone_ids.iter().position(|id| *id == p.element.element_id) {
-                    parent = Some(j as u16);
-                    break;
+    let mut binds: Vec<ufbx::Matrix> = Vec::new();
+    let mut names: Vec<String> = Vec::new();
+    let mut ups: Vec<Option<u32>> = Vec::new();
+    for node in scene.nodes.iter() {
+        let Some(mesh) = node.mesh.as_ref() else { continue };
+        for d in mesh.skin_deformers.iter() {
+            for c in d.clusters.iter() {
+                let Some(bone) = c.bone_node.as_ref() else { continue };
+                let mut at = Some(bone);
+                let mut bind = Some(c.bind_to_world);
+                while let Some(n) = at {
+                    if bone_ids.contains(&n.element.element_id) {
+                        break;
+                    }
+                    if bone_ids.len() >= super::MAX_JOINTS {
+                        return Err(format!("the FBX skin has more than {} joints", super::MAX_JOINTS));
+                    }
+                    bone_ids.push(n.element.element_id);
+                    binds.push(bind.take().unwrap_or(n.node_to_world));
+                    names.push(n.element.name.to_string());
+                    let parent = n.parent.as_ref().filter(|p| p.bone.is_some() && !p.is_root);
+                    ups.push(parent.map(|p| p.element.element_id));
+                    at = parent;
                 }
-                up = p.parent.as_ref();
             }
-            let m = &c.bind_to_world;
-            raw.joints.push(RawJoint { name: node.element.name.to_string(), parent, pos: [m.m03 as f32, m.m13 as f32, m.m23 as f32], rot: rotation(m) });
         }
+    }
+    for (k, m) in binds.iter().enumerate() {
+        let parent = ups[k].and_then(|id| bone_ids.iter().position(|b| *b == id)).map(|j| j as u16);
+        raw.joints.push(RawJoint { name: names[k].clone(), parent, pos: [m.m03 as f32, m.m13 as f32, m.m23 as f32], rot: rotation(m) });
     }
     let mut weights: Vec<[(u16, f32); 4]> = Vec::new();
     let mut any = false;
@@ -76,7 +80,7 @@ fn build(scene: &ufbx::Scene) -> Result<Raw, String> {
             return Err("the FBX mesh is over the vertex or triangle import limit".into());
         }
         let base = raw.positions.len() as u32;
-        let skin = deformer.filter(|d| mesh.skin_deformers.iter().any(|x| x.element.element_id == d.element.element_id));
+        let skin = mesh.skin_deformers.first();
         let to_world = match skin.and_then(|d| d.clusters.first()) {
             Some(c) => c.geometry_to_world,
             None => node.geometry_to_world,
@@ -93,10 +97,17 @@ fn build(scene: &ufbx::Scene) -> Result<Raw, String> {
         }
         let mut slot = vec![[(0u16, 0.0f32); 4]; mesh.vertices.len()];
         if let Some(d) = skin {
+            let joint_of: Vec<Option<u16>> = d
+                .clusters
+                .iter()
+                .map(|c| c.bone_node.as_ref().and_then(|n| bone_ids.iter().position(|b| *b == n.element.element_id)).map(|j| j as u16))
+                .collect();
             for (vi, sv) in d.vertices.iter().enumerate().take(slot.len()) {
                 let mut list: Vec<(u16, f32)> = Vec::new();
                 for w in d.weights.iter().skip(sv.weight_begin as usize).take(sv.num_weights as usize) {
-                    list.push((w.cluster_index as u16, w.weight as f32));
+                    if let Some(Some(j)) = joint_of.get(w.cluster_index as usize) {
+                        list.push((*j, w.weight as f32));
+                    }
                 }
                 list.sort_by(|a, b| b.1.total_cmp(&a.1));
                 for (k, w) in list.into_iter().take(4).enumerate() {

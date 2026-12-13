@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.34.2 · 2026-12-13
+
+Figures from FBX files follow a pose with every part of them, and animation packs give up all their takes.
+
+- Fixed: a figure imported from an FBX file with several skinned meshes (body, clothes, hair) took its skeleton and weights from the first of them, so the others stayed still when the figure was posed or moved, and joints that mesh did not use were missing. Every skinned mesh now shares one skeleton made from all their bones.
+- Fixed: Import Motion read only the default take of an FBX file, so an animation pack of many takes gave its first. Choose the take by name or number with `animation`; with none, the first take that holds animation is read.
+- Fixed: the window asked for a stylesheet that does not exist at every start.
+
 ## v0.34.1 · 2026-12-11
 
 Agents work by the FormAI family's MCP standard: you decide each change, file by file, and nothing reaches formfabric without a key.

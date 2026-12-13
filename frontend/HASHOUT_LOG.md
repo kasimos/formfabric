@@ -470,3 +470,7 @@ From the owner's test run (fixes made on v0.18.0, landed by hand on v0.23.0).
   - `recovery.ts` is the start-up recovery dialog.
 - `ui/commands.ts` keeps a list per key combo with `scopeOf`, `scopesCollide` and `conflicts`, so the Shortcut Editor detects conflicts per scope.
 - One-region hooks into `workspace/layout.ts`, `view3d/index.ts` (the thumbnail render) and `app.ts`.
+
+### v0.34.2
+
+- `index.html` linked `/src/styles/dock.css`, which does not exist: the dock stylesheet is `src/dock/dock.css`, imported by `app.ts`. The link stayed in every build as a 404 on each start; it is gone.

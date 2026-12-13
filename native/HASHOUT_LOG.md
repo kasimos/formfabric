@@ -282,3 +282,8 @@ Living context for the Rust engine. What would be comments in the crates lives h
   - `library_cmds`: a user library of new `.ffstyle`, `.ffpose`, `.ffmotion` and `.ffcomp` JSON formats with an index, read only inside configured roots.
   - `component_cmds`, plus `b64.rs`.
   - `link_cmds`: Live Link writes a usda by atomic replace when the sim frame advances by `every_frames` or the document changes.
+
+### v0.34.2
+
+- `ffb-body/src/import/fbx.rs`: the skeleton is the union of every skin deformer's bones on every mesh, each walked up to the root through bone parents; a bone's bind comes from the first cluster that names it, an ancestor without a cluster takes its `node_to_world`. Each mesh remaps its own cluster indices onto that skeleton. Before, the first skinned mesh's clusters were the whole skeleton and every other mesh got zero weights (Mixamo Sophie kept 32 of 65 joints). Bones that carry no weight and have no weighted child, such as Mixamo's `HeadTop_End` and finger tips, are not added (Y Bot: 52).
+- `ffb-anim/src/fbx.rs`: `parse` takes a take name or index (`motion_import` `animation`); with none it reads the first take whose time range is not empty, instead of `scene.anim`, the default take. `takes(path)` lists every take with its length. Checked on 9 Mixamo animation packs: 162 takes, each read on its own.
