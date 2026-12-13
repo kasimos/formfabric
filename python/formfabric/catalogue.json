@@ -10452,7 +10452,7 @@
     "additionalProperties": false,
     "properties": {
      "animation": {
-      "description": "glTF animation name or index. Default the first.",
+      "description": "glTF animation or FBX take, by name or index. Default the first one that holds animation.",
       "type": "string"
      },
      "body": {

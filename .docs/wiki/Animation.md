@@ -12,7 +12,7 @@ An animation is a timeline of body motion and key tracks, recorded into a cache 
 
 ## Motions
 
-`motion_import` reads a `.bvh`, `.glb` or `.gltf` animation (linear, step and cubic spline channels) or, on desktop builds, an `.fbx`, and retargets it onto a body by joint-name mapping with rest-pose alignment (A pose or T pose source). Options: `root` (`keep`, `inplace`, `off`), `scale`, `loop`, `align`, `lead_in` (frames blending from the current pose to the first motion pose), `start`, `fps`, `units`, `up`. It returns which joints mapped. `motion_set` changes them later; `motion_remove` deletes. BVH and glTF motions are exercised; FBX motion has not been tried in the app.
+`motion_import` reads a `.bvh`, `.glb` or `.gltf` animation (linear, step and cubic spline channels) or, on desktop builds, an `.fbx`, and retargets it onto a body by joint-name mapping with rest-pose alignment (A pose or T pose source). Options: `root` (`keep`, `inplace`, `off`), `scale`, `loop`, `align`, `lead_in` (frames blending from the current pose to the first motion pose), `start`, `fps`, `units`, `up`, and `animation`, which picks a glTF animation or an FBX take by name or index (default: the first one that holds animation, so a file of many takes such as an animation pack is no longer read as its default take only). It returns which joints mapped. `motion_set` changes them later; `motion_remove` deletes. BVH and glTF motions are exercised; FBX motion has not been tried in the app.
 
 ## Keys, morphs and the timeline
 
