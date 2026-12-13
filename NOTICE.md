@@ -11,6 +11,7 @@ formfabric is licensed under the Apache License 2.0 (see `LICENSE`). Copyright 2
 | formdeck native menu (nodemode-ai) | Apache-2.0 | `frontend/src/ui/native-menu.ts` (the accelerator guard, the application menu items, the Window and Help menu registration, the rebuild by signature) (adapted) |
 | formsculpt scripts, service, dock and engine pieces (nodemode-ai) | Apache-2.0 | `formfabric`, `formfabric.bat`, `build_app`, `setup/`, `backend/app/` (core, terminal, Claude Code, chat, agents, MCP), `frontend/src/dock/`, `frontend/src/styles/dock.css`, `native/crates/ffb-core/src/{bvh,mesh}.rs`, the registry and history shape in `native/crates/ffb-commands`, `ffb-py`, `ffb-wasm`, `frontend/src/workspace/view3d/{camera,math}.ts`, `.claude/` and `.agents/` kit layout, `setup/agents.py` (adapted) |
 | NodeMode design system tokens | MIT | `frontend/src/styles/tokens.css` (values) |
+| Neural Deformable Optimizer (NeDO), Jingyu Zhou, Chenyang Zhou, Junjie Cao, Miles Macklin and Anka He Chen, `github.com/zhojyu/nedo` at `50b39c7` | Apache-2.0 | `native/crates/ffb-neural` (the network's forward pass, feature normalisation and step-scale controller, ported from `nedo/nn/network.py`) (adapted) |
 
 ## Data
 
@@ -25,6 +26,8 @@ The assistant (`python/formfabric/assist`, `manual-cmd/`, the Assist panel and t
 The DXF-AAMA reader and writer follow the public ASTM D6673 conventions as described in the sources cited in the build notes; no code from any CAD vendor is included.
 
 ## Referenced, not included
+
+The neural solver's weights are not in this repository and do not ship with the app. On request, formfabric downloads upstream's own `checkpoints/2026-12-08.pt` from `github.com/zhojyu/nedo` (Apache-2.0), pinned by commit `50b39c715a5ccbe2599a58eaea6a425e58de780c` and SHA-256 `5df65e05d5b5f9247aa3b35abc78bd22505d395375afcaa14f8263476f85762a`. Upstream trained it on garments from HOOD and ContourCraft, motions from the VTO dataset and the SMPL body model; the SMPL model licence restricts commercial use of networks trained with it, and the download dialog says so before anything is fetched.
 
 formfabric's research notes (kept with its planning documents, not in this repository) describe Marvelous Designer (CLO Virtual Fashion Inc.) from public sources, paraphrased and linked. No code, artwork, avatars, presets or manual text from it are included. Marvelous Designer and CLO are trademarks of CLO Virtual Fashion Inc.
 
