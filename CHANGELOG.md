@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.38.0 · 2026-12-13
+
+The Neural method uses the GPU.
+
+- New: with Device set to GPU, the Neural method runs its network on the graphics card, the larger part of each step; the gradient and the self contact checks stay on the CPU for now. Drape settings show which card is used.
+- The GPU network gives the same answer as the CPU one: it was checked against the original PyTorch implementation to within a few millionths of the largest step.
+- Known limits: the speed on real graphics cards has not been measured yet; it was built and checked on a software graphics device.
+
 ## v0.37.0 · 2026-12-13
 
 The Neural method keeps cloth from passing through itself.
