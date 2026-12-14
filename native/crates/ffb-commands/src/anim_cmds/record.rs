@@ -229,7 +229,7 @@ pub(crate) fn plan_for(s: &mut Session, start: u32, end: u32, name: String, step
             core.wind = wind;
             core.colliders.clone_from(&colliders);
             if let Some(st) = core.stepper.as_mut() {
-                st.set_colliders(colliders);
+                st.move_colliders(colliders);
             }
             if !targets.is_empty() {
                 let mut pins = core.pins.clone();

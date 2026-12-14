@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.41.2 · 2026-12-13
+
+Imported motions move the figure like a person, and the clothes stay on the outside.
+
+- Fixed: shoulders ballooned into pads, figures walked crouched with the head hanging, and hands clenched, when a Mixamo pack recorded on a hunched character played on another figure. The pack's built-in stance is measured across all its takes and removed; the collarbones now follow the arms as a person's do; packs whose figure stands straight (Breakdance, Capoeira) play exactly as before.
+- Fixed: a swinging hand or leg passed through a skirt between two frames. The figure now moves through each frame in small steps, so it pushes the cloth instead.
+- Fixed: robot mannequins such as X Bot measured a waist of a few centimetres, from the gap between their body shells.
+- Known: on a very wide hip the dress's side seams can hang in points at the hem.
+
 ## v0.41.1 · 2026-12-13
 
 The figure stays inside the garment when it moves.

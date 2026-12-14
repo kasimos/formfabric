@@ -36,6 +36,8 @@ pub struct Solver {
     pub(crate) pin_pos: Vec<DVec3>,
     pub(crate) grab: Option<(u32, DVec3)>,
     pub(crate) colliders: Vec<Prepared>,
+    pub(crate) collider_raw: Vec<Collider>,
+    pub(crate) collider_path: Option<Vec<Collider>>,
     pub(crate) contact: Vec<Option<Contact>>,
     pub(crate) inv_mass: Vec<f64>,
     out: Vec<[f32; 3]>,
@@ -177,6 +179,8 @@ impl Solver {
             pin_pos: vec![DVec3::ZERO; n],
             grab: None,
             colliders: Vec::new(),
+            collider_raw: Vec::new(),
+            collider_path: None,
             contact: vec![None; n],
             inv_mass,
             out: Vec::new(),
@@ -201,6 +205,25 @@ impl Solver {
 
     pub fn set_colliders(&mut self, colliders: Vec<Collider>) {
         self.colliders = colliders.iter().map(Prepared::from_collider).collect();
+        self.collider_raw = colliders;
+        self.collider_path = None;
+    }
+
+    /// Moves the colliders to these over the next frame instead of all at once, so a
+    /// fast limb sweeps through the substeps rather than jumping through the cloth.
+    pub fn move_colliders(&mut self, colliders: Vec<Collider>) {
+        let same = self.collider_raw.len() == colliders.len()
+            && self.collider_raw.iter().zip(&colliders).all(|(a, b)| match (a, b) {
+                (Collider::Mesh { positions: p, triangles: t }, Collider::Mesh { positions: q, triangles: u }) => p.len() == q.len() && t.len() == u.len(),
+                _ => false,
+            });
+        if !same {
+            self.set_colliders(colliders);
+            return;
+        }
+        self.colliders = colliders.iter().map(Prepared::from_collider).collect();
+        let from = std::mem::replace(&mut self.collider_raw, colliders);
+        self.collider_path = Some(from);
     }
 
     pub fn set_pins(&mut self, pins: Vec<PinPoint>) {
@@ -524,12 +547,17 @@ impl Solver {
         }
         #[cfg(not(target_arch = "wasm32"))]
         let t0 = std::time::Instant::now();
-        let substeps = self.params.substeps.max(1);
+        let path = self.collider_path.take();
+        let split = path.as_ref().map_or(1, |from| crate::moving::split(from, &self.collider_raw));
+        let substeps = self.params.substeps.max(1) * split;
         let iters = self.params.iterations.max(1);
-        let h = self.substep_time();
+        let h = self.substep_time() / f64::from(split);
         let mut vmax: f64 = 0.0;
         for s in 0..substeps {
             let mut clock = Clock::now();
+            if let Some(from) = &path {
+                self.colliders = crate::moving::between(from, &self.collider_raw, (s + 1) as f32 / substeps as f32);
+            }
             self.begin_substep(h, (s + 1) as f64 / substeps as f64, true);
             self.vprof[0] += clock.lap();
             self.vbd_iterate(h, iters);
