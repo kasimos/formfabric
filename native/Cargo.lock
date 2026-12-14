@@ -323,7 +323,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-anim"
-version = "0.45.0"
+version = "0.46.0"
 dependencies = [
  "ffb-body",
  "ffb-core",
@@ -337,7 +337,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-body"
-version = "0.45.0"
+version = "0.46.0"
 dependencies = [
  "ffb-core",
  "ffb-sim",
@@ -350,7 +350,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-commands"
-version = "0.45.0"
+version = "0.46.0"
 dependencies = [
  "ffb-anim",
  "ffb-body",
@@ -371,7 +371,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-core"
-version = "0.45.0"
+version = "0.46.0"
 dependencies = [
  "glam",
  "serde",
@@ -379,7 +379,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-fabric"
-version = "0.45.0"
+version = "0.46.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -388,7 +388,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-gpu"
-version = "0.45.0"
+version = "0.46.0"
 dependencies = [
  "bytemuck",
  "ffb-fabric",
@@ -401,7 +401,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-io"
-version = "0.45.0"
+version = "0.46.0"
 dependencies = [
  "ffb-body",
  "ffb-pattern",
@@ -412,7 +412,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-mesh"
-version = "0.45.0"
+version = "0.46.0"
 dependencies = [
  "ffb-pattern",
  "serde",
@@ -422,7 +422,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-neural"
-version = "0.45.0"
+version = "0.46.0"
 dependencies = [
  "rayon",
  "zip",
@@ -430,7 +430,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-pattern"
-version = "0.45.0"
+version = "0.46.0"
 dependencies = [
  "ffb-core",
  "ffb-fabric",
@@ -440,7 +440,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-py"
-version = "0.45.0"
+version = "0.46.0"
 dependencies = [
  "ffb-commands",
  "ffb-core",
@@ -451,7 +451,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-remesh"
-version = "0.45.0"
+version = "0.46.0"
 dependencies = [
  "ffb-core",
  "ffb-mesh",
@@ -462,7 +462,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-sim"
-version = "0.45.0"
+version = "0.46.0"
 dependencies = [
  "ffb-body",
  "ffb-core",
@@ -476,7 +476,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-stream"
-version = "0.45.0"
+version = "0.46.0"
 dependencies = [
  "getrandom",
  "tungstenite",
@@ -484,7 +484,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-wasm"
-version = "0.45.0"
+version = "0.46.0"
 dependencies = [
  "ffb-commands",
  "ffb-pattern",

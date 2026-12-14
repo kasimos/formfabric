@@ -61,7 +61,7 @@ The tool reference below is generated from the engine's command registry by `./f
 ## Tool reference
 
 [ffb-tools:begin]
-Generated from the engine's command registry (formfabric 0.45.0) by `./formfabric agents sync`; do not edit between the markers by hand.
+Generated from the engine's command registry (formfabric 0.46.0) by `./formfabric agents sync`; do not edit between the markers by hand.
 
 - Engine: `system_info`, `system_capabilities`
 - Files: `file_new`, `file_save`, `file_open`, `sample_list`, `sample_load`, `exchange_import_dxf`, `exchange_export_dxf`, `snapshot_save`, `snapshot_list`, `snapshot_restore`, `snapshot_remove`, `library_list`, `library_add`, `library_insert`, `library_remove`, `library_roots`, `library_set_roots`, `component_save`
@@ -130,6 +130,7 @@ Replace the garment with a sample drafted on the given or current body: the patt
 - `body`: ['integer', 'string']; Body id in the project, or the name of a library body to load (MPFB2 Female or MPFB2 Male). Defaults to the first body, or MPFB2 Female when the project has none.
 - `force`: boolean; default false; Replace a project that has unsaved edits. Without it the call fails with the code unsaved_changes so the caller can ask the user to confirm.
 - `name`: string (tshirt | skirt | dress); required; Sample garment, as listed by sample.list.
+- `particle_distance`: number; range 4 to 40; Simulation particle spacing of every panel in millimetres; default 22. Smaller gives finer folds and costs time (about four times the points at half the spacing).
 
 Note: removes or replaces (undoable).
 

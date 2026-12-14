@@ -175,6 +175,12 @@
        "dress"
       ],
       "type": "string"
+     },
+     "particle_distance": {
+      "description": "Simulation particle spacing of every panel in millimetres; default 22. Smaller gives finer folds and costs time (about four times the points at half the spacing).",
+      "maximum": 40,
+      "minimum": 4,
+      "type": "number"
      }
     },
     "required": [
@@ -14120,5 +14126,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.45.0"
+ "version": "0.46.0"
 }
