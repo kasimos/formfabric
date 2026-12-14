@@ -262,6 +262,7 @@ const CLAVICLE_PER_DEG: f32 = 0.065;
 const POSTURE_SAMPLES: usize = 16;
 const POSTURE_MIN_DEG: f32 = 10.0;
 const POSTURE_MIN_TAKES: usize = 3;
+const TWIST_DEPTH: usize = 2;
 /// A source whose knees never straighten past this in any take (a crouched character).
 const KNEE_MIN_DEG: f32 = 25.0;
 
@@ -397,11 +398,21 @@ impl Retargeter {
             })
             .collect();
         let arm_of: Vec<Option<usize>> = (0..n).map(|t| child_with(t, "arm")).collect();
+        let below_with = |t: usize, k: &str| {
+            let mut at = t;
+            for _ in 0..=TWIST_DEPTH {
+                if let Some(c) = child_with(at, k) {
+                    return Some(c);
+                }
+                at = (0..n).find(|c| tparent[*c] == Some(at) && key(*c).is_none())?;
+            }
+            None
+        };
         let legs: Vec<[usize; 3]> = (0..n)
             .filter(|u| key(*u).is_some_and(|x| x.1 == "thigh") && src_of[*u].is_some())
             .filter_map(|u| {
-                let k = child_with(u, "calf").filter(|k| src_of[*k].is_some())?;
-                let f = child_with(k, "foot")?;
+                let k = below_with(u, "calf").filter(|k| src_of[*k].is_some())?;
+                let f = below_with(k, "foot")?;
                 Some([u, k, f])
             })
             .collect();

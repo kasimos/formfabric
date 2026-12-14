@@ -71,7 +71,7 @@ fn load_default(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         Some(name) => super::library::find(name).ok_or_else(|| CommandError::new("not_found", format!("no default body named {name}; body.list shows the library")))?,
         None => super::library::entries().into_iter().next().ok_or_else(|| CommandError::new("not_found", "the body library is empty; import a body with body.import"))?,
     };
-    let options = Options { units: Units::Auto, up: math::IDENTITY, ground: true, name: Some(entry.name.clone()) };
+    let options = Options { units: Units::Auto, up: math::IDENTITY, ground: true, name: Some(entry.name.clone()), leave_out: Vec::new() };
     let mut body = import::read(&entry.path.to_string_lossy(), &options).map_err(|e| CommandError::new("import_failed", e))?;
     body.license = entry.license.clone();
     body.source = entry.path.file_name().map(|n| n.to_string_lossy().into_owned());
@@ -95,7 +95,8 @@ fn import_body(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         Some(u) => import::up_rotation(u).ok_or_else(|| bad("up must be y, -y, z, -z, x or -x"))?,
         None => math::IDENTITY,
     };
-    let options = Options { units, up, ground: a.get("ground").and_then(Value::as_bool).unwrap_or(true), name: a.get("name").and_then(Value::as_str).map(str::to_string) };
+    let leave_out: Vec<String> = a.get("leave_out").and_then(Value::as_array).map(|v| v.iter().filter_map(Value::as_str).map(str::to_string).collect()).unwrap_or_default();
+    let options = Options { units, up, ground: a.get("ground").and_then(Value::as_bool).unwrap_or(true), name: a.get("name").and_then(Value::as_str).map(str::to_string), leave_out };
     let sample = a.get("sample").and_then(Value::as_u64).map(|x| x as usize);
     let lower = path.to_lowercase();
     if lower.ends_with(".mhpkg") || lower.ends_with(".uasset") {
@@ -323,6 +324,7 @@ pub(super) fn commands() -> Vec<Command> {
                     "type": "object",
                     "properties": {
                         "path": {"type": "string", "x-ffb-path": "file", "description": "File path of the body, or of a .zip holding its pieces."},
+                        "leave_out": {"type": "array", "items": {"type": "string"}, "description": "Meshes to leave out, by a word in their names (case ignored), such as the clothing modelled on a downloaded character: [\"cloth\"] drops Mixamo's Ch02_Cloth. An unknown name is refused with the file's mesh names. FBX and glTF."},
                         "parts": {"type": "array", "items": {"type": "string"}, "maxItems": 16, "x-ffb-path": "file", "description": "More files of the same figure, placed as exported (a head, eyes, teeth). Converted and grounded together with path."},                        "units": {"type": "string", "enum": ["auto", "mm", "cm", "m", "in", "ft"], "description": "Units of the file; auto reads glTF as metres and guesses OBJ from its height."},
                         "up": {"type": "string", "enum": ["y", "-y", "z", "-z", "x", "-x"], "description": "Up axis of the file; default y."},
                         "name": {"type": "string", "description": "Name for the body; default the file name."},

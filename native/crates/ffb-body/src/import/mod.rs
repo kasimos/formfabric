@@ -66,6 +66,7 @@ pub struct Options {
     pub up: Q,
     pub ground: bool,
     pub name: Option<String>,
+    pub leave_out: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -85,6 +86,7 @@ pub struct Raw {
     pub colors: Vec<[u8; 3]>,
     pub unit_mm: Option<f32>,
     pub label: Option<String>,
+    pub meshes: Vec<(String, u32, u32)>,
 }
 
 pub(crate) const MAX_FILE_BYTES: u64 = 1 << 30;
@@ -101,7 +103,8 @@ pub fn read(path: &str, options: &Options) -> Result<Body, String> {
 }
 
 pub fn read_sample(path: &str, options: &Options, sample: Option<usize>) -> Result<Body, String> {
-    let raw = read_raw(path, sample)?;
+    let mut raw = read_raw(path, sample)?;
+    leave_out(&mut raw, &options.leave_out)?;
     let stem = Path::new(path).file_stem().and_then(|s| s.to_str()).unwrap_or("Body").to_string();
     finish(raw, options, stem)
 }
@@ -114,8 +117,61 @@ pub fn read_parts(paths: &[String], options: &Options, sample: Option<usize>) ->
     for p in paths {
         raws.push(read_raw(p, sample).map_err(|e| format!("{}: {e}", Path::new(p).file_name().and_then(|n| n.to_str()).unwrap_or(p)))?);
     }
+    if !options.leave_out.is_empty() {
+        let mut all = Raw::default();
+        for r in &raws {
+            all.meshes.extend(r.meshes.iter().cloned());
+        }
+        check_leave_out(&all, &options.leave_out)?;
+        for r in raws.iter_mut() {
+            let named: Vec<String> = options.leave_out.iter().filter(|n| matches(r, n)).cloned().collect();
+            leave_out(r, &named)?;
+        }
+    }
     let stem = Path::new(first).file_stem().and_then(|s| s.to_str()).unwrap_or("Body").to_string();
     finish(merge(raws)?, options, stem)
+}
+
+fn matches(raw: &Raw, name: &str) -> bool {
+    let want = name.trim().to_lowercase();
+    !want.is_empty() && raw.meshes.iter().any(|m| m.0.to_lowercase().contains(&want))
+}
+
+fn check_leave_out(raw: &Raw, names: &[String]) -> Result<(), String> {
+    if let Some(miss) = names.iter().find(|n| !matches(raw, n)) {
+        let have: Vec<&str> = raw.meshes.iter().map(|m| m.0.as_str()).collect();
+        return Err(if have.is_empty() {
+            format!("no mesh named {miss}: this file does not name its meshes")
+        } else {
+            format!("no mesh named {miss}; the file's meshes are {}", have.join(", "))
+        });
+    }
+    Ok(())
+}
+
+/// Drops the meshes whose names contain any of the given words (case ignored), such as
+/// the clothing modelled on a downloaded character, and the vertices only they used.
+fn leave_out(raw: &mut Raw, names: &[String]) -> Result<(), String> {
+    if names.is_empty() {
+        return Ok(());
+    }
+    check_leave_out(raw, names)?;
+    let mut gone = vec![false; raw.positions.len()];
+    for (name, start, end) in &raw.meshes {
+        let low = name.to_lowercase();
+        if names.iter().any(|n| low.contains(&n.trim().to_lowercase())) {
+            for g in gone.iter_mut().take(*end as usize).skip(*start as usize) {
+                *g = true;
+            }
+        }
+    }
+    raw.triangles.retain(|t| !t.iter().any(|&i| gone.get(i as usize).copied().unwrap_or(false)));
+    if raw.triangles.is_empty() {
+        return Err("leaving those meshes out leaves nothing to import".into());
+    }
+    raw.meshes.clear();
+    compact(&mut raw.positions, &mut raw.triangles, &mut raw.weights, &mut raw.colors);
+    Ok(())
 }
 
 fn merge(raws: Vec<Raw>) -> Result<Raw, String> {

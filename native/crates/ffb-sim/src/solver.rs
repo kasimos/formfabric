@@ -49,6 +49,7 @@ pub struct Solver {
     pub(crate) neu: Option<Box<crate::neural::State>>,
     pub(crate) neu_error: Option<String>,
     link_base: Vec<f64>,
+    pub(crate) seam_held: Vec<bool>,
     vprof: [f64; 6],
     pre_buf: Vec<DVec3>,
     far_buf: Vec<bool>,
@@ -192,6 +193,7 @@ impl Solver {
             neu: None,
             neu_error: None,
             link_base: Vec::new(),
+            seam_held: Vec::new(),
             vprof: [0.0; 6],
             pre_buf: Vec::new(),
             far_buf: Vec::new(),
@@ -504,6 +506,7 @@ impl Solver {
             });
             self.push_faces(&pre);
         }
+        self.hold_seams();
         if own_contact && n > 0 {
             self.settle_self_contact();
         }
@@ -532,6 +535,7 @@ impl Solver {
 
     pub(crate) fn finish_frame(&mut self) {
         self.untangle_frame();
+        self.hold_seams();
         for p in self.pins.iter_mut() {
             p.prev = p.target;
         }

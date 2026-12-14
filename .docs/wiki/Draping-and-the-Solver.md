@@ -31,7 +31,7 @@ The drape runs the cloth simulation on the placed panels around the body. The Ru
 | quality | 8 x 15, self contact on | 4 substeps, self contact on |
 | final | 12 x 25, self contact on | 6 substeps, 3 Newton iterations, self contact on |
 
-Other fields: `time_step` (1/240 to 1/15 s), `gravity`, `friction`, `collision_thickness`, `skin_offset`, `air_damping`, `self_collision`, and the closing phase (`close_frames`, `close_gap`, `seam_boost`) that starts a drape with stiffened seams, reduced gravity and strong damping so seams shut before the cloth falls.
+Other fields: `time_step` (1/240 to 1/15 s), `gravity`, `friction`, `collision_thickness`, `skin_offset`, `air_damping`, `self_collision`, and the closing phase (`close_frames`, `close_gap`, `seam_boost`) that starts a drape with stiffened seams, reduced gravity and strong damping so seams shut before the cloth falls. Once a seam has closed (within `close_gap`, or 5 mm) it stays closed: after every substep and frame its sides are brought back together and the joined point is kept outside the body, so seams do not pull open when the figure moves.
 
 ## Neural method
 

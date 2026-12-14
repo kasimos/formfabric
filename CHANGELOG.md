@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.45.0 · 2026-12-14
+
+Garments stay sewn while the figure moves.
+
+- Fixed: seams pulled open during motion (the sample dress's waist seam opened up to 18 mm on a walk). Once a seam has closed it now stays closed, also where it lies on the body.
+- Fixed: Mixamo motion on the built-in MPFB2 bodies played crouched, lunging and off the floor. Their split thigh and shin bones are now recognised as legs, so the crouch in a Mixamo pack is taken out and the feet stay on the floor.
+- New: Import Body can leave meshes out by name (`leave_out`), such as clothing modelled on a downloaded character. Mixamo characters usually have no body under their modelled clothes, so for dressing a figure use the built-in bodies.
+- Known: the Neural (NeDO) solver lets a skirt ride up when the figure moves, and is slow without a GPU.
+
 ## v0.44.0 · 2026-12-14
 
 Bring a MetaHuman in as one figure.

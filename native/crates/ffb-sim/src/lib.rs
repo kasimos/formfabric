@@ -8,6 +8,7 @@ pub mod energy;
 pub mod external;
 mod facepush;
 mod moving;
+mod seamhold;
 pub mod implicit;
 pub mod material;
 pub mod model;
