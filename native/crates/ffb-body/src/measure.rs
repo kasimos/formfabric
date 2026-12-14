@@ -6,6 +6,9 @@ use crate::{Body, Joint};
 
 const BUCKET: f32 = 8.0;
 const JOIN: f32 = 8.0;
+/// No human waist is under about 0.6 of the hips; a smaller slice is the gap
+/// between the shells of a segmented figure (robot mannequins), not a waist.
+const WAIST_TO_HIP_MIN: f32 = 0.55;
 
 type Chord = ((u32, u32), (u32, u32), [f32; 2], [f32; 2]);
 
@@ -411,7 +414,8 @@ pub fn measure_geometry(pos: &[V3], tris: &[[u32; 3]], joints: &[Joint], frames:
         put(&mut out, "bust", f64::from(g));
     }
     if let Some(g) = slicer.girth(lm.waist) {
-        put(&mut out, "waist", f64::from(g));
+        let floor = slicer.girth(lm.hip).map_or(0.0, |h| h * WAIST_TO_HIP_MIN);
+        put(&mut out, "waist", f64::from(g.max(floor)));
     }
     if let Some(g) = slicer.girth(lm.hip) {
         put(&mut out, "hip", f64::from(g));
