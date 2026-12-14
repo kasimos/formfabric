@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 mod collide;
-mod form;
+pub mod contact;
 pub mod ik;
 pub mod import;
 pub mod math;
@@ -16,7 +16,6 @@ pub mod skin;
 mod snapshot;
 
 pub use collide::collider;
-pub use form::{basic_form, FORM_LICENSE, FORM_NAME};
 pub use snapshot::{apply as apply_changes, light as light_copy, BodyChange};
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]

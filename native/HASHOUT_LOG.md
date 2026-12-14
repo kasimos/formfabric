@@ -326,3 +326,47 @@ Living context for the Rust engine. What would be comments in the crates lives h
 - `mirror` pairs joints by side-swapped names, orders them by the skeleton order and sets each target to the x-reflected world delta of its source (q x, -y, -z, w) times its own bind rotation, so it works on rigs whose two sides have different local axes.
 - Measured with a probe outside the tree on the Basic Form and three Mixamo figures (Sophie, Y Bot, David): reachable targets land with residual 0 for hands, feet and head; bone lengths drift at most 0.0002 mm; mirror lands the copied hand within 0.5 mm of the reflected point (the rigs' own bind asymmetry is 0.05 to 0.14 mm).
 - `body_cmds/ops.rs`: `body.pose` takes `reach` and `mirror` after name and joints; `view.rs`: `body.joints` returns `handles`.
+
+### v0.39.1
+
+- The Basic Form is removed (`ffb-body/src/form.rs`): its 20-joint skeleton and coarse weights crumpled at the shoulder in any reach. `body.load_default` without a name loads the first library body (MPFB2 Female); `body.list` lists only `assets/bodies`.
+- v0.39.0's reach was plain two-bone geometry: it kept the hand's world rotation (twisting the wrist and forearm), let elbows and knees bend in any plane the pole chose, and had no shoulder, hip or neck limits. `ik.rs` now models the joints:
+  - Elbow and knee are hinges. The hinge axis is fixed in the upper bone from the bind pose (upper bone crossed with the flexion direction: forward for the forearm, backward for the shank). The upper bone is twisted about itself so the hinge is normal to the plane of upper bone and target; the lower bone is turned only about that hinge, from the bind (zero) to the limit, so there is no hyperextension, no sideways bend and no forearm twist. The forearm keeps the figure's own carrying angle (0 to 7.5 degrees on the test figures), so the elbow angle is solved for the shoulder-to-hand distance (four Newton steps) and the shoulder then swings the whole limb onto the target when that stays inside the cone.
+  - The hand keeps its local rotation and rides with the forearm. The foot keeps its world rotation only within 13 degrees of the shin.
+  - The upper arm direction, in the frame of the joint above the shoulder girdle, is held within 170 degrees of elevation from hanging, 50 degrees behind the frontal plane and 30 across the midline (the components are pinned together and only the free ones rescaled). The thigh, in the hips' frame, within 125 flexion, 17 extension, 35 abduction and 20 adduction.
+  - The shoulder girdle (clavicle or Mixamo Shoulder) turns up about the torso's forward axis by one third of the arm's elevation above 30 degrees, relative to the bind, and the arm is solved twice so the shoulder's move is included.
+  - The elbow or knee swivels about the shoulder-to-hand line: the natural direction first (elbow down and slightly out, knee forward), then 25 to 180 degrees either side, keeping the first that lands within 0.5 mm, else the closest.
+  - The head is set from yaw and pitch in the frame of the joint above the neck: 70 degrees each way, 50 down, 60 up; the neck takes 40 percent.
+- Limits and their sources (degrees):
+
+| Limit | Value | Sources |
+| --- | --- | --- |
+| Elbow flexion | 145 | CDC Normal Joint Range of Motion Study, adults 20-44: 144.6 men, 150.0 women; elbow normative review (PMC6555111): 130 to 154 |
+| Elbow extension | 0 | CDC: 0.8 men, 4.7 women; PMC6555111: -6 to 11 |
+| Knee flexion | 138 | CDC: 137.7 men, 141.9 women; Sports Health 2020 table of AAOS norms lists knee separately (not used) |
+| Shoulder elevation | 170 | CDC shoulder flexion: 168.8 men, 172.0 women |
+| Shoulder extension | 50 | defined ROM table (PMC9218764): -50 to 180; one source |
+| Arm across the midline | 30 | engineering bound, not a clinical norm |
+| Scapulohumeral rhythm | 2:1 after 30 | Inman 1944 as reported by McClure 2001 (J Shoulder Elbow Surg) and Braman 2009 (2.3 raising) |
+| Hip flexion, extension | 125, 17 | CDC: 130.4 and 17.4 men; Sports Health 2020 (AAOS): 128.4, 17.0 |
+| Hip abduction, adduction | 35, 20 | Sports Health 2020: 33.0, 13.8; Roaas and Andersson 1982 (Acta Orthop Scand): 38.5, 30.5 |
+| Ankle hold | 13 | CDC ankle dorsiflexion: 12.7 men, 13.8 women |
+| Neck rotation, flexion, extension | 70, 50, 60 | Chiropractic and Manual Therapies 2018 (s12998-018-0223-x): 146 total rotation, 127 total flexion and extension; one quantitative source |
+| Upper arm axial rotation | 70 each way | defined ROM table (PMC9218764): external rotation -90 to 90; held at 70, the AAOS internal value; one source |
+| Hip axial rotation | 40 each way | Sports Health 2020 (AAOS): internal 42.1, external 43.9 |
+| Wrist flexion and extension | 60 | defined ROM table (PMC9218764): -60 to 60; one source |
+
+- Measured with a probe outside the tree on both MPFB2 bodies and seven Mixamo figures (Sophie, David, Jennifer, Y Bot, X Bot, Amy, Eve), 600 reaches each plus 150 head turns: no backward bend, no off-hinge bend beyond the figure's carrying angle, bone lengths within 0.0005 mm, every limit held (within 0.8 degrees, the shoulder swing's tolerance), every reachable target landed within 1 mm (Amy 296 of 299), no NaN.
+
+### v0.39.2
+
+- The owner looked at 0.39.1 in the window and found three failures the numeric probe could not see: the knee raise bent mid-shin on the MPFB2 bodies, the shoulder broke at the extension limit, and a hand pushed toward the chin went through the face and neck. All three were confirmed on close-up front and side renders before any fix.
+- Leg chain: the MPFB2 rig splits each limb into twist segments (`upperleg01`/`02`, `lowerleg01`/`02`). `leg_chains` took `lowerleg01 -> lowerleg02 -> foot`, so the "knee" was mid-shin. `run_top` now climbs through parents whose name has the same stem (side tokens, rig prefix and trailing digits removed), giving `upperleg01 -> lowerleg01 -> foot`. Mixamo chains are unchanged.
+- Skinning: `skin::posed_positions` is dual-quaternion skinning (rotation and translation blended as unit dual quaternions, signs aligned to the first influence) instead of linear blend skinning, which collapses volume where a joint twists or bends far (the candy-wrapper at the shoulder). Every consumer (the view, collision, animation, recording) goes through it. `posed_subset` skins a vertex list only.
+- Axial twist: the upper arm and thigh twist about their own axis, measured as the swing-twist split of the bind-relative rotation in the torso frame, is held to 70 and 40 degrees.
+- Contact (`contact.rs`): the moving part is every vertex whose dominant joint is under the lower bone (forearm and hand, shin and foot); obstacles are every vertex with no weight over 0.05 on the limb's own subtree from the shoulder girdle or hip (head, neck, torso, the other limbs). A `Scene` grids the obstacle triangles once per reach (45 mm cells); a check skins only the moving vertices and takes, per vertex, the nearest obstacle triangle within 45 mm and its face normal: behind the face is penetration. Penetration counts only beyond what the start pose already had plus 0.5 mm.
+- Reach with contact: if the whole reach is clear it is used. Otherwise the hand moves from where it was toward the target and stops at the first contact (six bisection steps), then slides once along the surface by the remaining motion's tangent part, stopping again at contact. A drag is many small reaches, so the hand follows the cursor and slides along the body; one large jump cannot wander over the body.
+- Elbow choice under contact: the natural swivel, then eleven elbow directions in the torso frame ordered from down and slightly out, through forward and out, to level; legs try the knee forward then slightly out or in. Each is scored by the miss plus 50 per mm of penetration plus 2 per rank; the first that lands without penetration wins. For the first seven, if only contact stops it, the wrist bends 25, 45 then 60 degrees either way about the hand's flexion axis (the axis across the palm, from a principal component fit of the hand's vertices) before moving on.
+- Abandoned on the way, recorded so they are not retried: projecting a target inside the body onto the nearest surface (inside the head the nearest surface is the inside of the mouth); a ray from the body's centre (it touches the top of the head); pushing the goal along the averaged penetration normal (the hand drifts 15 to 20 cm away); a 20-angle wrist grid on every elbow candidate (12 s per reach); repeated slides (the hand walked over the head).
+- Measured with probes outside the tree. Contact (exact nearest-triangle signed distance, brute force, independent of the grid): no penetration in any of eight poses on MPFB2 Female and Male, Sophie and Amy; a reach takes 3 to 50 ms when clear and up to about 1.3 s when it has to search around the body. Anatomy, 600 reaches and 150 head turns per figure on all nine figures: every limit held, no backward or off-hinge bend, bone lengths within 0.0006 mm, 290 to 302 of about 300 reachable targets landed (the rest are blocked by the body). Window: front and side renders of the gallery on four figures; the throttled drag as before (hand within 1 px, two undos back within 0.6 px).
+- Known: a target pushed into the face or chest stops on the skin (residual 150 to 440 mm from the inside point); the shoulder at the extension limit still shows a dent on the MPFB2 bodies, which is their shoulder weights, not the pose.

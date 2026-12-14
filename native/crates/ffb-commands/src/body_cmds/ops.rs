@@ -66,17 +66,14 @@ fn add(s: &mut Session, label: &str, mut body: Body) -> Value {
 }
 
 fn load_default(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
-    let name = a.get("name").and_then(Value::as_str).unwrap_or(ffb_body::FORM_NAME);
-    let body = if name.trim().eq_ignore_ascii_case(ffb_body::FORM_NAME) {
-        ffb_body::basic_form()
-    } else {
-        let entry = super::library::find(name).ok_or_else(|| CommandError::new("not_found", format!("no default body named {name}; body.list shows the library")))?;
-        let options = Options { units: Units::Auto, up: math::IDENTITY, ground: true, name: Some(entry.name.clone()) };
-        let mut body = import::read(&entry.path.to_string_lossy(), &options).map_err(|e| CommandError::new("import_failed", e))?;
-        body.license = entry.license.clone();
-        body.source = entry.path.file_name().map(|n| n.to_string_lossy().into_owned());
-        body
+    let entry = match a.get("name").and_then(Value::as_str) {
+        Some(name) => super::library::find(name).ok_or_else(|| CommandError::new("not_found", format!("no default body named {name}; body.list shows the library")))?,
+        None => super::library::entries().into_iter().next().ok_or_else(|| CommandError::new("not_found", "the body library is empty; import a body with body.import"))?,
     };
+    let options = Options { units: Units::Auto, up: math::IDENTITY, ground: true, name: Some(entry.name.clone()) };
+    let mut body = import::read(&entry.path.to_string_lossy(), &options).map_err(|e| CommandError::new("import_failed", e))?;
+    body.license = entry.license.clone();
+    body.source = entry.path.file_name().map(|n| n.to_string_lossy().into_owned());
     Ok(add(s, "Load Body", body))
 }
 
@@ -285,10 +282,10 @@ pub(super) fn commands() -> Vec<Command> {
             mcp: "body_load_default",
             group: Group::Body,
             label: "Add Body",
-            description: "Add a default body to the project: the built-in Basic Form (formfabric's own parametric body, about 20k triangles, 20 joints, skin weights) or a library body from assets/bodies by name. One undo step.",
+            description: "Add a library body from assets/bodies by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). One undo step.",
             keys: &[],
             hints: WRITE,
-            schema: || json!({"type": "object", "properties": {"name": {"type": "string", "description": "Body name; default Basic Form. body.list shows the library."}}, "required": [], "additionalProperties": false}),
+            schema: || json!({"type": "object", "properties": {"name": {"type": "string", "description": "Body name; default the first in the library (MPFB2 Female). body.list shows the library."}}, "required": [], "additionalProperties": false}),
             run: load_default,
         },
         Command {

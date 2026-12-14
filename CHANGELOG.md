@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.39.2 · 2026-12-13
+
+Posed bodies no longer pass through themselves.
+
+- Fixed: a hand or arm could be dragged straight through the face, neck or chest. Now the hand stops on the skin and slides along it; the elbow finds the most natural clear position and the wrist bends when the hand meets the body. Feet and shins do the same against the other leg.
+- Fixed: on the MPFB2 bodies the knee raise bent the leg in the middle of the shin. It now bends at the knee.
+- Fixed: shoulders and elbows lost volume and pinched when an arm twisted or went far back. Bodies now keep their shape at bent and twisted joints, and the upper arm and thigh no longer twist past what a body can.
+- Known limits: the MPFB2 shoulder still dents slightly with the arm far back (its built-in weights); the joint sliders in Poses are not limited yet.
+
+## v0.39.1 · 2026-12-13
+
+Posing moves the body the way people move.
+
+- Fixed: dragging a hand or foot bent elbows and knees in any direction, twisted forearms and wrists, and let shoulders, hips and the neck go past what a body can do. Now elbows and knees bend only the natural way and no further than a person can, hands and feet follow the arm and leg, shoulders, hips and the neck stay within normal human ranges, and the shoulder blade rises with the arm. The limits come from the CDC's normal joint range of motion study and published clinical norms.
+- Changed: the built-in Basic Form mannequin is gone; it could not pose believably. The MPFB2 Female is the default body, with the MPFB2 Male beside it in the library.
+- Known limits: the joint sliders in Poses are not limited yet; dragging does not move the hips or bend the spine.
+
 ## v0.39.0 · 2026-12-13
 
 Pose the mannequin by dragging it.
