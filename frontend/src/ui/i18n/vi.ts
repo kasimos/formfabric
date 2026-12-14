@@ -1087,4 +1087,5 @@ export const vi: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "Kéo bàn tay, bàn chân hoặc đầu trong chế độ xem 3D.",
   "Mirror left to right": "Đối xứng trái sang phải",
   "Mirror right to left": "Đối xứng phải sang trái",
+  "Clip": "Đoạn",
 };

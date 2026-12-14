@@ -1087,4 +1087,5 @@ export const ko: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "3D 뷰에서 손, 발 또는 머리를 드래그하세요.",
   "Mirror left to right": "왼쪽을 오른쪽으로 미러",
   "Mirror right to left": "오른쪽을 왼쪽으로 미러",
+  "Clip": "클립",
 };

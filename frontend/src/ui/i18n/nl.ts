@@ -1087,4 +1087,5 @@ export const nl: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "Sleep een hand, een voet of het hoofd in de 3D-weergave.",
   "Mirror left to right": "Links naar rechts spiegelen",
   "Mirror right to left": "Rechts naar links spiegelen",
+  "Clip": "Clip",
 };

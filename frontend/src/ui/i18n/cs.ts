@@ -1087,4 +1087,5 @@ export const cs: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "Táhněte ruku, chodidlo nebo hlavu ve 3D pohledu.",
   "Mirror left to right": "Zrcadlit zleva doprava",
   "Mirror right to left": "Zrcadlit zprava doleva",
+  "Clip": "Klip",
 };

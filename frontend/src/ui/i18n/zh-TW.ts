@@ -1087,4 +1087,5 @@ export const zhTW: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "在 3D 檢視中拖曳手、腳或頭部。",
   "Mirror left to right": "左側鏡像到右側",
   "Mirror right to left": "右側鏡像到左側",
+  "Clip": "片段",
 };

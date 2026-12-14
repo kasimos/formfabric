@@ -1087,4 +1087,5 @@ export const ptBR: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "Arraste uma mão, um pé ou a cabeça na Visualização 3D.",
   "Mirror left to right": "Espelhar da esquerda para a direita",
   "Mirror right to left": "Espelhar da direita para a esquerda",
+  "Clip": "Clipe",
 };

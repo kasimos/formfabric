@@ -75,6 +75,16 @@ pub(super) fn on_change(session: &mut Session) {
     }
 }
 
+pub(super) fn preview(session: &mut Session, id: u32, points: &[[f32; 3]]) {
+    let Session { body_stream, sink, .. } = session;
+    if let Some(sink) = sink.clone() {
+        sink.positions(OBJECT_BASE + id, &flat(points));
+        if let Some(sent) = body_stream.sent.get_mut(&id) {
+            sent.1 = 0;
+        }
+    }
+}
+
 pub(super) fn full(session: &mut Session) {
     let Session { bodies, body_stream, sink, .. } = session;
     if let Some(sink) = sink.clone() {

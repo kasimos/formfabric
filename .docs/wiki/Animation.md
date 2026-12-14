@@ -12,7 +12,11 @@ An animation is a timeline of body motion and key tracks, recorded into a cache 
 
 ## Motions
 
-`motion_import` reads a `.bvh`, `.glb` or `.gltf` animation (linear, step and cubic spline channels) or, on desktop builds, an `.fbx`, and retargets it onto a body by joint-name mapping with rest-pose alignment (A pose or T pose source). Options: `root` (`keep`, `inplace`, `off`), `scale`, `loop`, `align`, `lead_in` (frames blending from the current pose to the first motion pose), `start`, `fps`, `units`, `up`, and `animation`, which picks a glTF animation or an FBX take by name or index (default: the first one that holds animation, so a file of many takes such as an animation pack is no longer read as its default take only). It returns which joints mapped. `motion_set` changes them later; `motion_remove` deletes. BVH and glTF motions are exercised; FBX motion has not been tried in the app.
+`motion_import` reads a `.bvh`, `.glb` or `.gltf` animation (linear, step and cubic spline channels) or, on desktop builds, an `.fbx`, and retargets it onto a body by joint-name mapping with rest-pose alignment (A pose or T pose source). Options: `root` (`keep`, `inplace`, `off`), `scale`, `loop`, `align`, `lead_in` (frames blending from the current pose to the first motion pose), `start`, `fps`, `units`, `up`, and `animation`, which picks a glTF animation or an FBX take by name or index (default: the first one that holds animation, so a file of many takes such as an animation pack is no longer read as its default take only). It returns which joints mapped. `motion_set` changes them later; `motion_remove` deletes. BVH, glTF and FBX motions are exercised; FBX was tried in the window with seven Mixamo figures and nine Mixamo packs (162 takes).
+
+`motion_takes` lists the animations in a file (FBX takes with their length, glTF animations, a BVH's one motion), or in the file a body was imported from (`body_import` keeps the full path as `origin`). In the window, Timeline, Import Motion: choosing a file fills a Clip list with every take and its length; with no file the list comes from the selected figure's own file. Import sets the play range to the clip and starts playback.
+
+`anim_preview` shows the bodies posed at a frame (motions, pose keys and morphs) without simulating cloth and without changing the saved pose. The timeline calls it while playing or scrubbing wherever there is no recorded cache, so an imported clip plays on its figure at once; Record still simulates the cloth.
 
 ## Keys, morphs and the timeline
 

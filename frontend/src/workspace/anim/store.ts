@@ -96,7 +96,7 @@ export class AnimStore {
     if (!this.has(name)) return undefined;
     try {
       const r = await this.engine.call<T>(name, args);
-      if (name !== 'anim.get' && name !== 'job.state' && name !== 'cache.frame') this.later();
+      if (name !== 'anim.get' && name !== 'job.state' && name !== 'cache.frame' && name !== 'anim.preview') this.later();
       return r;
     } catch (err) {
       if (!quiet) this.fail(err instanceof Error ? err.message : String(err));
@@ -144,9 +144,8 @@ export class AnimStore {
   }
 
   private stream(frame: number): void {
-    if (!this.has('cache.frame')) return;
-    const c = this.cacheAt(frame);
-    if (!c) return;
+    const cached = this.has('cache.frame') && !!this.cacheAt(frame);
+    if (!cached && !(this.has('anim.preview') && (this.anim.motions.length > 0 || this.anim.tracks.length > 0))) return;
     this.streamWant = frame;
     if (this.streamBusy) return;
     this.streamBusy = true;
@@ -155,8 +154,9 @@ export class AnimStore {
         while (this.streamWant >= 0) {
           const f = this.streamWant;
           this.streamWant = -1;
-          const cache = this.cacheAt(f);
+          const cache = this.has('cache.frame') ? this.cacheAt(f) : undefined;
           if (cache) await this.run('cache.frame', { frame: f }, true);
+          else if (this.has('anim.preview')) await this.run('anim.preview', { frame: f }, true);
         }
       } finally { this.streamBusy = false; }
     })();

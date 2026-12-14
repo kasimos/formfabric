@@ -1087,4 +1087,5 @@ export const fr: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "Faites glisser une main, un pied ou la tête dans la vue 3D.",
   "Mirror left to right": "Copier la gauche sur la droite",
   "Mirror right to left": "Copier la droite sur la gauche",
+  "Clip": "Clip",
 };

@@ -1087,4 +1087,5 @@ export const hu: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "Húzzon egy kezet, lábfejet vagy a fejet a 3D nézetben.",
   "Mirror left to right": "Tükrözés balról jobbra",
   "Mirror right to left": "Tükrözés jobbról balra",
+  "Clip": "Klip",
 };

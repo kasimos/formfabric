@@ -1087,4 +1087,5 @@ export const fi: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "Vedä kättä, jalkaa tai päätä 3D-näkymässä.",
   "Mirror left to right": "Peilaa vasemmalta oikealle",
   "Mirror right to left": "Peilaa oikealta vasemmalle",
+  "Clip": "Leike",
 };

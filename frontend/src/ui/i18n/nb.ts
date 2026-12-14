@@ -1087,4 +1087,5 @@ export const nb: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "Dra en hånd, en fot eller hodet i 3D-visningen.",
   "Mirror left to right": "Speil venstre til høyre",
   "Mirror right to left": "Speil høyre til venstre",
+  "Clip": "Klipp",
 };

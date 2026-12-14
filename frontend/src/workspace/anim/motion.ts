@@ -17,6 +17,8 @@ interface Extra { where: 'import' | 'retarget'; key: string; read(): unknown; fi
 export class MotionPanel {
   readonly root: HTMLElement;
   private readonly path: Field<string>;
+  private readonly take: SelRow;
+  private takesFor = '';
   private readonly body: SelRow;
   private readonly from: SelRow;
   private readonly to: SelRow;
@@ -44,9 +46,15 @@ export class MotionPanel {
       pathrow.appendChild(browse);
     }
     this.path.input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); this.go.click(); } });
+    this.path.input.addEventListener('change', () => { void this.loadTakes(); });
+
+    this.take = selRow('Clip', true, [], false);
+    setHidden(this.take.el, true);
+    pathrow.after(this.take.el);
 
     this.body = selRow('Body', true, [], false);
     q(this.root, '[data-k="body"]').appendChild(this.body.el);
+    this.body.select.addEventListener('change', () => { if (!this.path.get().trim()) void this.loadTakes(); });
 
     this.go = q<HTMLButtonElement>(this.root, '[data-k="go"]');
     this.go.innerHTML = `${icon('fileIn', 14)}<span></span>`;
@@ -71,7 +79,7 @@ export class MotionPanel {
 
   setOpen(on: boolean): void {
     if (on === this.open) return;
-    if (on) { this.build(); void this.loadBodies(); }
+    if (on) { this.build(); void this.loadBodies().then(() => this.loadTakes()); }
     setHidden(this.root, !on);
   }
 
@@ -117,7 +125,7 @@ export class MotionPanel {
       this.extras.push({ where, key, read, field });
       (where === 'retarget' ? retHost : host).appendChild(field.el);
     };
-    const skip = ['path', 'body', 'name', 'retarget', 'start', 'lead_in'];
+    const skip = ['path', 'body', 'name', 'retarget', 'start', 'lead_in', 'animation'];
     for (const [k, p] of Object.entries(this.store.props('motion.import'))) if (!skip.includes(k)) add('import', k, p);
     const ret = this.store.props('motion.import').retarget ?? this.store.props('motion.set').retarget;
     const sub = ret && typeof ret.properties === 'object' && ret.properties ? (ret.properties as Record<string, Record<string, unknown>>) : null;
@@ -131,7 +139,25 @@ export class MotionPanel {
   private async browse(): Promise<void> {
     const dialog = await import('@tauri-apps/plugin-dialog');
     const chosen = await dialog.open({ multiple: false, directory: false, filters: [{ name: t('Motion file'), extensions: EXT }] });
-    if (typeof chosen === 'string') this.path.set(chosen);
+    if (typeof chosen === 'string') { this.path.set(chosen); await this.loadTakes(); }
+  }
+
+  private async loadTakes(): Promise<void> {
+    if (!this.store.has('motion.takes')) return;
+    const path = this.path.get().trim();
+    const args: Record<string, unknown> = {};
+    if (path) args.path = path;
+    else if (this.body.get() !== '') args.body = Number(this.body.get());
+    else return;
+    const key = JSON.stringify(args);
+    if (key === this.takesFor) return;
+    this.takesFor = key;
+    const r = await this.store.read<{ path: string; takes: Array<{ name: string; seconds: number | null }> }>('motion.takes', args);
+    if (key !== this.takesFor) return;
+    const takes = r?.takes ?? [];
+    if (!path && r && takes.length) this.path.set(r.path);
+    this.take.options(takes.map((x) => [x.name, x.seconds ? `${x.name} (${x.seconds.toFixed(1)} s)` : x.name] as const), false);
+    setHidden(this.take.el, takes.length < 2);
   }
 
   private async loadBodies(): Promise<void> {
@@ -159,12 +185,16 @@ export class MotionPanel {
     const body = Number(this.body.get());
     if (this.body.get() !== '' && Number.isFinite(body)) args.body = body;
     for (const x of this.extras) if (x.where === 'import') { const v = x.read(); if (v !== undefined) args[x.key] = v; }
+    if (!this.take.el.hidden && this.take.get()) args.animation = this.take.get();
     const retarget = this.retarget();
     if (retarget !== undefined) args.retarget = retarget;
-    await this.store.run<Record<string, unknown>>('motion.import', args);
+    const done = await this.store.run<{ start?: number; frames?: number }>('motion.import', args);
+    const end = done ? (done.start ?? 0) + (done.frames ?? 0) : 0;
+    if (done && end > 0 && this.store.has('anim.set')) await this.store.run('anim.set', { end, current: done.start ?? 0 });
     this.busy = false;
     this.sync();
     await this.store.refresh();
+    if (done && this.store.canPlay()) this.store.play();
   }
 
   private async morph(): Promise<void> {

@@ -24,6 +24,7 @@ pub struct Body {
     pub id: u32,
     pub name: String,
     pub source: Option<String>,
+    pub origin: Option<String>,
     pub license: Option<String>,
     pub positions: Vec<[f32; 3]>,
     pub normals: Vec<[f32; 3]>,

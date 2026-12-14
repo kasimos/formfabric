@@ -1087,4 +1087,5 @@ export const uk: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "Перетягніть кисть, стопу або голову в 3D-вигляді.",
   "Mirror left to right": "Віддзеркалити зліва направо",
   "Mirror right to left": "Віддзеркалити справа наліво",
+  "Clip": "Кліп",
 };

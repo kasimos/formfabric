@@ -1087,4 +1087,5 @@ export const srLatn: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "Prevucite šaku, stopalo ili glavu u 3D prikazu.",
   "Mirror left to right": "Preslikaj levo na desno",
   "Mirror right to left": "Preslikaj desno na levo",
+  "Clip": "Klip",
 };

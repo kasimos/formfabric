@@ -1087,4 +1087,5 @@ export const th: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "ลากมือ เท้า หรือศีรษะในมุมมอง 3D",
   "Mirror left to right": "สะท้อนซ้ายไปขวา",
   "Mirror right to left": "สะท้อนขวาไปซ้าย",
+  "Clip": "คลิป",
 };
