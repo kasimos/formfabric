@@ -26,6 +26,8 @@ import { PanelBuf, Scene } from './scene';
 import { SelectLayer, type Drawn } from './selectlayer';
 import { MeshFeed } from './source';
 import { StandaloneDoc, type DocLike } from './standalone';
+import { VIEW_LOOKS, type ViewLook } from './studio';
+import { Post } from './post';
 
 export interface View3DLinks {
   doc: DocLike;
@@ -35,6 +37,7 @@ export interface View3DLinks {
 
 const STYLE_KEY = 'formfabric.view3d.style';
 const STATS_KEY = 'formfabric.view3d.stats';
+const LOOK_KEY = 'formfabric.view3d.look';
 const CLICK_SLOP = 4;
 const HOLD_MS = 1500;
 const STATS_MS = 250;
@@ -142,6 +145,8 @@ export class View3D {
   private readonly sel: Selection;
   private readonly onSelected: () => void;
   private style: ViewStyle;
+  private look: ViewLook;
+  private post: Post | null = null;
   private statsOn: boolean;
   private hover = -1;
   private hoverQueued = false;
@@ -186,8 +191,10 @@ export class View3D {
     const savedStyle = localStorage.getItem(STYLE_KEY) as ViewStyle | null;
     this.style = savedStyle && VIEW_STYLES.includes(savedStyle) ? savedStyle : 'shaded';
     this.statsOn = localStorage.getItem(STATS_KEY) === '1';
+    const savedLook = localStorage.getItem(LOOK_KEY) as ViewLook | null;
+    this.look = savedLook && VIEW_LOOKS.includes(savedLook) ? savedLook : 'studio';
     this.gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
-    this.hud = new Hud(pane, { style: (s) => this.setStyle(s), preset: (p) => this.preset(p), stats: (on) => this.setStats(on) }, this.style, this.statsOn);
+    this.hud = new Hud(pane, { style: (s) => this.setStyle(s), preset: (p) => this.preset(p), stats: (on) => this.setStats(on), look: (l) => this.setLook(l) }, this.style, this.statsOn, this.look);
     this.feedIn = new MeshFeed(this.scene, () => this.onData(), () => this.redraw());
     this.layer = new SelectLayer(pane);
     this.drape = new Drape(this.hud.bar, {
@@ -368,6 +375,15 @@ export class View3D {
     this.redraw();
   }
 
+  setLook(l: ViewLook): void {
+    if (l === this.look) return;
+    this.look = l;
+    localStorage.setItem(LOOK_KEY, l);
+    this.hud.setLook(l);
+    if (this.stageGL) this.stageGL.look = l;
+    this.redraw();
+  }
+
   setStats(on: boolean): void {
     this.statsOn = on;
     localStorage.setItem(STATS_KEY, on ? '1' : '0');
@@ -471,8 +487,14 @@ export class View3D {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
     this.meshes = new MeshRenderer(gl, () => this.redraw());
+    try {
+      this.post = new Post(gl);
+    } catch {
+      this.post = null;
+    }
     this.extras = new Extras(gl);
     this.stageGL = new StageGL(gl);
+    this.stageGL.look = this.look;
     this.stageGL.onLoaded = () => { this.viz?.hdriStatus(this.stageGL?.hdriState ?? 'none'); this.redraw(); };
     this.fur = new FurGL(gl, () => this.redraw());
     this.styleGL = new StyleGL(gl);
@@ -949,7 +971,10 @@ export class View3D {
     this.scene.upload(gl, this.style === 'shaded-mesh' || this.style === 'mesh');
     this.scene.recount();
     this.ensureFrame();
+    const post = this.post && !this.frame.ortho && this.style !== 'mesh' ? this.post : null;
+    post?.begin(this.canvas.width, this.canvas.height);
     this.drawWorld(this.frame, this.canvas.width, this.canvas.height, this.sel.panels, this.hover, false, p);
+    post?.finish(this.frame);
     const ms = performance.now() - t0;
     this.lastPaintMs = ms;
     this.statMs = this.statMs === 0 ? ms : this.statMs * 0.7 + ms * 0.3;
@@ -978,10 +1003,13 @@ export class View3D {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const sky = !still && !!sg?.hasSky;
     const ground = !still && !!sg?.groundOn;
-    if (!still && !sky && sg?.hasBackdrop) sg.drawBackdrop(pw, ph);
+    const cove = !still && !sky && !sg?.hasBackdrop && !!sg?.drawCove();
+    if (!still && !sky && !cove && sg?.hasBackdrop) sg.drawBackdrop(pw, ph);
     if (sky && sg) sg.drawSky(f, fx);
     if (ground && sg) {
-      sg.floor.set([Math.pow(p.bg[0] * 0.6 + p.line[0] * 0.25, 2.2), Math.pow(p.bg[1] * 0.6 + p.line[1] * 0.25, 2.2), Math.pow(p.bg[2] * 0.6 + p.line[2] * 0.25, 2.2)]);
+      const studioFloor = sg.studioFloor;
+      if (studioFloor) sg.floor.set(studioFloor);
+      else sg.floor.set([Math.pow(p.bg[0] * 0.6 + p.line[0] * 0.25, 2.2), Math.pow(p.bg[1] * 0.6 + p.line[1] * 0.25, 2.2), Math.pow(p.bg[2] * 0.6 + p.line[2] * 0.25, 2.2)]);
       sg.drawGround(f, fx);
     }
     if (!still && !sky && !ground) {

@@ -31,6 +31,7 @@ export class PanelBuf {
   readonly hue = new Float32Array(3);
   rough = 0.85;
   sheen = 0.2;
+  weave = 0;
   map: string | null = null;
   readonly mapXf = new Float32Array(4);
   readonly mapOff = new Float32Array(2);
@@ -65,6 +66,7 @@ export class PanelBuf {
     this.back.set(linear(l.back));
     this.rough = l.rough;
     this.sheen = l.sheen;
+    this.weave = l.weave;
     this.map = l.map;
     const k = 1 / l.mapScale;
     this.mapXf[0] = Math.cos(l.mapRot) * k;

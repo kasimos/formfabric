@@ -9,6 +9,19 @@ export interface PanelLook {
   mapScale: number;
   mapRot: number;
   mapOff: [number, number];
+  weave: Weave;
+}
+
+/** Surface detail drawn in the viewport by fabric construction; 0 is none. */
+export type Weave = 0 | 1 | 2 | 3 | 4 | 5;
+
+export function weaveOf(name: string | undefined, kind: string | undefined): Weave {
+  const n = `${name ?? ''} ${kind ?? ''}`.toLowerCase();
+  if (/leather|suede|vinyl|pleather/.test(n)) return 5;
+  if (/jersey|knit|rib|fleece|interlock|spandex|lycra|stretch|sweat/.test(n)) return 3;
+  if (/twill|denim|gabardine|chino|drill/.test(n)) return 2;
+  if (/satin|silk|chiffon|taffeta|charmeuse|organza|crepe|georgette|nylon/.test(n)) return 4;
+  return 1;
 }
 
 const NEUTRAL_FRONT: RGB = [0.62, 0.63, 0.66];
@@ -92,6 +105,7 @@ export function lookOf(g: GarmentFull, p: PanelFull): PanelLook {
     mapScale: scaleOf(front?.map_scale),
     mapRot: ((front?.map_rotation ?? 0) * Math.PI) / 180,
     mapOff: [off?.[0] ?? 0, off?.[1] ?? 0],
+    weave: weaveOf(fabric?.name, fabric?.look?.kind),
   };
 }
 
