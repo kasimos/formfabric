@@ -492,3 +492,8 @@ From the owner's test run (fixes made on v0.18.0, landed by hand on v0.23.0).
 - `workspace/anim/motion.ts`: a Clip select under the file path, filled by `motion.takes` when the path changes, after Browse, on opening the panel and when the body changes with no path (the body's own file); it is hidden for files with one animation. The schema's free-text `animation` field is skipped in favour of it. After import the play range is set to the clip and the store plays.
 - `workspace/anim/store.ts`: `stream` also runs where there is no cache, calling `anim.preview` for the latest frame only (the same one-in-flight loop as `cache.frame`), and `anim.preview` does not schedule a refresh.
 - Checked in the window: Sophie with the Breakdance pack lists 34 clips with lengths; importing one plays it on her (eight frames captured, all different poses).
+
+### v0.41.0
+
+- `workspace/anim/motion.ts`: Simulate Cloth beside Import: imports the chosen clip at frame 30 with a 20 frame lead-in (the garment settles on the still figure first, then the figure eases into the clip), sets the play range from 0 to the clip's end and starts the store's record job (progress in the dock, the cache harvested when it finishes). Disabled while a job runs.
+- Checked in the window: Sophie in the sample dress, Basic Locomotion: 7 clips listed, walking picked, Simulate Cloth recorded 83 frames in 34 s, Play shows the cloth moving with her.

@@ -1088,4 +1088,5 @@ export const nb: Record<string, string> = {
   "Mirror left to right": "Speil venstre til høyre",
   "Mirror right to left": "Speil høyre til venstre",
   "Clip": "Klipp",
+  "Simulate Cloth": "Simuler stoff",
 };

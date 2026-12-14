@@ -1088,4 +1088,5 @@ export const hi: Record<string, string> = {
   "Mirror left to right": "बाएँ को दाएँ पर मिरर करें",
   "Mirror right to left": "दाएँ को बाएँ पर मिरर करें",
   "Clip": "क्लिप",
+  "Simulate Cloth": "कपड़ा सिमुलेट करें",
 };

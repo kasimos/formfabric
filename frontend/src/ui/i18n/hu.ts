@@ -1088,4 +1088,5 @@ export const hu: Record<string, string> = {
   "Mirror left to right": "Tükrözés balról jobbra",
   "Mirror right to left": "Tükrözés jobbról balra",
   "Clip": "Klip",
+  "Simulate Cloth": "Anyag szimulálása",
 };

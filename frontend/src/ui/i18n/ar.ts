@@ -1088,4 +1088,5 @@ export const ar: Record<string, string> = {
   "Mirror left to right": "انسخ اليسار إلى اليمين",
   "Mirror right to left": "انسخ اليمين إلى اليسار",
   "Clip": "مقطع",
+  "Simulate Cloth": "محاكاة القماش",
 };

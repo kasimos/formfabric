@@ -1088,4 +1088,5 @@ export const pl: Record<string, string> = {
   "Mirror left to right": "Odbij lewą stronę na prawą",
   "Mirror right to left": "Odbij prawą stronę na lewą",
   "Clip": "Klip",
+  "Simulate Cloth": "Symuluj tkaninę",
 };

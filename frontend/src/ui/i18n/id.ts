@@ -1088,4 +1088,5 @@ export const id: Record<string, string> = {
   "Mirror left to right": "Cerminkan kiri ke kanan",
   "Mirror right to left": "Cerminkan kanan ke kiri",
   "Clip": "Klip",
+  "Simulate Cloth": "Simulasikan kain",
 };

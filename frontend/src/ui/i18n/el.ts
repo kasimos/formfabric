@@ -1088,4 +1088,5 @@ export const el: Record<string, string> = {
   "Mirror left to right": "Κατοπτρισμός από αριστερά προς δεξιά",
   "Mirror right to left": "Κατοπτρισμός από δεξιά προς αριστερά",
   "Clip": "Κλιπ",
+  "Simulate Cloth": "Προσομοίωση υφάσματος",
 };
