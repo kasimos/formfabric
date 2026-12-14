@@ -6,9 +6,7 @@ use crate::{Command, CommandError, Group, Session, READ};
 
 fn list(s: &mut Session, _: &Value) -> Result<Value, CommandError> {
     let bodies: Vec<Value> = s.bodies.iter().map(summary).collect();
-    let library: Vec<Value> = std::iter::once(json!({"name": ffb_body::FORM_NAME, "license": ffb_body::FORM_LICENSE, "built_in": true}))
-        .chain(super::library::entries().into_iter().map(|e| json!({"name": e.name, "license": e.license, "path": e.path.to_string_lossy(), "built_in": false})))
-        .collect();
+    let library: Vec<Value> = super::library::entries().into_iter().map(|e| json!({"name": e.name, "license": e.license, "path": e.path.to_string_lossy(), "built_in": false})).collect();
     Ok(json!({"bodies": bodies, "library": library, "poses": ffb_body::pose::NAMES}))
 }
 
@@ -44,7 +42,7 @@ pub(super) fn commands() -> Vec<Command> {
             mcp: "body_list",
             group: Group::Body,
             label: "Bodies",
-            description: "List the bodies in the project and the body library (formfabric's Basic Form plus the files under assets/bodies), and the named poses.",
+            description: "List the bodies in the project and the body library (the files under assets/bodies), and the named poses.",
             keys: &[],
             hints: READ,
             schema: crate::no_args,
