@@ -7,6 +7,8 @@ import { bodyRows } from './types';
 import { checkRow, label, numRow, repaint, selRow, textRow, titled, type Field, type SelRow } from './widgets';
 
 const EXT = ['bvh', 'gltf', 'glb', 'fbx'];
+const SETTLE_FRAMES = 30;
+const LEAD_IN_FRAMES = 20;
 
 const HTML =
   '<div class="ff-an-pop-sec" data-k="import"><h4 data-k="h-import"></h4><div class="ff-an-pathrow"></div><div data-k="body"></div><div data-k="extras"></div><h5 data-k="h-retarget"></h5><div data-k="retarget"></div><div class="ff-an-actions"><button class="ff-btn" type="button" data-k="go"></button></div></div>' +
@@ -24,6 +26,7 @@ export class MotionPanel {
   private readonly to: SelRow;
   private readonly frames: Field<number>;
   private readonly go: HTMLButtonElement;
+  private readonly simulate: HTMLButtonElement;
   private readonly morphGo: HTMLButtonElement;
   private readonly extras: Extra[] = [];
   private built = false;
@@ -59,7 +62,11 @@ export class MotionPanel {
     this.go = q<HTMLButtonElement>(this.root, '[data-k="go"]');
     this.go.innerHTML = `${icon('fileIn', 14)}<span></span>`;
     label(this.go.children[1] as HTMLElement, 'Import');
-    this.go.addEventListener('click', () => { void this.importMotion(); this.go.blur(); });
+    this.go.addEventListener('click', () => { void this.importMotion(false); this.go.blur(); });
+    this.simulate = el<HTMLButtonElement>(`<button class="ff-btn" type="button">${icon('tlRecord', 14)}<span></span></button>`);
+    label(this.simulate.children[1] as HTMLElement, 'Simulate Cloth');
+    this.simulate.addEventListener('click', () => { void this.importMotion(true); this.simulate.blur(); });
+    this.go.after(this.simulate);
 
     this.from = selRow('From body', true, [], false);
     this.to = selRow('To body', true, [], false);
@@ -86,6 +93,7 @@ export class MotionPanel {
   sync(): void {
     this.build();
     setDisabled(this.go, !this.store.has('motion.import') || this.busy);
+    setDisabled(this.simulate, !this.store.has('motion.import') || !this.store.has('anim.record') || this.busy || this.store.job.running);
     setDisabled(this.morphGo, !this.store.has('morph.set') || this.busy);
     setHidden(q(this.root, '[data-k="morph"]'), false);
   }
@@ -175,7 +183,7 @@ export class MotionPanel {
     return Object.keys(out).length ? out : undefined;
   }
 
-  private async importMotion(): Promise<void> {
+  private async importMotion(simulate: boolean): Promise<void> {
     const path = this.path.get().trim();
     if (!path) { this.path.input.focus(); return; }
     if (this.busy) return;
@@ -188,13 +196,20 @@ export class MotionPanel {
     if (!this.take.el.hidden && this.take.get()) args.animation = this.take.get();
     const retarget = this.retarget();
     if (retarget !== undefined) args.retarget = retarget;
-    const done = await this.store.run<{ start?: number; frames?: number }>('motion.import', args);
-    const end = done ? (done.start ?? 0) + (done.frames ?? 0) : 0;
-    if (done && end > 0 && this.store.has('anim.set')) await this.store.run('anim.set', { end, current: done.start ?? 0 });
+    if (simulate) {
+      args.start = SETTLE_FRAMES;
+      args.lead_in = LEAD_IN_FRAMES;
+    }
+    const done = await this.store.run<{ start?: number; frames?: number; lead_in?: number }>('motion.import', args);
+    const from = simulate ? 0 : done?.start ?? 0;
+    const end = done ? (done.start ?? 0) + (simulate ? done.lead_in ?? LEAD_IN_FRAMES : 0) + (done.frames ?? 0) : 0;
+    if (done && end > 0 && this.store.has('anim.set')) await this.store.run('anim.set', { start: from, end, current: from });
     this.busy = false;
     this.sync();
     await this.store.refresh();
-    if (done && this.store.canPlay()) this.store.play();
+    if (!done) return;
+    if (simulate) await this.store.record(from, end, this.take.get() || t('Simulate Cloth'));
+    else if (this.store.canPlay()) this.store.play();
   }
 
   private async morph(): Promise<void> {

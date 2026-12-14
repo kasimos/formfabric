@@ -1088,4 +1088,5 @@ export const ru: Record<string, string> = {
   "Mirror left to right": "Отразить слева направо",
   "Mirror right to left": "Отразить справа налево",
   "Clip": "Клип",
+  "Simulate Cloth": "Симулировать ткань",
 };

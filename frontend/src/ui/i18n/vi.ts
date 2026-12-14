@@ -1088,4 +1088,5 @@ export const vi: Record<string, string> = {
   "Mirror left to right": "Đối xứng trái sang phải",
   "Mirror right to left": "Đối xứng phải sang trái",
   "Clip": "Đoạn",
+  "Simulate Cloth": "Mô phỏng vải",
 };

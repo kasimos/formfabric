@@ -1088,4 +1088,5 @@ export const ko: Record<string, string> = {
   "Mirror left to right": "왼쪽을 오른쪽으로 미러",
   "Mirror right to left": "오른쪽을 왼쪽으로 미러",
   "Clip": "클립",
+  "Simulate Cloth": "옷감 시뮬레이션",
 };

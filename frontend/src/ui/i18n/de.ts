@@ -1088,4 +1088,5 @@ export const de: Record<string, string> = {
   "Mirror left to right": "Links nach rechts spiegeln",
   "Mirror right to left": "Rechts nach links spiegeln",
   "Clip": "Clip",
+  "Simulate Cloth": "Stoff simulieren",
 };

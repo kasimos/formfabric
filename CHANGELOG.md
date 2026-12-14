@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.41.0 · 2026-12-13
+
+Dress a figure and watch the cloth move with it, in one click.
+
+- New: Simulate Cloth in Import Motion: pick a clip and the garment settles on the figure, the figure eases into the clip, and the cloth is simulated through it; progress shows in the timeline and the result plays back when it finishes.
+- Measured: the default solver is the right choice for moving figures; the Neural method breaks seams on a moving body and should not be used for animation yet.
+- Known limits: a clothed figure's own modelled clothes can show through a garment, and a fast stride can tangle a long hem.
+
 ## v0.40.0 · 2026-12-13
 
 Your own figures play their animations.

@@ -1088,4 +1088,5 @@ export const cs: Record<string, string> = {
   "Mirror left to right": "Zrcadlit zleva doprava",
   "Mirror right to left": "Zrcadlit zprava doleva",
   "Clip": "Klip",
+  "Simulate Cloth": "Simulovat látku",
 };

@@ -1088,4 +1088,5 @@ export const tr: Record<string, string> = {
   "Mirror left to right": "Soldan sağa yansıt",
   "Mirror right to left": "Sağdan sola yansıt",
   "Clip": "Klip",
+  "Simulate Cloth": "Kumaşı simüle et",
 };

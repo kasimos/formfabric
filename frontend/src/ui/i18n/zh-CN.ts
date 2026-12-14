@@ -1088,4 +1088,5 @@ export const zhCN: Record<string, string> = {
   "Mirror left to right": "左侧镜像到右侧",
   "Mirror right to left": "右侧镜像到左侧",
   "Clip": "片段",
+  "Simulate Cloth": "模拟布料",
 };

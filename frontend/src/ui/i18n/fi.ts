@@ -1088,4 +1088,5 @@ export const fi: Record<string, string> = {
   "Mirror left to right": "Peilaa vasemmalta oikealle",
   "Mirror right to left": "Peilaa oikealta vasemmalle",
   "Clip": "Leike",
+  "Simulate Cloth": "Simuloi kangas",
 };

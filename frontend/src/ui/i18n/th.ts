@@ -1088,4 +1088,5 @@ export const th: Record<string, string> = {
   "Mirror left to right": "สะท้อนซ้ายไปขวา",
   "Mirror right to left": "สะท้อนขวาไปซ้าย",
   "Clip": "คลิป",
+  "Simulate Cloth": "จำลองผ้า",
 };

@@ -1088,4 +1088,5 @@ export const nl: Record<string, string> = {
   "Mirror left to right": "Links naar rechts spiegelen",
   "Mirror right to left": "Rechts naar links spiegelen",
   "Clip": "Clip",
+  "Simulate Cloth": "Stof simuleren",
 };
