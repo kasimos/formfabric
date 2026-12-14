@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.46.0 · 2026-12-14
+
+Smoother cloth on the body, and finer samples.
+
+- Fixed: at fine cloth resolution a garment showed rows of small bumps over the body. Cloth now rests smoothly on the skin, and the body is still kept from poking through.
+- Fixed: the Implicit and Neural solvers moved an animated body a whole frame at once, so legs jumped through skirts; they now move it through the frame as VBD does.
+- Fixed: with the Neural solver, a standing skirt rose into a stiff flare.
+- New: the samples can be loaded at a finer cloth resolution (`particle_distance`, 4 to 40 mm; default 22) for finer folds.
+- Known: the Neural solver still shortens a skirt over a walk and is about 20 times slower than VBD without a GPU; record motion with VBD.
+
 ## v0.45.0 · 2026-12-14
 
 Garments stay sewn while the figure moves.
