@@ -127,6 +127,9 @@ pub struct GpuSolver {
     cidx_cap: u64,
     cloth_copy: Cloth,
     twin: std::cell::RefCell<Option<Solver>>,
+    fix: Box<Solver>,
+    fix_dirty: bool,
+    path: Option<(Vec<Collider>, Vec<Collider>)>,
 }
 
 fn storage_entry(binding: u32, read_only: bool) -> wgpu::BindGroupLayoutEntry {
@@ -240,6 +243,9 @@ impl GpuSolver {
             cidx_cap: 0,
             cloth_copy: cloth.clone(),
             twin: std::cell::RefCell::new(None),
+            fix: Box::new(Solver::new(cloth.clone(), params)),
+            fix_dirty: false,
+            path: None,
             model,
             n,
             vs,
@@ -332,6 +338,18 @@ impl GpuSolver {
         self.colliders = colliders;
         self.prepared = std::cell::OnceCell::new();
         self.upload_colliders();
+        self.fix_dirty = true;
+    }
+
+    /// Moves the colliders to these over the next frame. A fast limb is swept through
+    /// sub-frames (at most 6 mm of travel each, as on the cpu) instead of jumping.
+    pub fn move_colliders(&mut self, colliders: Vec<Collider>) {
+        let from = self.colliders.clone();
+        if from.len() != colliders.len() || ffb_sim::moving::split(&from, &colliders) <= 1 {
+            self.set_colliders(colliders);
+            return;
+        }
+        self.path = Some((from, colliders));
     }
 
     pub fn update_colliders(&mut self, colliders: Vec<Collider>) {
@@ -448,6 +466,7 @@ impl GpuSolver {
 
     pub fn set_pins(&mut self, pins: Vec<PinPoint>) {
         let old = std::mem::take(&mut self.pins);
+        self.fix.set_pins(pins.clone());
         for p in pins {
             let i = p.vertex as usize;
             if i >= self.n {
@@ -461,6 +480,7 @@ impl GpuSolver {
 
     pub fn set_params(&mut self, params: Params) {
         self.params = params;
+        self.fix.set_params(params);
     }
 
     pub fn params(&self) -> Params {
@@ -513,6 +533,64 @@ impl GpuSolver {
     }
 
     pub fn step(&mut self) -> StepStats {
+        let stats = match self.path.take() {
+            None => self.step_once(true),
+            Some((from, to)) => {
+                let split = ffb_sim::moving::split(&from, &to);
+                let base = self.params;
+                let ends: Vec<([f32; 3], [f32; 3])> = self.pins.iter().map(|p| (p.prev, p.target)).collect();
+                let mix = |a: [f32; 3], b: [f32; 3], t: f32| [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+                self.params.time_step = base.time_step / split as f32;
+                let (mut ms, mut iterations, mut max_velocity, mut contacts) = (0.0f32, 0u32, 0.0f32, 0u32);
+                for k in 1..=split {
+                    let (t0, t1) = ((k - 1) as f32 / split as f32, k as f32 / split as f32);
+                    self.set_colliders(ffb_sim::moving::lerp(&from, &to, t1));
+                    for (p, (a, b)) in self.pins.iter_mut().zip(&ends) {
+                        p.prev = mix(*a, *b, t0);
+                        p.target = mix(*a, *b, t1);
+                    }
+                    if !self.pins.is_empty() {
+                        self.info_dirty = true;
+                    }
+                    let s = self.step_once(k == split);
+                    ms += s.ms;
+                    iterations += s.iterations;
+                    max_velocity = max_velocity.max(s.max_velocity);
+                    contacts = s.contacts;
+                }
+                self.params = base;
+                StepStats { ms, iterations, max_velocity, contacts }
+            }
+        };
+        self.apply_fix();
+        stats
+    }
+
+    /// The cpu path's end-of-frame corrections (crossed-face push, seam hold) on the
+    /// read-back positions. Only the moved vertices go back up, position only, so their
+    /// velocities carry on.
+    fn apply_fix(&mut self) {
+        if self.fix_dirty {
+            self.fix.set_colliders(self.colliders.clone());
+            self.fix_dirty = false;
+        }
+        let mut p = self.out.clone();
+        let moved = self.fix.correct(&mut p);
+        let stride = std::mem::size_of::<VState>() as u64;
+        for i in moved {
+            let (q, o) = (p[i as usize], self.out[i as usize]);
+            self.out[i as usize] = q;
+            let x = [q[0], q[1], q[2], 0.0f32];
+            let far = (q[0] - o[0]).powi(2) + (q[1] - o[1]).powi(2) + (q[2] - o[2]).powi(2) > 0.25;
+            if far {
+                self.queue.write_buffer(&self.vs, u64::from(i) * stride, bytemuck::cast_slice(&[x, x, x, [0.0f32; 4]]));
+            } else {
+                self.queue.write_buffer(&self.vs, u64::from(i) * stride, bytemuck::cast_slice(&[x, x, x]));
+            }
+        }
+    }
+
+    fn step_once(&mut self, read: bool) -> StepStats {
         let t0 = std::time::Instant::now();
         let substeps = self.params.substeps.max(1);
         let iters = self.params.iterations.max(1);
@@ -589,6 +667,16 @@ impl GpuSolver {
                 pass.set_pipeline(&self.pipes.finish);
                 pass.dispatch_workgroups(groups, 1, 1);
             }
+        }
+        if !read {
+            self.queue.submit(Some(enc.finish()));
+            for p in self.pins.iter_mut() {
+                p.prev = p.target;
+            }
+            if !self.pins.is_empty() {
+                self.info_dirty = true;
+            }
+            return StepStats { ms: t0.elapsed().as_secs_f32() * 1000.0, iterations: substeps * iters, max_velocity: self.last_vmax, contacts: 0 };
         }
         enc.copy_buffer_to_buffer(&self.outb, 0, &self.staging, 0, self.n as u64 * 32);
         self.queue.submit(Some(enc.finish()));

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.47.0 · 2026-12-14
+
+The GPU solver in motion, and a drape test that measures the fabric physics.
+
+- Fixed: recording motion on the GPU let the body poke through and seams open (2.8 mm), because the GPU solver had none of the CPU's moving-body handling. It now sweeps the body through the frame, holds seams and pushes crossed cloth out, matching the CPU on the walk test (seams under 0.6 mm, nothing through).
+- New: Drape Test (`fabric.drape_test`) runs the BS 5058 Cusick test on any fabric or preset and reports the drape coefficient, the number of folds and the outline, so a fabric's weight and stiffness can be checked against laboratory values.
+- Known: the drape test shows the VBD solver drapes light, firm fabrics such as poplin far too limp (8 percent where the Implicit solver and lab ranges give 70 or so). Implicit gives correct drape for a still garment; the fix to VBD is next.
+
 ## v0.46.0 · 2026-12-14
 
 Smoother cloth on the body, and finer samples.

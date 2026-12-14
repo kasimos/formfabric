@@ -7199,6 +7199,72 @@
   {
    "annotations": {
     "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "Simulate the Cusick drape test of BS 5058 on a fabric: a circular specimen held on a support disc hangs under its own weight until it settles. Reports the drape coefficient (shadow area beyond the disc over the area of the unsupported ring; 0 hangs straight down, 1 stays flat), the number of nodes (folds), the drop, and the outline in 5 degree bins. Uses the session solver and device; does not touch the garment or the running simulation.",
+   "group": "fabric",
+   "id": "fabric.drape_test",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "disc": {
+      "default": 180.0,
+      "description": "Support disc diameter, 180 in BS 5058.",
+      "maximum": 400.0,
+      "minimum": 50.0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "fabric": {
+      "description": "Fabric of the open garment to test.",
+      "minimum": 0,
+      "type": "integer"
+     },
+     "frames": {
+      "default": 300.0,
+      "description": "Most frames to settle for.",
+      "maximum": 900.0,
+      "minimum": 30.0,
+      "type": "number",
+      "unit": "frames"
+     },
+     "particle_distance": {
+      "default": 10.0,
+      "description": "Mesh spacing of the specimen.",
+      "maximum": 30.0,
+      "minimum": 5.0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "preset": {
+      "description": "Fabric preset id to test instead of a garment fabric (see fabric.presets).",
+      "type": "string"
+     },
+     "self_collision": {
+      "default": true,
+      "description": "Keep the folds from passing through each other.",
+      "type": "boolean"
+     },
+     "specimen": {
+      "default": 300.0,
+      "description": "Specimen diameter. BS 5058 templates are 240, 300 and 360.",
+      "maximum": 600.0,
+      "minimum": 100.0,
+      "type": "number",
+      "unit": "mm"
+     }
+    },
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Drape Test",
+   "name": "fabric_drape_test"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
     "idempotentHint": false,
     "openWorldHint": false,
     "readOnlyHint": false
@@ -14126,5 +14192,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.46.0"
+ "version": "0.47.0"
 }
