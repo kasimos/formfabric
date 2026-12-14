@@ -78,7 +78,7 @@ impl AnyStepper {
     pub fn move_colliders(&mut self, colliders: Vec<Collider>) {
         match self {
             AnyStepper::Cpu(s) => s.move_colliders(colliders),
-            AnyStepper::Gpu(s) => s.set_colliders(colliders),
+            AnyStepper::Gpu(s) => s.move_colliders(colliders),
         }
     }
 
