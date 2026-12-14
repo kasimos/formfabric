@@ -19,8 +19,13 @@ impl Solver {
     /// together, each moving by its share of the inverse mass, and the joined point is
     /// set outside the bodies as one, so a seam lying on the body is not pushed apart by
     /// its two sides finding different surfaces. Seams that share a vertex settle over a
-    /// few rounds of closing and setting out.
+    /// few rounds of closing and setting out. Not for the Neural method: its crossing
+    /// tracker (DAT) keeps seams shut on its own, and moving vertices behind its back
+    /// makes it read the cloth as tangled.
     pub(crate) fn hold_seams(&mut self) {
+        if self.params.method == crate::Method::Neural {
+            return;
+        }
         if self.seam_held.len() != self.model.links.len() {
             self.seam_held = vec![false; self.model.links.len()];
         }
