@@ -92,26 +92,69 @@ pub fn pose_is_rest(body: &Body) -> bool {
 }
 
 pub fn posed_positions(body: &Body) -> Vec<V3> {
-    if body.joints.is_empty() || body.weights.len() != body.positions.len() || pose_is_rest(body) {
+    if pose_is_rest(body) {
         return body.positions.clone();
     }
+    posed_with(body, &body.pose)
+}
+
+pub fn posed_with(body: &Body, pose: &BTreeMap<String, Q>) -> Vec<V3> {
+    posed_subset(body, pose, None)
+}
+
+pub fn posed_subset(body: &Body, pose: &BTreeMap<String, Q>, only: Option<&[u32]>) -> Vec<V3> {
+    if body.joints.is_empty() || body.weights.len() != body.positions.len() {
+        return match only {
+            Some(list) => list.iter().map(|i| body.positions[*i as usize]).collect(),
+            None => body.positions.clone(),
+        };
+    }
     let bind = frames(&body.joints, None);
-    let posed = frames(&body.joints, Some(&body.pose));
-    let delta: Vec<Q> = (0..body.joints.len()).map(|i| qmul(posed.rot[i], qconj(bind.rot[i]))).collect();
-    let mut out = Vec::with_capacity(body.positions.len());
-    for (p, w) in body.positions.iter().zip(&body.weights) {
-        let mut acc = [0.0f32; 3];
-        let mut total = 0.0f32;
+    let posed = frames(&body.joints, Some(pose));
+    let dual: Vec<(Q, Q)> = (0..body.joints.len())
+        .map(|i| {
+            let r = qnorm(qmul(posed.rot[i], qconj(qnorm(bind.rot[i]))));
+            let t = sub(posed.pos[i], qrot(r, bind.pos[i]));
+            let d = qmul([t[0], t[1], t[2], 0.0], r);
+            (r, [d[0] * 0.5, d[1] * 0.5, d[2] * 0.5, d[3] * 0.5])
+        })
+        .collect();
+    let all: Vec<u32>;
+    let indices: &[u32] = match only {
+        Some(list) => list,
+        None => {
+            all = (0..body.positions.len() as u32).collect();
+            &all
+        }
+    };
+    let mut out = Vec::with_capacity(indices.len());
+    for &i in indices {
+        let (p, w) = (&body.positions[i as usize], &body.weights[i as usize]);
+        let mut real = [0.0f32; 4];
+        let mut du = [0.0f32; 4];
+        let mut pivot: Option<Q> = None;
         for (j, weight) in w {
             let j = *j as usize;
-            if *weight <= 0.0 || j >= delta.len() {
+            if *weight <= 0.0 || j >= dual.len() {
                 continue;
             }
-            let moved = add(posed.pos[j], qrot(delta[j], sub(*p, bind.pos[j])));
-            acc = add(acc, scale(moved, *weight));
-            total += *weight;
+            let (r, d) = dual[j];
+            let first = *pivot.get_or_insert(r);
+            let k = if r[0] * first[0] + r[1] * first[1] + r[2] * first[2] + r[3] * first[3] < 0.0 { -weight } else { *weight };
+            for c in 0..4 {
+                real[c] += r[c] * k;
+                du[c] += d[c] * k;
+            }
         }
-        out.push(if total > 1e-6 { scale(acc, 1.0 / total) } else { *p });
+        let len = (real[0] * real[0] + real[1] * real[1] + real[2] * real[2] + real[3] * real[3]).sqrt();
+        if len < 1e-6 {
+            out.push(*p);
+            continue;
+        }
+        let r = [real[0] / len, real[1] / len, real[2] / len, real[3] / len];
+        let d = [du[0] / len, du[1] / len, du[2] / len, du[3] / len];
+        let t = qmul(d, qconj(r));
+        out.push(add(qrot(r, *p), [2.0 * t[0], 2.0 * t[1], 2.0 * t[2]]));
     }
     out
 }
