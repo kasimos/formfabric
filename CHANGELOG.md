@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.40.0 · 2026-12-13
+
+Your own figures play their animations.
+
+- New: Import Motion lists every clip in a file (a Mixamo animation pack shows all its takes with their lengths), or the clips in the figure's own file; pick one and it plays on the figure straight away.
+- New: playing or scrubbing the timeline shows the figure moving even before anything is recorded; Record then simulates the garment on the moving figure.
+- Fixed: the sample garments now draft on Mixamo figures (their joint names were not recognised).
+- Known limits: a clothed figure's own clothes can show through a garment where they sit very close; a fast stride can tangle a long hem. The figure's own materials and textures are not shown yet.
+
 ## v0.39.2 · 2026-12-13
 
 Posed bodies no longer pass through themselves.

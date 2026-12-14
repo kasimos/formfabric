@@ -21,7 +21,7 @@ _REBASE = {"file.new", "file.open", "exchange.import_dxf"} | recovery.LIVE_IDS
 _FORGET = {"file.new", "sample.load"}
 _RESOLVED = {"pin.add": ("target", "pin", "target"), "body.tape": ("body_point", None, "body_point")}
 _MIB = 1024 * 1024
-_READ_LIMITS = {"file.open": 1024 * _MIB, "exchange.import_dxf": 256 * _MIB, "fabric.import": 256 * _MIB, "motion.import": 1024 * _MIB, "body.import": 1024 * _MIB, "trim.import": 1024 * _MIB}
+_READ_LIMITS = {"file.open": 1024 * _MIB, "exchange.import_dxf": 256 * _MIB, "fabric.import": 256 * _MIB, "motion.import": 1024 * _MIB, "motion.takes": 1024 * _MIB,"body.import": 1024 * _MIB, "trim.import": 1024 * _MIB}
 
 
 class EngineUnavailable(RuntimeError):

@@ -10565,6 +10565,65 @@
     "destructiveHint": false,
     "idempotentHint": true,
     "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "Show the bodies posed by their motions, pose keys and morphs at a timeline frame, without simulating cloth and without changing the saved pose. The timeline uses it while playing or scrubbing where there is no recorded cache.",
+   "group": "anim",
+   "id": "anim.preview",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "frame": {
+      "description": "Timeline frame to show.",
+      "maximum": 100000,
+      "minimum": 0,
+      "type": "number"
+     }
+    },
+    "required": [
+     "frame"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Preview frame",
+   "name": "anim_preview"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "List the animations in a motion file (FBX takes with their length in seconds, glTF animations, a BVH's one motion), or in the file a body was imported from, so one can be chosen for motion.import.",
+   "group": "anim",
+   "id": "motion.takes",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body whose own file to read when path is left out. Defaults to the first body.",
+      "type": "integer"
+     },
+     "path": {
+      "description": "Absolute path of a .bvh, .glb, .gltf or (desktop) .fbx file. Default the file the body came from.",
+      "type": "string",
+      "x-ffb-path": "file"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Motion takes",
+   "name": "motion_takes"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Change a motion's start frame, lead-in frames (blend from the current pose to the first motion pose), body, name or retarget options (map, root, scale, loop, align).",
@@ -13920,5 +13979,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.39.2"
+ "version": "0.40.0"
 }

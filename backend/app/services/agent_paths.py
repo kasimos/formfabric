@@ -18,7 +18,7 @@ NOFOLLOW = getattr(os, "O_NOFOLLOW_ANY", 0) or getattr(os, "O_NOFOLLOW", 0)
 DIRECTORY = getattr(os, "O_DIRECTORY", 0)
 CLOEXEC = getattr(os, "O_CLOEXEC", 0)
 READ_LIMIT = 1024 * 1024 * 1024
-READS = {"file.open", "exchange.import_dxf", "fabric.import", "body.import", "trim.import", "motion.import"}
+READS = {"file.open", "exchange.import_dxf", "fabric.import", "body.import", "trim.import", "motion.import", "motion.takes"}
 WRITES = {"file.save", "exchange.export_dxf", "fabric.export", "export.run", "gameready.run", "schematic.export", "capture.write", "bake.run"}
 WINDOW_ONLY = {
     "link.start": "link_start keeps writing into a folder after the call, so only the person can start it, in the formfabric window.",

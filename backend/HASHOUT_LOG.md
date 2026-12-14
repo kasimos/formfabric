@@ -226,3 +226,7 @@ Pre-release audit of `backend/` and `python/`.
 
 - `services/models.py`, `routers/models.py`: the model list (one entry, NeDO), download on request with the pinned address, SHA-256 and a 4 MB cap, written to `models/<file>.part` then renamed, so a half download is never the model. A checksum mismatch deletes the part file. An optional `url` must be https and is held to the same checksum, which is how a mirror stays safe. Import takes the request body and keeps it only if it is that exact file. The checksum of the file on disk is cached by path, size and modification time. Mutating routes need the window key; agents get no download route.
 - `main.py`: `models.ensure_env()` sets `FFB_MODELS_DIR` at start, before the engine's first neural step reads it (the engine module runs in this process).
+
+### v0.40.0
+
+- `services/agent_paths.py` :: `READS` gains `motion.takes`, which reads a file the agent names, so the folder gate checks it like `motion.import`; `services/engine.py` gives it the same 1 GiB read limit.
