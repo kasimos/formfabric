@@ -101,6 +101,74 @@ pub fn read(path: &str, options: &Options) -> Result<Body, String> {
 }
 
 pub fn read_sample(path: &str, options: &Options, sample: Option<usize>) -> Result<Body, String> {
+    let raw = read_raw(path, sample)?;
+    let stem = Path::new(path).file_stem().and_then(|s| s.to_str()).unwrap_or("Body").to_string();
+    finish(raw, options, stem)
+}
+
+/// Reads several files as one figure: a body, its head and eyes exported apart keep
+/// their places relative to each other, and are converted and grounded together.
+pub fn read_parts(paths: &[String], options: &Options, sample: Option<usize>) -> Result<Body, String> {
+    let first = paths.first().ok_or("no files to import")?;
+    let mut raws = Vec::with_capacity(paths.len());
+    for p in paths {
+        raws.push(read_raw(p, sample).map_err(|e| format!("{}: {e}", Path::new(p).file_name().and_then(|n| n.to_str()).unwrap_or(p)))?);
+    }
+    let stem = Path::new(first).file_stem().and_then(|s| s.to_str()).unwrap_or("Body").to_string();
+    finish(merge(raws)?, options, stem)
+}
+
+fn merge(raws: Vec<Raw>) -> Result<Raw, String> {
+    if raws.len() == 1 {
+        return Ok(raws.into_iter().next().unwrap_or_default());
+    }
+    let known = raws.iter().all(|r| r.unit_mm.is_some());
+    let any_colors = raws.iter().any(|r| !r.colors.is_empty());
+    let any_weights = raws.iter().any(|r| !r.weights.is_empty());
+    let mut out = Raw { unit_mm: known.then_some(1.0), label: raws[0].label.clone(), ..Raw::default() };
+    for mut r in raws {
+        let k = if known { r.unit_mm.unwrap_or(1.0) } else { 1.0 };
+        let base = out.positions.len() as u32;
+        let n = r.positions.len();
+        let mut map: Vec<u16> = Vec::with_capacity(r.joints.len());
+        for j in &r.joints {
+            let at = match out.joints.iter().position(|o| o.name == j.name) {
+                Some(i) => i,
+                None => {
+                    if out.joints.len() >= MAX_JOINTS {
+                        return Err(format!("the parts together have more than {MAX_JOINTS} joints"));
+                    }
+                    let parent = j.parent.and_then(|p| r.joints.get(p as usize)).and_then(|p| out.joints.iter().position(|o| o.name == p.name)).map(|i| i as u16);
+                    out.joints.push(RawJoint { name: j.name.clone(), parent, pos: scale(j.pos, k), rot: j.rot });
+                    out.joints.len() - 1
+                }
+            };
+            map.push(at as u16);
+        }
+        out.positions.extend(r.positions.iter().map(|p| scale(*p, k)));
+        out.triangles.extend(r.triangles.iter().map(|t| [t[0] + base, t[1] + base, t[2] + base]));
+        if any_colors {
+            if r.colors.len() == n {
+                out.colors.append(&mut r.colors);
+            } else {
+                out.colors.extend(std::iter::repeat_n([200u8, 200, 200], n));
+            }
+        }
+        if any_weights {
+            if r.weights.len() == n {
+                out.weights.extend(r.weights.iter().map(|w| w.map(|(j, x)| (map.get(j as usize).copied().unwrap_or(0), x))));
+            } else {
+                out.weights.extend(std::iter::repeat_n([(0u16, 0.0f32); 4], n));
+            }
+        }
+    }
+    if out.positions.len() > MAX_VERTICES || out.triangles.len() > MAX_TRIANGLES {
+        return Err(format!("the parts together are over the import limits ({MAX_VERTICES} vertices, {MAX_TRIANGLES} triangles)"));
+    }
+    Ok(out)
+}
+
+fn read_raw(path: &str, sample: Option<usize>) -> Result<Raw, String> {
     let ext = Path::new(path).extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
     let meta = std::fs::metadata(path).map_err(|e| format!("could not read {path}: {e}"))?;
     if !meta.is_file() {
@@ -117,8 +185,7 @@ pub fn read_sample(path: &str, options: &Options, sample: Option<usize>) -> Resu
         "abc" => abc::read(&bytes, sample)?,
         other => return Err(format!("unsupported body format .{other}; Import Body reads .obj, .glb, .gltf, .fbx and .abc")),
     };
-    let stem = Path::new(path).file_stem().and_then(|s| s.to_str()).unwrap_or("Body").to_string();
-    finish(raw, options, stem)
+    Ok(raw)
 }
 
 #[cfg(not(target_arch = "wasm32"))]

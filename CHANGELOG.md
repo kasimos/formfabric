@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.44.0 · 2026-12-14
+
+Bring a MetaHuman in as one figure.
+
+- New: Import Body takes a figure exported in pieces (a MetaHuman's body, head and eyes): the other files as parts, or one .zip holding them all. The pieces stay where they belong and are converted and stood on the ground together; their skeletons join by joint name.
+- New: importing a MetaHuman package (.mhpkg) explains that it holds Unreal assets and how to export the body and head from Unreal Engine as FBX.
+- Known: a figure without a skeleton, such as a MetaHuman exported without one, can be draped on but not posed, animated or used for the sample garments yet.
+
 ## v0.43.1 · 2026-12-13
 
 The sample dress fits over a figure's own clothes.

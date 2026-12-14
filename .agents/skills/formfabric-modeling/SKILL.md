@@ -61,7 +61,7 @@ The tool reference below is generated from the engine's command registry by `./f
 ## Tool reference
 
 [ffb-tools:begin]
-Generated from the engine's command registry (formfabric 0.43.1) by `./formfabric agents sync`; do not edit between the markers by hand.
+Generated from the engine's command registry (formfabric 0.44.0) by `./formfabric agents sync`; do not edit between the markers by hand.
 
 - Engine: `system_info`, `system_capabilities`
 - Files: `file_new`, `file_save`, `file_open`, `sample_list`, `sample_load`, `exchange_import_dxf`, `exchange_export_dxf`, `snapshot_save`, `snapshot_list`, `snapshot_restore`, `snapshot_remove`, `library_list`, `library_add`, `library_insert`, `library_remove`, `library_roots`, `library_set_roots`, `component_save`
@@ -1195,11 +1195,12 @@ Add a library body from assets/bodies by name: MPFB2 Female or MPFB2 Male (CC0, 
 
 ### body_import
 
-Import a body from an OBJ, glTF, GLB or FBX file (FBX on native builds only), convert to millimetres with y up and stand it on the ground. Skins and skeletons are read from glTF and FBX. Alembic (.abc, Ogawa) imports the polygon meshes of one sample (first by default, or sample), faces reversed from clockwise, transforms ignored. One undo step.
+Import a body from an OBJ, glTF, GLB or FBX file (FBX on native builds only), convert to millimetres with y up and stand it on the ground. Skins and skeletons are read from glTF and FBX. Alembic (.abc, Ogawa) imports the polygon meshes of one sample (first by default, or sample), faces reversed from clockwise, transforms ignored. A figure exported in pieces (a MetaHuman's body, head and eyes) imports as one body: give the other files as parts, or the path of a .zip holding them; their skeletons join by joint name. A MetaHuman package (.mhpkg) holds Unreal assets and is refused with how to export it from Unreal. One undo step.
 
 - `ground`: boolean; Stand the body on y = 0; default true.
 - `name`: string; Name for the body; default the file name.
-- `path`: string; required; File path of the body.
+- `parts`: array of string; More files of the same figure, placed as exported (a head, eyes, teeth). Converted and grounded together with path.
+- `path`: string; required; File path of the body, or of a .zip holding its pieces.
 - `sample`: integer; range 0 to inf; Alembic (.abc) only: which sample (frame) of an animated mesh to import; default 0, the first.
 - `units`: string (auto | mm | cm | m | in | ft); Units of the file; auto reads glTF as metres and guesses OBJ from its height.
 - `up`: string (y | -y | z | -z | x | -x); Up axis of the file; default y.

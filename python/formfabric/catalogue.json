@@ -7222,7 +7222,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Import a body from an OBJ, glTF, GLB or FBX file (FBX on native builds only), convert to millimetres with y up and stand it on the ground. Skins and skeletons are read from glTF and FBX. Alembic (.abc, Ogawa) imports the polygon meshes of one sample (first by default, or sample), faces reversed from clockwise, transforms ignored. One undo step.",
+   "description": "Import a body from an OBJ, glTF, GLB or FBX file (FBX on native builds only), convert to millimetres with y up and stand it on the ground. Skins and skeletons are read from glTF and FBX. Alembic (.abc, Ogawa) imports the polygon meshes of one sample (first by default, or sample), faces reversed from clockwise, transforms ignored. A figure exported in pieces (a MetaHuman's body, head and eyes) imports as one body: give the other files as parts, or the path of a .zip holding them; their skeletons join by joint name. A MetaHuman package (.mhpkg) holds Unreal assets and is refused with how to export it from Unreal. One undo step.",
    "group": "body",
    "id": "body.import",
    "inputSchema": {
@@ -7236,8 +7236,17 @@
       "description": "Name for the body; default the file name.",
       "type": "string"
      },
+     "parts": {
+      "description": "More files of the same figure, placed as exported (a head, eyes, teeth). Converted and grounded together with path.",
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 16,
+      "type": "array",
+      "x-ffb-path": "file"
+     },
      "path": {
-      "description": "File path of the body.",
+      "description": "File path of the body, or of a .zip holding its pieces.",
       "type": "string",
       "x-ffb-path": "file"
      },
@@ -14104,5 +14113,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.43.1"
+ "version": "0.44.0"
 }

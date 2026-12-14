@@ -168,14 +168,17 @@ export class ImportSection {
 
   private async browse(): Promise<void> {
     const dialog = await import('@tauri-apps/plugin-dialog');
-    const chosen = await dialog.open({ multiple: false, directory: false, filters: [{ name: t('Body'), extensions: IMPORT_EXT }] });
+    const chosen = await dialog.open({ multiple: true, directory: false, filters: [{ name: t('Body'), extensions: IMPORT_EXT }] });
     if (typeof chosen === 'string') this.path.value = chosen;
+    else if (Array.isArray(chosen) && chosen.length) this.path.value = chosen.join('; ');
   }
 
   private async run(): Promise<void> {
-    const path = this.path.value.trim();
+    const [path, ...parts] = this.path.value.split(';').map((p) => p.trim()).filter((p) => p.length > 0);
     if (!path) { flagBad(this.path, t('Body file path'), () => undefined); return; }
-    const r = await this.ctx.store.run<BodyInfo>('body.import', { path, units: this.units, up: this.up });
+    const args: Record<string, unknown> = { path, units: this.units, up: this.up };
+    if (parts.length) args.parts = parts;
+    const r = await this.ctx.store.run<BodyInfo>('body.import', args);
     if (r) this.ctx.store.select(r.id);
   }
 }
