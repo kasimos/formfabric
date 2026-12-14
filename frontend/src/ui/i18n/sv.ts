@@ -1089,4 +1089,9 @@ export const sv: Record<string, string> = {
   "Mirror right to left": "Spegla höger till vänster",
   "Clip": "Klipp",
   "Simulate Cloth": "Simulera tyg",
+  "Studio": "Studio",
+  "Dark studio": "Mörk studio",
+  "Outdoor": "Utomhus",
+  "Plain": "Enkel",
+  "Lighting": "Belysning",
 };

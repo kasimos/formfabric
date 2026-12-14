@@ -1089,4 +1089,9 @@ export const it: Record<string, string> = {
   "Mirror right to left": "Specchia da destra a sinistra",
   "Clip": "Clip",
   "Simulate Cloth": "Simula il tessuto",
+  "Studio": "Studio",
+  "Dark studio": "Studio scuro",
+  "Outdoor": "Esterno",
+  "Plain": "Semplice",
+  "Lighting": "Illuminazione",
 };

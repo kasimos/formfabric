@@ -1,6 +1,7 @@
 import { setClass, setText } from '../../ui/dom';
 import { onLanguage, t } from '../../ui/i18n';
 import type { ViewStyle } from './model';
+import type { ViewLook } from './studio';
 
 export type Preset = 'front' | 'back' | 'left' | 'right' | 'top' | 'all';
 
@@ -30,10 +31,18 @@ const PRESETS: Array<[Preset, string, string]> = [
   ['all', '0', 'Frame all'],
 ];
 
+const LOOKS: Array<[ViewLook, string]> = [
+  ['studio', 'Studio'],
+  ['hero', 'Dark studio'],
+  ['outdoor', 'Outdoor'],
+  ['flat', 'Plain'],
+];
+
 export interface HudHandlers {
   style(s: ViewStyle): void;
   preset(p: Preset): void;
   stats(on: boolean): void;
+  look(l: ViewLook): void;
 }
 
 export class Hud {
@@ -43,8 +52,9 @@ export class Hud {
   private readonly styleButtons = new Map<ViewStyle, HTMLButtonElement>();
   private readonly presetButtons: Array<[Preset, HTMLButtonElement]> = [];
   private readonly statsButton: HTMLButtonElement;
+  private readonly lookButtons = new Map<ViewLook, HTMLButtonElement>();
 
-  constructor(pane: HTMLElement, private readonly handlers: HudHandlers, style: ViewStyle, stats: boolean) {
+  constructor(pane: HTMLElement, private readonly handlers: HudHandlers, style: ViewStyle, stats: boolean, look: ViewLook) {
     if (!document.getElementById('ff3-style')) {
       const el = document.createElement('style');
       el.id = 'ff3-style';
@@ -75,9 +85,17 @@ export class Hud {
     info.className = 'ff3-seg';
     this.statsButton = this.button('Stats', () => handlers.stats(!this.statsButton.classList.contains('is-on')));
     info.appendChild(this.statsButton);
-    bar.append(styles, views, info);
+    const looks = document.createElement('div');
+    looks.className = 'ff3-seg';
+    for (const [id] of LOOKS) {
+      const b = this.button('', () => handlers.look(id));
+      looks.appendChild(b);
+      this.lookButtons.set(id, b);
+    }
+    bar.append(styles, views, looks, info);
     pane.append(this.overlay, bar);
     this.setStyle(style);
+    this.setLook(look);
     this.setStats(stats);
     this.labels();
     onLanguage(() => this.labels());
@@ -104,6 +122,12 @@ export class Hud {
       const title = `${t(name)} (${key})`;
       if (b.title !== title) b.title = title;
     }
+    for (const [id, label] of LOOKS) {
+      const b = this.lookButtons.get(id) as HTMLButtonElement;
+      setText(b, t(label));
+      const title = `${t('Lighting')}: ${t(label)}`;
+      if (b.title !== title) b.title = title;
+    }
     setText(this.statsButton, t('Stats'));
     const title = `${t('Statistics')} (Alt+0)`;
     if (this.statsButton.title !== title) this.statsButton.title = title;
@@ -111,6 +135,10 @@ export class Hud {
 
   setStyle(s: ViewStyle): void {
     for (const [id, b] of this.styleButtons) setClass(b, 'is-on', id === s);
+  }
+
+  setLook(l: ViewLook): void {
+    for (const [id, b] of this.lookButtons) setClass(b, 'is-on', id === l);
   }
 
   setStats(on: boolean): void {

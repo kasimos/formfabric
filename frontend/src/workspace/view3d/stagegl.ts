@@ -4,6 +4,7 @@ import { MAX_LIGHTS, SHADOW_GLSL, type Fx } from './fx';
 import { invertInto, type Frame } from './frame';
 import { lookAt, multiply, normalize, ortho, perspective, type Vec3 } from './math';
 import type { Scene } from './scene';
+import { studioCove, studioFloor, studioSH, studioStage, type ViewLook } from './studio';
 
 const SHADOW_SIZE = 2048;
 const SH_W = 64;
@@ -71,11 +72,20 @@ uniform vec3 uCenter;
 uniform float uSize;
 uniform vec3 uFloor;
 uniform float uHasShadow;
+uniform float uSolid;
 ${SHADOW_GLSL}
 out vec4 outColor;
 void main() {
+  float d = distance(vW.xz, uCenter.xz) / uSize;
+  if (uSolid > 0.5) {
+    float sh = uHasShadow > 0.5 ? shadowSoft(vW, vec3(0.0, 1.0, 0.0), 7.0) : 1.0;
+    float fade = 1.0 - smoothstep(0.03, 0.16, d);
+    vec3 col = uFloor * (1.0 - 0.72 * (1.0 - sh));
+    outColor = vec4(pow(col, vec3(1.0 / 2.2)), max(fade, 0.85 * (1.0 - sh)));
+    return;
+  }
   float sh = uHasShadow > 0.5 ? shadowAt(vW, vec3(0.0, 1.0, 0.0)) : 1.0;
-  float fade = 1.0 - smoothstep(0.1, 0.5, distance(vW.xz, uCenter.xz) / uSize);
+  float fade = 1.0 - smoothstep(0.1, 0.5, d);
   vec3 col = uFloor * (1.0 - 0.7 * (1.0 - sh));
   outColor = vec4(pow(col, vec3(1.0 / 2.2)), fade * (0.5 + 0.35 * (1.0 - sh)));
 }`;
@@ -98,6 +108,20 @@ void main() {
   vec2 uv = (vUv - 0.5) * uScale + 0.5;
   if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) discard;
   outColor = texture(uTex, uv);
+}`;
+
+const COVE_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform vec3 uTop;
+uniform vec3 uBottom;
+out vec4 outColor;
+void main() {
+  float t = smoothstep(0.05, 0.95, vUv.y);
+  vec3 col = mix(uBottom, uTop, t);
+  float r = distance(vUv, vec2(0.5, 0.55));
+  col *= 1.0 - 0.35 * smoothstep(0.35, 0.95, r);
+  outColor = vec4(pow(col, vec3(1.0 / 2.2)), 1.0);
 }`;
 
 export function parseBackdrop(v: unknown): { image: string; fit: 'cover' | 'contain' } | null {
@@ -143,6 +167,9 @@ export function parseBackground(v: unknown): [number, number, number] | null {
 
 export class StageGL {
   stage: StageJson | null = null;
+  look: ViewLook = 'studio';
+  private studioLook: ViewLook | null = null;
+  private studio: StageJson | null = null;
   hdriState: 'none' | 'loading' | 'ready' | 'failed' = 'none';
   onLoaded: (() => void) | null = null;
   private readonly depthProg: WebGLProgram;
@@ -163,6 +190,9 @@ export class StageGL {
   private sky: WebGLTexture | null = null;
   private skyUrl = '';
   private readonly backProg: WebGLProgram;
+  private readonly coveProg: WebGLProgram;
+  private readonly cTop: WebGLUniformLocation | null;
+  private readonly cBottom: WebGLUniformLocation | null;
   private readonly bTex: WebGLUniformLocation | null;
   private readonly bScale: WebGLUniformLocation | null;
   private back: WebGLTexture | null = null;
@@ -192,10 +222,13 @@ export class StageGL {
     this.sExp = gl.getUniformLocation(this.skyProg, 'uExposure');
     this.sRot = gl.getUniformLocation(this.skyProg, 'uRot');
     this.backProg = link(gl, BACK_VS, BACK_FS);
+    this.coveProg = link(gl, BACK_VS, COVE_FS);
+    this.cTop = gl.getUniformLocation(this.coveProg, 'uTop');
+    this.cBottom = gl.getUniformLocation(this.coveProg, 'uBottom');
     this.bTex = gl.getUniformLocation(this.backProg, 'uTex');
     this.bScale = gl.getUniformLocation(this.backProg, 'uScale');
     this.groundProg = link(gl, GROUND_VS, GROUND_FS);
-    for (const n of ['uVP', 'uCenter', 'uSize', 'uFloor', 'uHasShadow', 'uShadow', 'uShadowM', 'uShadowTexel']) this.gu[n] = gl.getUniformLocation(this.groundProg, n);
+    for (const n of ['uVP', 'uCenter', 'uSize', 'uFloor', 'uHasShadow', 'uShadow', 'uShadowM', 'uShadowTexel', 'uSolid']) this.gu[n] = gl.getUniformLocation(this.groundProg, n);
     this.groundVao = gl.createVertexArray();
     gl.bindVertexArray(this.groundVao);
     const buf = gl.createBuffer();
@@ -224,8 +257,29 @@ export class StageGL {
   }
 
   get active(): boolean {
+    return this.effective() !== null;
+  }
+
+  /** True when the document sets its own stage; otherwise the viewport's studio look lights the scene. */
+  get own(): boolean {
     const s = this.stage;
     return !!s && (s.lights.length > 0 || s.hdri !== null || s.ground);
+  }
+
+  private effective(): StageJson | null {
+    if (this.own) return this.stage;
+    if (this.look !== this.studioLook) {
+      this.studioLook = this.look;
+      this.studio = studioStage(this.look);
+      this.shadowKey = '';
+    }
+    return this.studio;
+  }
+
+  get studioFloor(): Float32Array | null {
+    if (this.own) return null;
+    const f = studioFloor(this.look);
+    return f ? new Float32Array(f) : null;
   }
 
   get hasSky(): boolean {
@@ -233,7 +287,7 @@ export class StageGL {
   }
 
   get groundOn(): boolean {
-    return !!this.stage?.ground;
+    return !!this.effective()?.ground;
   }
 
   get hasBackdrop(): boolean {
@@ -309,6 +363,23 @@ export class StageGL {
     gl.disable(gl.BLEND);
     gl.bindTexture(gl.TEXTURE_2D, null);
     gl.activeTexture(gl.TEXTURE0);
+  }
+
+  /** The studio look's seamless backdrop; false when the document's own stage or the plain look shows. */
+  drawCove(): boolean {
+    if (this.own) return false;
+    const c = studioCove(this.look);
+    if (!c) return false;
+    const gl = this.gl;
+    gl.useProgram(this.coveProg);
+    gl.uniform3f(this.cTop, c[0][0], c[0][1], c[0][2]);
+    gl.uniform3f(this.cBottom, c[1][0], c[1][1], c[1][2]);
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+    gl.bindVertexArray(this.emptyVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+    return true;
   }
 
   setStage(s: StageJson): void {
@@ -398,8 +469,8 @@ export class StageGL {
 
   sync(scene: Scene, fx: Fx): void {
     const st = fx.stage;
-    const s = this.stage;
-    if (!s || !this.active) {
+    const s = this.effective();
+    if (!s) {
       st.on = false;
       return;
     }
@@ -410,6 +481,11 @@ export class StageGL {
     st.rotation = (s.hdri_rotation * Math.PI) / 180;
     st.hasSH = this.hdriState === 'ready';
     if (st.hasSH) st.sh.set(this.sh);
+    const env = this.own ? null : studioSH(this.look);
+    if (env) {
+      st.hasSH = true;
+      st.sh.set(env);
+    }
     const any = scene.bounds(null, this.lo, this.hi);
     if (any) {
       this.center[0] = (this.lo[0] + this.hi[0]) / 2;
@@ -530,6 +606,7 @@ export class StageGL {
     gl.uniform3f(u.uCenter, this.center[0], this.minY - 1, this.center[2]);
     gl.uniform1f(u.uSize, this.radius * 14);
     gl.uniform3f(u.uFloor, this.floor[0], this.floor[1], this.floor[2]);
+    gl.uniform1f(u.uSolid, this.own ? 0 : 1);
     const shadow = fx.stage.shadowIdx >= 0;
     gl.uniform1f(u.uHasShadow, shadow ? 1 : 0);
     gl.uniform1i(u.uShadow, 2);

@@ -1089,4 +1089,9 @@ export const srLatn: Record<string, string> = {
   "Mirror right to left": "Preslikaj desno na levo",
   "Clip": "Klip",
   "Simulate Cloth": "Simuliraj tkaninu",
+  "Studio": "Studio",
+  "Dark studio": "Tamni studio",
+  "Outdoor": "Napolju",
+  "Plain": "Jednostavno",
+  "Lighting": "Osvetljenje",
 };

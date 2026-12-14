@@ -70,7 +70,65 @@ uniform float uUseMap;
 uniform sampler2D uMap;
 uniform vec4 uMapXf;
 uniform vec2 uMapOff;
+uniform float uKind;
+uniform float uWeave;
 out vec4 outColor;
+const float PI = 3.14159265;
+float weaveH(vec2 p, float w) {
+  if (w < 1.5) return sin(6.2831853 * p.x) * sin(6.2831853 * p.y);
+  if (w < 2.5) return sin(6.2831853 * (p.x + p.y * 0.5));
+  if (w < 3.5) return abs(sin(3.1415927 * p.x)) * cos(6.2831853 * p.y / 1.4 + abs(fract(p.x) - 0.5) * 3.0);
+  if (w < 4.5) return 0.35 * sin(6.2831853 * p.x * 0.5);
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5453);
+  float b = fract(sin(dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7))) * 43758.5453);
+  float c = fract(sin(dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
+  float d = fract(sin(dot(i + vec2(1.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y) * 2.0 - 1.0;
+}
+vec3 weaveNormal(vec3 n, float w) {
+  if (w < 0.5) return n;
+  float pitch = w < 1.5 ? 0.9 : w < 2.5 ? 1.2 : w < 3.5 ? 1.6 : w < 4.5 ? 0.5 : 2.5;
+  vec2 duvx = dFdx(vUv);
+  vec2 duvy = dFdy(vUv);
+  float px = max(length(duvx), length(duvy)) / pitch;
+  float fade = 1.0 - smoothstep(0.35, 0.9, px);
+  if (fade <= 0.0) return n;
+  vec3 dpx = dFdx(vW);
+  vec3 dpy = dFdy(vW);
+  vec3 t1 = cross(dpy, n);
+  vec3 t2 = cross(n, dpx);
+  vec3 T = t1 * duvx.x + t2 * duvy.x;
+  vec3 B = t1 * duvx.y + t2 * duvy.y;
+  float s = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-20));
+  T *= s;
+  B *= s;
+  vec2 p = vUv / pitch;
+  float e = 0.08;
+  float h0 = weaveH(p, w);
+  float hu = (weaveH(p + vec2(e, 0.0), w) - h0) / e;
+  float hv = (weaveH(p + vec2(0.0, e), w) - h0) / e;
+  float k = (w > 4.5 ? 0.06 : w > 3.5 ? 0.04 : 0.11) * fade;
+  return normalize(n - k * (hu * T + hv * B));
+}
+vec3 pbrNeutral(vec3 c) {
+  float x = min(c.r, min(c.g, c.b));
+  float off = x < 0.08 ? x - 6.25 * x * x : 0.04;
+  c -= off;
+  float peak = max(c.r, max(c.g, c.b));
+  if (peak < 0.76) return c;
+  float d = 0.24;
+  float np = 1.0 - d * d / (peak + d - 0.76);
+  c *= np / peak;
+  float g = 1.0 - 1.0 / (0.15 * (peak - np) + 1.0);
+  return mix(c, vec3(np), g);
+}
+vec3 srgb(vec3 c) {
+  c = clamp(c, 0.0, 1.0);
+  return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
+}
 void main() {
   bool front = gl_FrontFacing;
   vec3 n = normalize(vN);
@@ -100,15 +158,22 @@ void main() {
   float spec = pow(max(dot(nv, h), 0.0), shin) * (1.0 - uRough) * 0.35;
   float fres = pow(1.0 - clamp(dot(nv, vv), 0.0, 1.0), 3.0);
   vec3 col = base * (amb + kd * 0.95 * vec3(1.0, 0.97, 0.92) + fd * 0.28 * vec3(0.65, 0.75, 1.0) + rd * 0.12) + vec3(spec) + base * fres * uSheen * 0.9;
-  if (uStage > 0.5) {
-    vec3 ambient = uHasSH > 0.5 ? shIrr(n) : uAmbient;
+  bool lit = uStage > 0.5;
+  if (lit) {
+    bool skin = uKind > 0.5;
+    vec3 N = skin || uMapOn > 0.5 ? n : weaveNormal(n, uWeave);
+    float NoV = max(dot(N, v), 1e-3);
+    float rough = clamp(uRough, 0.08, 1.0);
+    float a2 = rough * rough * rough * rough;
+    float sr = mix(0.35, 0.8, rough);
+    vec3 sheenCol = uSheen * mix(vec3(1.0), base, 0.45);
+    float wrap = skin ? 0.45 : 0.25;
     vec3 acc = vec3(0.0);
     for (int i = 0; i < 4; i++) {
       if (i >= uLN) break;
       int ty = int(uLP[i].w + 0.5);
       vec3 L;
       float att = 1.0;
-      float wrap = 0.0;
       if (ty == 0) {
         L = normalize(-uLD[i]);
       } else {
@@ -117,20 +182,42 @@ void main() {
         L = d / len;
         att = min(pow(1500.0 / max(len, 50.0), 2.0), 4.0);
         if (ty == 2) att *= smoothstep(0.64, 0.84, dot(-L, normalize(uLD[i])));
-        if (ty == 3) wrap = 0.5;
+        if (ty == 3) wrap = max(wrap, 0.5);
       }
-      float nl = clamp((dot(n, L) + wrap) / (1.0 + wrap), 0.0, 1.0);
+      float raw = dot(N, L);
+      float diff = clamp((raw + wrap) / ((1.0 + wrap) * (1.0 + wrap)), 0.0, 1.0);
+      if (diff <= 0.0) continue;
       float sh = 1.0;
-      if (float(i) == uShadowIdx && nl > 0.0) sh = shadowAt(vW, n);
-      vec3 hh = normalize(L + v);
-      float sp = pow(max(dot(n, hh), 0.0), shin) * (1.0 - uRough) * 0.35 * step(0.001, nl);
-      acc += uLC[i] * att * (base * nl + vec3(sp)) * sh;
+      if (float(i) == uShadowIdx) sh = shadowAt(vW, n);
+      float NoL = max(raw, 0.0);
+      vec3 H = normalize(L + v);
+      float NoH = max(dot(N, H), 0.0);
+      float LoH = max(dot(L, H), 0.0);
+      float dd = NoH * NoH * (a2 - 1.0) + 1.0;
+      float D = a2 / (PI * dd * dd);
+      float kk = rough * rough * 0.5;
+      float Vis = 0.25 / ((NoL * (1.0 - kk) + kk) * (NoV * (1.0 - kk) + kk));
+      float F = 0.04 + 0.96 * pow(1.0 - LoH, 5.0);
+      float spec = D * Vis * F * NoL * PI;
+      float sinH = sqrt(max(1.0 - NoH * NoH, 0.0));
+      float Dc = (2.0 + 1.0 / sr) * pow(sinH, 1.0 / sr) / (2.0 * PI);
+      float Vc = 1.0 / (4.0 * (NoL + NoV - NoL * NoV) + 1e-4);
+      vec3 sheen = sheenCol * Dc * Vc * NoL * PI;
+      acc += uLC[i] * att * sh * (base * diff + vec3(spec) * (skin ? 0.5 : 1.0) + sheen);
     }
-    col = base * ambient + acc + base * ambient * fres * uSheen * 0.9;
-    col *= uExposure;
-    col = col / (1.0 + col * 0.18);
+    vec3 env = uHasSH > 0.5 ? shIrr(N) : uAmbient;
+    float rim = pow(1.0 - NoV, 4.0);
+    vec3 envSpec = (uHasSH > 0.5 ? shIrr(reflect(-v, N)) : uAmbient) * (0.04 + 0.96 * rim) * (1.0 - rough) * 0.6;
+    col = base * env + acc + env * sheenCol * (0.25 + 1.6 * rim) + envSpec;
+    col = srgb(pbrNeutral(col * uExposure));
   }
-  if (uMapOn > 0.5) col = mix(base, col, 0.4);
+  if (uMapOn > 0.5) col = mix(lit ? pow(base, vec3(1.0 / 2.2)) : base, col, 0.4);
+  if (lit) {
+    col = mix(col, pow(uState.rgb, vec3(1.0 / 2.2)), uState.a);
+    col = mix(col, pow(uTint.rgb, vec3(1.0 / 2.2)), uTint.a);
+    outColor = vec4(col, 1.0);
+    return;
+  }
   col = mix(col, uState.rgb, uState.a);
   col = mix(col, uTint.rgb, uTint.a);
   outColor = vec4(pow(col, vec3(1.0 / 2.2)), 1.0);
@@ -210,6 +297,8 @@ interface MeshU {
   ambient: WebGLUniformLocation | null;
   exposure: WebGLUniformLocation | null;
   rot: WebGLUniformLocation | null;
+  kind: WebGLUniformLocation | null;
+  weave: WebGLUniformLocation | null;
 }
 
 export class MeshRenderer {
@@ -233,7 +322,7 @@ export class MeshRenderer {
       useMap: u('uUseMap'), map: u('uMap'), mapXf: u('uMapXf'), mapOff: u('uMapOff'),
       mapOn: u('uMapOn'), range: u('uRange'), ramp: u('uRamp'), stage: u('uStage'), ln: u('uLN'), lp: u('uLP[0]'), ld: u('uLD[0]'), lc: u('uLC[0]'),
       shadowIdx: u('uShadowIdx'), shadow: u('uShadow'), shadowM: u('uShadowM'), shadowTexel: u('uShadowTexel'), sh: u('uSH[0]'), hasSH: u('uHasSH'),
-      ambient: u('uAmbient'), exposure: u('uExposure'), rot: u('uRot'),
+      ambient: u('uAmbient'), exposure: u('uExposure'), rot: u('uRot'), kind: u('uKind'), weave: u('uWeave'),
     };
     this.dummyDepth = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.dummyDepth);
@@ -333,6 +422,8 @@ export class MeshRenderer {
       else gl.uniform3f(um.back, bk[0], bk[1], bk[2]);
       gl.uniform1f(um.rough, b.rough);
       gl.uniform1f(um.sheen, b.sheen);
+      gl.uniform1f(um.kind, body ? 1 : 0);
+      gl.uniform1f(um.weave, painted ? 0 : b.weave);
       if (b.stateKind === 1) gl.uniform4f(um.state, 0.16, 0.23, 0.36, 0.55);
       else if (b.stateKind === 2) gl.uniform4f(um.state, pal.bgLin[0], pal.bgLin[1], pal.bgLin[2], 0.72);
       else gl.uniform4f(um.state, 0, 0, 0, 0);

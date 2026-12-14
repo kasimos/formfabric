@@ -1089,4 +1089,9 @@ export const ptBR: Record<string, string> = {
   "Mirror right to left": "Espelhar da direita para a esquerda",
   "Clip": "Clipe",
   "Simulate Cloth": "Simular tecido",
+  "Studio": "Estúdio",
+  "Dark studio": "Estúdio escuro",
+  "Outdoor": "Externo",
+  "Plain": "Simples",
+  "Lighting": "Iluminação",
 };

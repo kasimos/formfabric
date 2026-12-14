@@ -2,6 +2,17 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.42.0 · 2026-12-13 · the viewport
+
+- view3d/studio.ts :: `VIEW_LOOKS`, `studioStage`, `studioFloor`, `studioCove`, `studioSH` · four built-in looks (studio, hero shown as Dark studio, outdoor, flat shown as Plain). Each is three directional lights, an exposure, a floor colour, a cove gradient and a sky function. `studioSH` projects the sky onto nine spherical-harmonic coefficients with the same band weights stagegl uses for an environment image (1, 2/3, 1/4 after the pi factors), so the shader has one irradiance path. A document stage that is active (lights or an environment) always wins over the look: `StageGL.effective()`.
+- view3d/stagegl.ts :: `drawCove` · a seamless backdrop (cylinder plus a quarter-round sweep into the floor) drawn before the ground; the ground's studio branch (`uSolid`) fades to the cove colour between 3 % and 16 % of the floor radius and keeps cast shadows visible through the fade with `alpha = max(fade, 0.85 * (1 - shadow))`.
+- view3d/fx.ts :: `shadowSoft` · 12 Poisson-disc taps rotated per pixel by a hash, radius in shadow-map texels (2.5 on meshes, 7 on the floor). The rotation trades banding for fine noise.
+- view3d/renderer.ts · lit branch: wrapped diffuse (0.45 skin, 0.25 cloth), GGX specular, Charlie sheen for cloth (Estevez and Kulla, Production Friendly Microfacet Sheen BRDF, 2017, the same distribution glTF's KHR_materials_sheen names), spherical-harmonic environment, then exposure and the Khronos PBR Neutral tone map (KhronosGroup/ToneMapping, PBR_Neutral, start of compression 0.8 minus 0.04, desaturation 0.15) and the sRGB curve. State and selection tints are mixed in gamma space so they read the same as before.
+- view3d/renderer.ts :: `weaveNormal` · a procedural weave bump in panel-local millimetre UVs (pitch 0.9 plain, 1.2 twill, 1.6 knit, 0.5 satin, 2.5 leather), faded out with `fwidth` once a thread is smaller than a pixel so it never shimmers. `look.ts` :: `weaveOf` picks the weave from the fabric name and kind.
+- view3d/post.ts :: `Post` · screen-space ambient occlusion. The world draws into a 4x multisampled colour and depth buffer; colour and depth are resolved by blit; 14 spiral taps at half resolution reconstruct view positions from depth through the projection (`uProj` = proj[0], proj[5], proj[10], proj[14]); the normal comes from depth differences; a 9-tap separable blur weighted by depth; composite `color * mix(1, ao, 0.75)` onto the canvas in the same frame. Radius 90 mm in world units. Off in orthographic and mesh views and in snapshots (`renderSnapshot` draws straight to its own target). If the program fails to compile the view draws without it.
+- view3d/hud.ts · the Lighting segment (Studio, Dark studio, Outdoor, Plain) sits after the views; the choice persists under `formfabric.view3d.look`. The five strings are in all 27 full tables.
+- Verified under 4x CPU and network throttling: the 3D view opens on the studio with no blank frame, and each look switch goes from the old image to the new one with nothing between.
+
 ## unreleased · 2026-12-09 · the form-mcp standard
 
 - engine/window-key.ts :: `liftCode`, `claimCode`, `dropCode` · at load the page lifts `#claim=<code>` into sessionStorage and removes it from the address bar with `history.replaceState`; the claim posts `{code}` and the code is dropped afterwards whether the claim worked or not. With no code nothing is claimed. The key itself stays in sessionStorage as before.

@@ -1089,4 +1089,9 @@ export const zhCN: Record<string, string> = {
   "Mirror right to left": "右侧镜像到左侧",
   "Clip": "片段",
   "Simulate Cloth": "模拟布料",
+  "Studio": "摄影棚",
+  "Dark studio": "暗色摄影棚",
+  "Outdoor": "户外",
+  "Plain": "纯色",
+  "Lighting": "照明",
 };

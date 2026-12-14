@@ -1089,4 +1089,9 @@ export const ja: Record<string, string> = {
   "Mirror right to left": "右を左にミラー",
   "Clip": "クリップ",
   "Simulate Cloth": "布をシミュレート",
+  "Studio": "スタジオ",
+  "Dark studio": "ダークスタジオ",
+  "Outdoor": "屋外",
+  "Plain": "プレーン",
+  "Lighting": "ライティング",
 };
