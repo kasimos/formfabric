@@ -31,7 +31,7 @@ A body is a collider for the cloth: a mesh with a skeleton and skin weights, a c
 - `place_defaults` builds the default placement volumes (torso, neck, arms, thighs, shins) and points (front, back, left, right, skirt, neck, sleeves, cuffs, trouser legs) from the joints.
 - `place_volume_set` and `place_point_set` create, edit or remove your own; `place_points` lists them with world position and normal for the current pose.
 - `place_panel` puts a panel on a point (offset, `flip` to face inward); `place_reset` and `arrange_reset` return panels to the flat layout. `arrange_place` sets an exact origin and rotation in 3D, which the gizmo in the 3D View also does as one undo step.
-- The samples (`sample_load`) place their panels for you; hand-drafted garments need `place_panel` or `arrange_place` before `sim_reset`.
+- The samples (`sample_load`) place their panels for you (`particle_distance`, 4 to 40 mm, default 22, sets their cloth resolution: 11 mm gives finer folds at about four times the points and three to four times the time); hand-drafted garments need `place_panel` or `arrange_place` before `sim_reset`.
 
 ## Contract for new body work
 

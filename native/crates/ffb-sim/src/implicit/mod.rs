@@ -139,12 +139,17 @@ impl Solver {
             Some(s) if s.pat.n == self.x.len() => s,
             _ => Box::new(State::new(&self.model)),
         };
-        let substeps = self.params.substeps.max(1);
-        let h = self.substep_time();
+        let path = self.collider_path.take();
+        let split = path.as_ref().map_or(1, |from| crate::moving::split(from, &self.collider_raw));
+        let substeps = self.params.substeps.max(1) * split;
+        let h = self.substep_time() / f64::from(split);
         let mut its = 0usize;
         let mut vmax = 0.0;
         for sub in 0..substeps {
             let mut clock = Clock::now();
+            if let Some(from) = &path {
+                self.colliders = crate::moving::between(from, &self.collider_raw, (sub + 1) as f32 / substeps as f32);
+            }
             self.begin_substep(h, (sub + 1) as f64 / substeps as f64, false);
             st.prof[2] += clock.lap();
             its += self.implicit_substep(&mut st, h);

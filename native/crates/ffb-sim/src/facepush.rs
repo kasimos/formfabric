@@ -9,6 +9,7 @@ const CELL: f64 = 25.0;
 const REACH: f64 = 30.0;
 const STEP_CAP: f64 = 8.0;
 const PASSES: usize = 2;
+const CLEAR_MM: f64 = 1.0;
 
 fn cell(p: DVec3) -> (i32, i32, i32) {
     ((p.x / CELL).floor() as i32, (p.y / CELL).floor() as i32, (p.z / CELL).floor() as i32)
@@ -39,6 +40,7 @@ fn hit(o: DVec3, d: DVec3, a: DVec3, b: DVec3, c: DVec3) -> Option<(f64, [f64; 3
 impl Solver {
     pub(crate) fn push_faces(&mut self, pre: &[DVec3]) {
         let offset = self.params.skin_offset.max(0.0) as f64;
+        let lift = offset.min(CLEAR_MM);
         let tris = &self.model.triangles;
         if tris.is_empty() || !self.colliders.iter().any(|c| c.surface_points().is_some()) {
             return;
@@ -80,7 +82,7 @@ impl Solver {
                         let t = tris[k as usize];
                         let (a, b, c) = (self.x[t[0] as usize], self.x[t[1] as usize], self.x[t[2] as usize]);
                         let Some((s, w)) = hit(*p, *nb, a, b, c) else { continue };
-                        if s < -REACH || s >= offset {
+                        if s < -REACH || s >= 0.0 {
                             continue;
                         }
                         if best.is_none_or(|q| s > q.0) {
@@ -100,7 +102,7 @@ impl Solver {
                     if free < 1.0e-6 {
                         continue;
                     }
-                    let depth = (offset - s).min(STEP_CAP);
+                    let depth = (lift - s).min(STEP_CAP);
                     for i in 0..3 {
                         let v = t[i] as usize;
                         if self.pinned[v] {
