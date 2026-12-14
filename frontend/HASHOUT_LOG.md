@@ -2,6 +2,11 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.43.0 · 2026-12-13 · FormShot
+
+- viz/formshot.ts :: `FormShot` · a `Pop` after Schematic: a status note (fixed 22 px line, text changed in place), Send to FormShot, Keep in step (toggles `formshot.send {follow: true}` and `formshot.stop`, marked `is-on` while following; the toolbar button is marked too). Status is read when the menu opens. The camera sent is the orbit camera's eye and target with the focal length for the same horizontal angle on a 36 mm sensor: `36 / 2 / tan(hfov / 2)`, `hfov = 2 atan(tan(fov / 2) aspect)`.
+- Eight strings in all 27 full tables: FormShot, Send to FormShot, Keep in step, FormShot is not running, FormShot is ready, Sent to FormShot, Keeping FormShot in step, Render in FormShot, the photoreal renderer.
+
 ## v0.42.1 · 2026-12-13 · seams and figure colours
 
 - view3d/scene.ts :: `Scene.weld`, `rimOf` · runs in `upload` when any draped panel (not moved by placement) changed. Normals are recomputed for every such panel, then each rim vertex averages its normal with rim vertices of other panels within 0.75 of the rim edge length (at most 16 mm), weighted by closeness, skipping partners facing more than about 78 degrees away (a fold, not a seam). A rim vertex within 4 mm of the nearest point on a partner's rim edge moves halfway to it, so both sides meet: the solver's 1 to 2 mm seam gap no longer shows the backdrop or darkens under occlusion. Display only; the engine's positions are untouched. Sub-pixel cracks can remain where the two sides' vertex spacing differs.

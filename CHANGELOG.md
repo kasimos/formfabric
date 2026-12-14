@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.43.0 · 2026-12-13
+
+Render your garment photoreal in FormShot.
+
+- New: FormShot in the 3D View's toolbar sends the draped garment, the posed figures and the current camera to FormShot running on the same computer. Keep in step keeps FormShot updated while you edit and simulate.
+- Figures with their own colours arrive in FormShot as a few parts, one per colour (skin, hair, clothing, shoes), each with its own material.
+- For agents and scripts: `formshot_send`, `formshot_stop`, `formshot_status`.
+
 ## v0.42.1 · 2026-12-13
 
 Imported figures look like themselves, and seams look sewn.
