@@ -18,8 +18,13 @@ A fabric is a set of physical properties in SI-based units plus a look. Each pan
 | `fabric_list`, `fabric_create`, `fabric_update`, `fabric_duplicate`, `fabric_delete` | manage the fabrics in the project |
 | `fabric_assign`, `fabric_set_default` | give panels a fabric; choose the fabric new panels get |
 | `fabric_lab` | turns bench measurements (areal density, thickness, cantilever bending lengths, tensile strips, shear) into physical properties, returning the formula and source key |
+| `fabric_drape_test` | simulates the BS 5058 Cusick drape test (300 mm specimen on a 180 mm disc by default) for a project fabric or a preset on the session solver and device, and returns the drape coefficient (0 hangs straight, 1 stays flat), the number of folds, the drop and the outline in 5 degree bins |
 | `fabric_export`, `fabric_import` | write and read `.ffab` files |
 | `colorway_create`, `colorway_update`, `colorway_delete`, `colorway_activate` | one colour per fabric; the active colorway replaces front colours in views and renders |
+
+## Checking a fabric's drape
+
+Density (g/m2) sets the mass, and the stretch, shear, bending, buckling, friction, thickness and damping fields all reach both the CPU and GPU solvers. `fabric_drape_test` checks the result the way a lab does. Lab values for apparel fabrics run from about 14 percent (a limp acetate tricot) to 95 (a stiff interfacing); on this 300 on 180 mm geometry limp to stiff covers about 30 to 98. At v0.47.0 with the Implicit method the presets settle at 35 (taffeta) to 98 (leather) percent, with poplin 74, linen 87, denim 96. The VBD method gives light, firm fabrics far too low a value (poplin 8); see [[Draping-and-the-Solver]].
 
 ## Presets and honesty about the numbers
 

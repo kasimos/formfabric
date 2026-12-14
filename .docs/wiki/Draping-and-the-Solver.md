@@ -62,7 +62,7 @@ Contact reaches 40 mm per substep and clamps the approach to the body, with pene
 
 ## GPU (opt-in)
 
-`sim_settings` with `device` gpu needs an engine built with the `gpu` feature and an adapter; otherwise the state says unavailable and the simulation stays on the CPU. The GPU path runs block descent whole, and for the Neural method it runs the network (about four fifths of a neural step's work, `ffb-gpu/src/neural.wgsl`) while the gradient and DAT stay on the CPU; `device_note` says which. It is not the default.
+`sim_settings` with `device` gpu needs an engine built with the `gpu` feature and an adapter; otherwise the state says unavailable and the simulation stays on the CPU. Recording motion uses it too. Since v0.47.0 a moving body is swept through each frame in sub-frames as on the CPU, and after each frame the CPU's seam hold and crossed-face push run on the read-back positions (`ffb-gpu/src/solver.rs` `apply_fix`); on the MPFB2 walk the GPU path matches the CPU (seams under 0.6 mm, no poke-through). The GPU path runs block descent whole, and for the Neural method it runs the network (about four fifths of a neural step's work, `ffb-gpu/src/neural.wgsl`) while the gradient and DAT stay on the CPU; `device_note` says which. It is not the default.
 
 The network on the GPU was checked against upstream's PyTorch implementation on a software Vulkan device (llvmpipe): the largest difference is 3.3e-6 of the largest step, the same as the CPU path. Speed was not measured on a real GPU; a software device runs it far slower than the CPU and says nothing about real hardware. Moving the gradient and DAT to the GPU as well is the next step for this path.
 
@@ -72,6 +72,7 @@ The `ffb-sim` feature `rayon` is on by default for non-wasm builds; `RAYON_NUM_T
 
 ## Known limits
 
+- VBD drapes light, firm fabric too limp. On the Cusick drape test (`fabric_drape_test`) poplin reaches 8 percent on VBD and 74 on Implicit (lab range for shirting is well above 30); more VBD iterations do not help, more substeps do partly, and the cloth never settles. Implicit is correct for a still drape; it is not the auto method because at the normal preset it tangles a walking skirt. Use the drape test when changing either solver.
 - CPU speed misses its targets: about 15 to 22 ms per frame at 676 vertices (target 8 ms) and 150 to 260 ms at 5,000 (target 50 ms) on a shared two-core machine; the 30k vertex shirt at 30 fps is unmeasured.
 - The Quality preset's self contact was unstable on sewn cloth and a recorded walk showed cloth crossing itself in most frames at v0.15.0; work on both was in progress at the audit, so check `CHANGELOG.md` for the current state.
 - GPU: wind direction, layered contact, self contact and real-hardware speed were open; no GPU was available for the 30 fps and 3 mm checks.
