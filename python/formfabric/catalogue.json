@@ -7232,6 +7232,13 @@
       "description": "Stand the body on y = 0; default true.",
       "type": "boolean"
      },
+     "leave_out": {
+      "description": "Meshes to leave out, by a word in their names (case ignored), such as the clothing modelled on a downloaded character: [\"cloth\"] drops Mixamo's Ch02_Cloth. An unknown name is refused with the file's mesh names. FBX and glTF.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
      "name": {
       "description": "Name for the body; default the file name.",
       "type": "string"
@@ -14113,5 +14120,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.44.0"
+ "version": "0.45.0"
 }
