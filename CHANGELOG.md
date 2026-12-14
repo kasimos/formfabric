@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.39.2 · 2026-12-13
+
+Posed bodies no longer pass through themselves.
+
+- Fixed: a hand or arm could be dragged straight through the face, neck or chest. Now the hand stops on the skin and slides along it; the elbow finds the most natural clear position and the wrist bends when the hand meets the body. Feet and shins do the same against the other leg.
+- Fixed: on the MPFB2 bodies the knee raise bent the leg in the middle of the shin. It now bends at the knee.
+- Fixed: shoulders and elbows lost volume and pinched when an arm twisted or went far back. Bodies now keep their shape at bent and twisted joints, and the upper arm and thigh no longer twist past what a body can.
+- Known limits: the MPFB2 shoulder still dents slightly with the arm far back (its built-in weights); the joint sliders in Poses are not limited yet.
+
 ## v0.39.1 · 2026-12-13
 
 Posing moves the body the way people move.
