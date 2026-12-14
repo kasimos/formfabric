@@ -502,9 +502,9 @@ pub fn skirt(info: &Info) -> Draft {
     let w = info.measure("waist").max(450.0);
     let h = info.measure("hip").max(700.0);
     let band_h = 36.0;
-    let wl = w + 25.0;
     let y_band = info.y_waist + 10.0;
     let y0 = y_band - band_h;
+    let wl = w + 25.0;
     let hem_y = info.y_knee + 45.0;
     let hip_drop = (info.y_hip - y0).min(-60.0);
     let hem_drop = hem_y - y0;
@@ -546,6 +546,24 @@ pub fn skirt(info: &Info) -> Draft {
 }
 
 const MIN_D_TOP: f64 = 8.0;
+const TAPER_EASE: f64 = 40.0;
+const TAPER_REACH: f64 = 0.75;
+
+fn clear_taper(info: &Info, waist_half: f64, chest_half: f64, y_waist: f64, y_chest: f64) -> f64 {
+    let span = y_chest - y_waist;
+    if span <= 1.0 {
+        return waist_half;
+    }
+    let mut need = waist_half;
+    let mut y = y_waist;
+    while y < y_waist + span * TAPER_REACH {
+        let t = (y - y_waist) / span;
+        let body = (info.ring_perimeter(y) + TAPER_EASE) / 4.0;
+        need = need.max((body - t * chest_half) / (1.0 - t));
+        y += 10.0;
+    }
+    need
+}
 
 pub fn dress(info: &Info) -> Draft {
     let b = info.measure("bust").max(600.0);
@@ -555,10 +573,10 @@ pub fn dress(info: &Info) -> Draft {
     let d_top = 10.0;
     let chest_half = (b + 60.0) / 4.0;
     let (y0, ad_sp, ad_np, nf, nb, sf, sb) = fit_armhole(info, chest_half - 5.0, Some(48.0), d_top);
-    let waist_half = (w + 80.0) / 4.0;
+    let waist_drop = (info.y_waist - y0).min(-120.0);
+    let waist_half = clear_taper(info, (w + 80.0) / 4.0, chest_half - 10.0, y0 + waist_drop, y0);
     let hip_half = (h + 60.0) / 4.0;
     let hem_half = hip_half + 70.0;
-    let waist_drop = (info.y_waist - y0).min(-120.0);
     let hip_drop = (info.y_hip - y0).min(waist_drop - 60.0);
     let hem_drop = hem_y - y0;
     let side = |sgn: f64| -> Vec<P2> {
@@ -595,6 +613,6 @@ pub fn dress(info: &Info) -> Draft {
         seam("shoulder +x", vec![span(0, "shoulder_r")], vec![span(1, "shoulder_l")], true),
         seam("shoulder -x", vec![span(0, "shoulder_l")], vec![span(1, "shoulder_r")], true),
     ];
-    let report = json!({"bust": b, "waist": w, "hip": h, "hem_y": hem_y, "chest_line_y": y0});
+    let report = json!({"bust": b, "waist": w, "hip": h, "hem_y": hem_y, "chest_line_y": y0, "waist_finished": 4.0 * waist_half});
     Draft { title: "Sleeveless Dress".into(), panels: vec![front, back], seams, report, circles: false }
 }
