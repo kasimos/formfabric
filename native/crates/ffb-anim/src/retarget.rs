@@ -288,6 +288,22 @@ impl Retargeter {
                         z[*t] = qarc(dt, ds);
                         z_done[*t] = true;
                     }
+                } else if kids.len() > 1 {
+                    let mid = |pts: Vec<V3>| {
+                        let k = pts.len() as f32;
+                        pts.iter().fold([0.0; 3], |a, p| [a[0] + p[0] / k, a[1] + p[1] / k, a[2] + p[2] / k])
+                    };
+                    let sc = mid(kids.iter().map(|c| src_wp[*c]).collect());
+                    let tc = mid(kids.iter().map(|c| bind.pos[tgt_of[*c].unwrap_or(*t)]).collect());
+                    let fan = |from: V3, to: &[V3], mean: V3| to.iter().all(|p| direction(from, *p).is_some_and(|d| d[0] * mean[0] + d[1] * mean[1] + d[2] * mean[2] > 0.5));
+                    if let (Some(ds), Some(dt)) = (direction(src_wp[s], sc), direction(bind.pos[*t], tc)) {
+                        let tk: Vec<V3> = kids.iter().map(|c| bind.pos[tgt_of[*c].unwrap_or(*t)]).collect();
+                        let sk: Vec<V3> = kids.iter().map(|c| src_wp[*c]).collect();
+                        if fan(src_wp[s], &sk, ds) && fan(bind.pos[*t], &tk, dt) {
+                            z[*t] = qarc(dt, ds);
+                            z_done[*t] = true;
+                        }
+                    }
                 } else if kids.is_empty() {
                     let mut p = tparent[*t];
                     let mut steps = 0;

@@ -5,6 +5,7 @@ use crate::skin;
 use crate::{Body, Joint};
 
 const BUCKET: f32 = 8.0;
+const JOIN: f32 = 8.0;
 
 type Chord = ((u32, u32), (u32, u32), [f32; 2], [f32; 2]);
 
@@ -19,6 +20,7 @@ pub struct Slicer<'a> {
     y0: f32,
     y1: f32,
     buckets: Vec<Vec<u32>>,
+    canon: Vec<u32>,
 }
 
 impl<'a> Slicer<'a> {
@@ -37,7 +39,9 @@ impl<'a> Slicer<'a> {
                 bucket.push(i as u32);
             }
         }
-        Slicer { pos, tris, y0, y1, buckets }
+        let mut first: HashMap<[i64; 3], u32> = HashMap::new();
+        let canon = pos.iter().enumerate().map(|(i, p)| *first.entry(p.map(|c| (f64::from(c) * 1.0e3).round() as i64)).or_insert(i as u32)).collect();
+        Slicer { pos, tris, y0, y1, buckets, canon }
     }
 
     pub fn range(&self) -> (f32, f32) {
@@ -64,7 +68,8 @@ impl<'a> Slicer<'a> {
                     let (a, b) = (t[k], t[k2]);
                     let (pa, pb) = (self.pos[a as usize], self.pos[b as usize]);
                     let s = (y - pa[1]) / (pb[1] - pa[1]);
-                    hits.push(((a.min(b), a.max(b)), [pa[0] + (pb[0] - pa[0]) * s, pa[2] + (pb[2] - pa[2]) * s]));
+                    let (ca, cb) = (self.canon[a as usize], self.canon[b as usize]);
+                    hits.push(((ca.min(cb), ca.max(cb)), [pa[0] + (pb[0] - pa[0]) * s, pa[2] + (pb[2] - pa[2]) * s]));
                 }
             }
             if hits.len() == 2 {
@@ -110,7 +115,24 @@ impl<'a> Slicer<'a> {
     }
 
     pub fn torso_loop(&self, y: f32) -> Option<Loop> {
-        self.loops(y).into_iter().max_by(|a, b| a.area.total_cmp(&b.area))
+        let mut rest = self.loops(y);
+        rest.sort_by(|a, b| b.area.total_cmp(&a.area));
+        if rest.is_empty() {
+            return None;
+        }
+        let mut pts = rest.remove(0).pts;
+        loop {
+            let (lo, hi) = pts.iter().fold(([f32::MAX; 2], [f32::MIN; 2]), |(l, h), p| ([l[0].min(p[0]), l[1].min(p[1])], [h[0].max(p[0]), h[1].max(p[1])]));
+            let joins = |l: &Loop| {
+                let c = centroid(&l.pts);
+                (c[0] > lo[0] && c[0] < hi[0] && c[1] > lo[1] && c[1] < hi[1]) || l.pts.iter().any(|q| pts.iter().any(|p| (p[0] - q[0]).powi(2) + (p[1] - q[1]).powi(2) < JOIN * JOIN))
+            };
+            let Some(k) = rest.iter().position(joins) else { break };
+            pts.extend(rest.remove(k).pts);
+        }
+        let hull = hull_points(&pts);
+        let area = polygon_area(&hull).abs();
+        Some(Loop { pts: hull, area })
     }
 
     pub fn girth(&self, y: f32) -> Option<f32> {
@@ -131,6 +153,29 @@ pub fn polygon_area(pts: &[[f32; 2]]) -> f32 {
 pub fn centroid(pts: &[[f32; 2]]) -> [f32; 2] {
     let n = pts.len().max(1) as f32;
     [pts.iter().map(|p| p[0]).sum::<f32>() / n, pts.iter().map(|p| p[1]).sum::<f32>() / n]
+}
+
+pub fn hull_points(pts: &[[f32; 2]]) -> Vec<[f32; 2]> {
+    let mut p: Vec<[f32; 2]> = pts.to_vec();
+    p.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
+    p.dedup();
+    if p.len() < 3 {
+        return p;
+    }
+    let cross = |o: [f32; 2], a: [f32; 2], b: [f32; 2]| (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    let mut hull: Vec<[f32; 2]> = Vec::new();
+    for pass in 0..2 {
+        let start = hull.len();
+        let iter: Box<dyn Iterator<Item = &[f32; 2]>> = if pass == 0 { Box::new(p.iter()) } else { Box::new(p.iter().rev()) };
+        for q in iter {
+            while hull.len() >= start + 2 && cross(hull[hull.len() - 2], hull[hull.len() - 1], *q) <= 0.0 {
+                hull.pop();
+            }
+            hull.push(*q);
+        }
+        hull.pop();
+    }
+    hull
 }
 
 pub fn hull_perimeter(pts: &[[f32; 2]]) -> f32 {
@@ -288,9 +333,22 @@ fn scan(slicer: &Slicer, from: f32, to: f32, step: f32, want_max: bool) -> Optio
     refined
 }
 
-pub fn crotch_height(slicer: &Slicer) -> f32 {
+pub fn crotch_height(slicer: &Slicer, hips: Option<f32>) -> f32 {
     let (y0, y1) = slicer.range();
     let h = y1 - y0;
+    if let Some(top) = hips.filter(|t| *t > y0 + 0.3 * h && *t < y0 + 0.7 * h) {
+        let mut y = top - 0.12 * h;
+        let mut legs = false;
+        while y < top - 0.01 * h {
+            let two = slicer.loops(y).iter().filter(|l| l.area > 0.002 * h * h).count() >= 2;
+            if legs && !two {
+                return y;
+            }
+            legs |= two;
+            y += 3.0;
+        }
+        return top - 0.045 * h;
+    }
     let mut y = y0 + 0.30 * h;
     let end = y0 + 0.62 * h;
     while y < end {
@@ -307,10 +365,10 @@ pub fn crotch_height(slicer: &Slicer) -> f32 {
     y0 + 0.47 * h
 }
 
-pub fn landmarks(slicer: &Slicer, shoulder_y: Option<f32>) -> Landmarks {
+pub fn landmarks(slicer: &Slicer, shoulder_y: Option<f32>, hip_y: Option<f32>) -> Landmarks {
     let (floor, top) = slicer.range();
     let h = top - floor;
-    let crotch = crotch_height(slicer);
+    let crotch = crotch_height(slicer, hip_y);
     let shoulder = shoulder_y.unwrap_or(floor + 0.818 * h);
     let span = (shoulder - crotch).max(1.0);
     let waist = scan(slicer, crotch + 0.25 * span, crotch + 0.55 * span, 6.0, false).map(|r| r.0).unwrap_or(crotch + 0.4 * span);
@@ -328,13 +386,21 @@ pub fn shoulder_height(joints: &[Joint], pos: &[V3]) -> Option<f32> {
     Some(chains.iter().map(|c| pos[c.shoulder][1]).sum::<f32>() / chains.len() as f32)
 }
 
+pub fn hip_height(joints: &[Joint], pos: &[V3]) -> Option<f32> {
+    let legs = crate::ik::leg_chains(joints, pos);
+    if legs.is_empty() {
+        return None;
+    }
+    Some(legs.iter().map(|l| pos[l.a][1]).sum::<f32>() / legs.len() as f32)
+}
+
 pub fn measure_geometry(pos: &[V3], tris: &[[u32; 3]], joints: &[Joint], frames: &skin::Frames) -> BTreeMap<String, f64> {
     let mut out = BTreeMap::new();
     if pos.is_empty() || tris.is_empty() {
         return out;
     }
     let slicer = Slicer::new(pos, tris);
-    let lm = landmarks(&slicer, shoulder_height(joints, &frames.pos));
+    let lm = landmarks(&slicer, shoulder_height(joints, &frames.pos), hip_height(joints, &frames.pos));
     let put = |out: &mut BTreeMap<String, f64>, k: &str, v: f64| {
         out.insert(k.to_string(), (v * 10.0).round() / 10.0);
     };
