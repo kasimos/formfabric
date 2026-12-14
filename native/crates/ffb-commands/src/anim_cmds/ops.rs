@@ -125,7 +125,7 @@ fn import_schema() -> Value {
             "animation": {"type": "string", "description": "glTF animation or FBX take, by name or index. Default the first one that holds animation."},
             "start": {"type": "integer", "minimum": 0, "maximum": MAX_FRAME, "description": "Timeline frame where the motion begins. Default the play range start."},
             "lead_in": {"type": "integer", "minimum": 0, "maximum": 1000, "description": "Frames spent blending from the current pose to the first motion pose."},
-            "retarget": {"type": "object", "description": "{map: {motion joint: body joint}, root: keep|inplace|off, scale, loop, align}."}
+            "retarget": {"type": "object", "description": "{map: {motion joint: body joint}, root: keep|inplace|off, scale, loop, align, posture}. Leave posture out to have a crouched source character's stance measured across the file's takes and removed; {} keeps the clip's stance."}
         },
         "required": ["path"],
         "additionalProperties": false
@@ -349,7 +349,7 @@ fn motion_set_schema() -> Value {
             "body": {"type": "integer"},
             "start": {"type": "integer", "minimum": 0, "maximum": MAX_FRAME},
             "lead_in": {"type": "integer", "minimum": 0, "maximum": 1000},
-            "retarget": {"type": "object", "description": "Options merged over the current ones: map, root, scale, loop, align."}
+            "retarget": {"type": "object", "description": "Options merged over the current ones: map, root, scale, loop, align, posture."}
         },
         "required": ["id"],
         "additionalProperties": false
@@ -668,7 +668,7 @@ pub(crate) fn commands() -> Vec<Command> {
         Command { id: "motion.import", mcp: "motion_import", group: Group::Anim, label: "Import motion", description: "Read a motion file (.bvh, .glb or .gltf animation with linear, step and cubic spline channels, and .fbx on desktop) and retarget it onto a body by joint-name mapping with rest pose alignment (A pose or T pose source), a root motion option (inplace, keep or off) and a lead-in. The converted motion is stored in the project. Returns which joints mapped.", keys: &[], hints: WRITE, schema: import_schema, run: import_motion },
         Command { id: "anim.preview", mcp: "anim_preview", group: Group::Anim, label: "Preview frame", description: "Show the bodies posed by their motions, pose keys and morphs at a timeline frame, without simulating cloth and without changing the saved pose. The timeline uses it while playing or scrubbing where there is no recorded cache.", keys: &[], hints: READ, schema: preview_schema, run: preview },
         Command { id: "motion.takes", mcp: "motion_takes", group: Group::Anim, label: "Motion takes", description: "List the animations in a motion file (FBX takes with their length in seconds, glTF animations, a BVH's one motion), or in the file a body was imported from, so one can be chosen for motion.import.", keys: &[], hints: READ, schema: takes_schema, run: motion_takes },
-        Command { id: "motion.set", mcp: "motion_set", group: Group::Anim, label: "Edit motion", description: "Change a motion's start frame, lead-in frames (blend from the current pose to the first motion pose), body, name or retarget options (map, root, scale, loop, align).", keys: &[], hints: SET, schema: motion_set_schema, run: motion_set },
+        Command { id: "motion.set", mcp: "motion_set", group: Group::Anim, label: "Edit motion", description: "Change a motion's start frame, lead-in frames (blend from the current pose to the first motion pose), body, name or retarget options (map, root, scale, loop, align, posture).", keys: &[], hints: SET, schema: motion_set_schema, run: motion_set },
         Command { id: "motion.remove", mcp: "motion_remove", group: Group::Anim, label: "Remove motion", description: "Remove a motion from the timeline.", keys: &[], hints: DESTROY, schema: id_schema, run: motion_remove },
         Command { id: "key.set", mcp: "key_set", group: Group::Anim, label: "Set key", description: "Set a keyframe on a track: body.ID.pose, body.ID.MEASUREMENT, wind.FIELD, panel.ID.state.FIELD or fabric.ID.FIELD. Interpolation step, linear or smooth (cubic Hermite with Catmull-Rom tangents). Recording applies the body, measurement and wind tracks every frame.", keys: &[], hints: SET, schema: key_set_schema, run: key_set },
         Command { id: "key.remove", mcp: "key_remove", group: Group::Anim, label: "Remove key", description: "Remove the key at a frame from a track; an empty track is deleted.", keys: &[], hints: DESTROY, schema: key_remove_schema, run: key_remove },
