@@ -1089,4 +1089,9 @@ export const fi: Record<string, string> = {
   "Mirror right to left": "Peilaa oikealta vasemmalle",
   "Clip": "Leike",
   "Simulate Cloth": "Simuloi kangas",
+  "Studio": "Studio",
+  "Dark studio": "Tumma studio",
+  "Outdoor": "Ulkona",
+  "Plain": "Pelkistetty",
+  "Lighting": "Valaistus",
 };

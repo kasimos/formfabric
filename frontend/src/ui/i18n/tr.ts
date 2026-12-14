@@ -1089,4 +1089,9 @@ export const tr: Record<string, string> = {
   "Mirror right to left": "Sağdan sola yansıt",
   "Clip": "Klip",
   "Simulate Cloth": "Kumaşı simüle et",
+  "Studio": "Stüdyo",
+  "Dark studio": "Karanlık stüdyo",
+  "Outdoor": "Dış mekân",
+  "Plain": "Sade",
+  "Lighting": "Aydınlatma",
 };

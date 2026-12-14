@@ -1089,4 +1089,9 @@ export const vi: Record<string, string> = {
   "Mirror right to left": "Đối xứng phải sang trái",
   "Clip": "Đoạn",
   "Simulate Cloth": "Mô phỏng vải",
+  "Studio": "Phòng chụp",
+  "Dark studio": "Phòng chụp tối",
+  "Outdoor": "Ngoài trời",
+  "Plain": "Đơn giản",
+  "Lighting": "Ánh sáng",
 };

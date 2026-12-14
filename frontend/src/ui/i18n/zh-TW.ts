@@ -1089,4 +1089,9 @@ export const zhTW: Record<string, string> = {
   "Mirror right to left": "右側鏡像到左側",
   "Clip": "片段",
   "Simulate Cloth": "模擬布料",
+  "Studio": "攝影棚",
+  "Dark studio": "暗色攝影棚",
+  "Outdoor": "戶外",
+  "Plain": "純色",
+  "Lighting": "照明",
 };

@@ -1089,4 +1089,9 @@ export const hi: Record<string, string> = {
   "Mirror right to left": "दाएँ को बाएँ पर मिरर करें",
   "Clip": "क्लिप",
   "Simulate Cloth": "कपड़ा सिमुलेट करें",
+  "Studio": "स्टूडियो",
+  "Dark studio": "डार्क स्टूडियो",
+  "Outdoor": "बाहरी",
+  "Plain": "सादा",
+  "Lighting": "प्रकाश",
 };
