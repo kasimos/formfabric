@@ -1073,7 +1073,7 @@ dependencies = [
 
 [[package]]
 name = "formfabric"
-version = "0.41.1"
+version = "0.41.2"
 dependencies = [
  "objc2",
  "objc2-app-kit",

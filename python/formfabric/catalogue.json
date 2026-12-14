@@ -10525,7 +10525,7 @@
       "x-ffb-path": "file"
      },
      "retarget": {
-      "description": "{map: {motion joint: body joint}, root: keep|inplace|off, scale, loop, align}.",
+      "description": "{map: {motion joint: body joint}, root: keep|inplace|off, scale, loop, align, posture}. Leave posture out to have a crouched source character's stance measured across the file's takes and removed; {} keeps the clip's stance.",
       "type": "object"
      },
      "start": {
@@ -10626,7 +10626,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Change a motion's start frame, lead-in frames (blend from the current pose to the first motion pose), body, name or retarget options (map, root, scale, loop, align).",
+   "description": "Change a motion's start frame, lead-in frames (blend from the current pose to the first motion pose), body, name or retarget options (map, root, scale, loop, align, posture).",
    "group": "anim",
    "id": "motion.set",
    "inputSchema": {
@@ -10648,7 +10648,7 @@
       "type": "string"
      },
      "retarget": {
-      "description": "Options merged over the current ones: map, root, scale, loop, align.",
+      "description": "Options merged over the current ones: map, root, scale, loop, align, posture.",
       "type": "object"
      },
      "start": {
@@ -13979,5 +13979,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.41.1"
+ "version": "0.41.2"
 }

@@ -61,7 +61,7 @@ The tool reference below is generated from the engine's command registry by `./f
 ## Tool reference
 
 [ffb-tools:begin]
-Generated from the engine's command registry (formfabric 0.41.1) by `./formfabric agents sync`; do not edit between the markers by hand.
+Generated from the engine's command registry (formfabric 0.41.2) by `./formfabric agents sync`; do not edit between the markers by hand.
 
 - Engine: `system_info`, `system_capabilities`
 - Files: `file_new`, `file_save`, `file_open`, `sample_list`, `sample_load`, `exchange_import_dxf`, `exchange_export_dxf`, `snapshot_save`, `snapshot_list`, `snapshot_restore`, `snapshot_remove`, `library_list`, `library_add`, `library_insert`, `library_remove`, `library_roots`, `library_set_roots`, `component_save`
@@ -1831,7 +1831,7 @@ Read a motion file (.bvh, .glb or .gltf animation with linear, step and cubic sp
 - `lead_in`: integer; range 0 to 1000; Frames spent blending from the current pose to the first motion pose.
 - `name`: string
 - `path`: string; required; Absolute path of a .bvh, .glb, .gltf or (desktop) .fbx motion file.
-- `retarget`: object; {map: {motion joint: body joint}, root: keep|inplace|off, scale, loop, align}.
+- `retarget`: object; {map: {motion joint: body joint}, root: keep|inplace|off, scale, loop, align, posture}. Leave posture out to have a crouched source character's stance measured across the file's takes and removed; {} keeps the clip's stance.
 - `start`: integer; range 0 to 100000; Timeline frame where the motion begins. Default the play range start.
 - `units`: string (auto | mm | cm | m | in | ft); Units of the motion file. BVH defaults to a guess from the skeleton height, glTF to metres. FBX is converted by the reader.
 - `up`: string; BVH up axis: y, -y, z, -z, x or -x. Default y.
@@ -1855,13 +1855,13 @@ Note: read-only.
 
 ### motion_set
 
-Change a motion's start frame, lead-in frames (blend from the current pose to the first motion pose), body, name or retarget options (map, root, scale, loop, align).
+Change a motion's start frame, lead-in frames (blend from the current pose to the first motion pose), body, name or retarget options (map, root, scale, loop, align, posture).
 
 - `body`: integer
 - `id`: integer; required; Motion id.
 - `lead_in`: integer; range 0 to 1000
 - `name`: string
-- `retarget`: object; Options merged over the current ones: map, root, scale, loop, align.
+- `retarget`: object; Options merged over the current ones: map, root, scale, loop, align, posture.
 - `start`: integer; range 0 to 100000
 
 Note: safe to repeat.
