@@ -8,6 +8,7 @@ import type { Frame } from '../view3d/frame';
 import type { Scene } from '../view3d/scene';
 import { hasCommand, missing, onCommands, refreshCommands, run } from './api';
 import { Capture } from './capture';
+import { FormShot } from './formshot';
 import type { VizHost, WorldHit } from './host';
 import { Maps } from './maps';
 import { Measure } from './measure';
@@ -45,6 +46,7 @@ export class VizUi {
   private readonly stageButton: HTMLButtonElement;
   private readonly captureButton: HTMLButtonElement;
   private readonly schematic: HTMLButtonElement;
+  private readonly formshot: FormShot;
 
   constructor(private readonly host: VizHost) {
     const group = document.createElement('div');
@@ -56,6 +58,7 @@ export class VizUi {
     this.stageButton = button(group, 'sun', 'Stage');
     this.captureButton = button(group, 'image', 'Capture');
     this.schematic = button(group, 'download', 'Schematic');
+    this.formshot = new FormShot(host, new Pop(group, 'upload', 'FormShot'));
     this.stage = new StageDrawer(host, this.stageButton);
     this.capture = new Capture(host);
     this.captureButton.addEventListener('click', (e) => { this.capture.open(); if (e.detail > 0) this.captureButton.blur(); });
@@ -77,6 +80,7 @@ export class VizUi {
     this.views.available();
     this.measure.available();
     this.stage.available();
+    this.formshot.available();
     const ok = hasCommand('schematic.export');
     setDisabled(this.schematic, !ok);
     setTitle(this.schematic, ok ? t('Export a schematic drawing of the garment') : missing('schematic.export'));
