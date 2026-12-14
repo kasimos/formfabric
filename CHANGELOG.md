@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.41.1 · 2026-12-13
+
+The figure stays inside the garment when it moves.
+
+- Fixed: a figure's body and its own modelled clothes showed through a garment between the cloth's points; the cloth is now kept off the body there too. On the sample walk the visible poke-through drops by about two thirds.
+- Fixed: waist, hip and crotch measurements of imported figures (Mixamo and similar) read too small or too high, so sample garments were drafted too tight; Sophie's waist now measures 884 mm instead of 761 mm.
+- Fixed: hands clenched into claws when a Mixamo animation pack played on a figure; the wrist now follows the clip.
+- Known: where a figure's modelled clothes are wider than the garment can stretch, a seam strains open a few millimetres, and recording takes about half as long again.
+
 ## v0.41.0 · 2026-12-13
 
 Dress a figure and watch the cloth move with it, in one click.
