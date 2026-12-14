@@ -7197,14 +7197,14 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Add a default body to the project: the built-in Basic Form (formfabric's own parametric body, about 20k triangles, 20 joints, skin weights) or a library body from assets/bodies by name. One undo step.",
+   "description": "Add a library body from assets/bodies by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). One undo step.",
    "group": "body",
    "id": "body.load_default",
    "inputSchema": {
     "additionalProperties": false,
     "properties": {
      "name": {
-      "description": "Body name; default Basic Form. body.list shows the library.",
+      "description": "Body name; default the first in the library (MPFB2 Female). body.list shows the library.",
       "type": "string"
      }
     },
@@ -7501,7 +7501,7 @@
     "openWorldHint": false,
     "readOnlyHint": true
    },
-   "description": "List the bodies in the project and the body library (formfabric's Basic Form plus the files under assets/bodies), and the named poses.",
+   "description": "List the bodies in the project and the body library (the files under assets/bodies), and the named poses.",
    "group": "body",
    "id": "body.list",
    "inputSchema": {
@@ -13920,5 +13920,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.39.0"
+ "version": "0.39.1"
 }

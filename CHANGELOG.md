@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.39.1 · 2026-12-13
+
+Posing moves the body the way people move.
+
+- Fixed: dragging a hand or foot bent elbows and knees in any direction, twisted forearms and wrists, and let shoulders, hips and the neck go past what a body can do. Now elbows and knees bend only the natural way and no further than a person can, hands and feet follow the arm and leg, shoulders, hips and the neck stay within normal human ranges, and the shoulder blade rises with the arm. The limits come from the CDC's normal joint range of motion study and published clinical norms.
+- Changed: the built-in Basic Form mannequin is gone; it could not pose believably. The MPFB2 Female is the default body, with the MPFB2 Male beside it in the library.
+- Known limits: the joint sliders in Poses are not limited yet; dragging does not move the hips or bend the spine.
+
 ## v0.39.0 · 2026-12-13
 
 Pose the mannequin by dragging it.

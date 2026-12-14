@@ -61,7 +61,7 @@ The tool reference below is generated from the engine's command registry by `./f
 ## Tool reference
 
 [ffb-tools:begin]
-Generated from the engine's command registry (formfabric 0.39.0) by `./formfabric agents sync`; do not edit between the markers by hand.
+Generated from the engine's command registry (formfabric 0.39.1) by `./formfabric agents sync`; do not edit between the markers by hand.
 
 - Engine: `system_info`, `system_capabilities`
 - Files: `file_new`, `file_save`, `file_open`, `sample_list`, `sample_load`, `exchange_import_dxf`, `exchange_export_dxf`, `snapshot_save`, `snapshot_list`, `snapshot_restore`, `snapshot_remove`, `library_list`, `library_add`, `library_insert`, `library_remove`, `library_roots`, `library_set_roots`, `component_save`
@@ -1189,9 +1189,9 @@ Move the draped garment from body A to body B without opening a seam. The body i
 
 ### body_load_default
 
-Add a default body to the project: the built-in Basic Form (formfabric's own parametric body, about 20k triangles, 20 joints, skin weights) or a library body from assets/bodies by name. One undo step.
+Add a library body from assets/bodies by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). One undo step.
 
-- `name`: string; Body name; default Basic Form. body.list shows the library.
+- `name`: string; Body name; default the first in the library (MPFB2 Female). body.list shows the library.
 
 ### body_import
 
@@ -1261,7 +1261,7 @@ Note: safe to repeat.
 
 ### body_list
 
-List the bodies in the project and the body library (formfabric's Basic Form plus the files under assets/bodies), and the named poses.
+List the bodies in the project and the body library (the files under assets/bodies), and the named poses.
 
 - no parameters
 
