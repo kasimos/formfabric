@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.43.1 · 2026-12-13
+
+The sample dress fits over a figure's own clothes.
+
+- Fixed: on figures modelled with clothes (Mixamo's Sophie, with a sweater and shorts), the sample dress was drafted to the narrowest waist and the sweater hem and shorts showed through it. The dress now clears the body all the way from the chest to the waist; figures without such bulges get the same dress as before.
+- Known: the sample skirt slides off figures whose modelled sweater covers the waist (Sophie); this was so before.
+
 ## v0.43.0 · 2026-12-13
 
 Render your garment photoreal in FormShot.

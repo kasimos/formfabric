@@ -2,6 +2,12 @@
 
 Living context for the Rust engine. What would be comments in the crates lives here, newest first. Read before editing anything under `native/`.
 
+## v0.43.1 · 2026-12-13 · the sample dress clears modelled clothes
+
+- `ffb-commands/src/sample_cmds/draft.rs` :: `clear_taper` · the dress side seam runs straight from the chest line (`chest_half - 10`) to the waist; at every 10 mm over the lower three quarters of that run the torso ring perimeter plus 40 mm, over four, must lie inside the line, and the waist half-width is raised to the smallest value that achieves it (solving the linear taper for the waist end). The report gives `waist_finished`. Measured waist plus ease stays the floor. Sophie: measured waist 884.6 at the sweater tuck, sweater hem 1042 at 50 mm above it, finished waist 1112 (was 965); X Bot 752 (was 674); Jennifer 729 (662); David, Amy and MPFB2 Female unchanged.
+- The same clearance for the skirt's waistband was tried and left out: the skirt slides off Sophie with or without it (her closed sweater shell covers the band's height and her legs and shorts are open shells), so it was not shown to help.
+- G3 experiments not kept (measured on X Bot and Sophie walking in the sample dress, `probe` `motionfit`): splitting a body collider into connected shells and taking the deepest inside shell, and body point against cloth triangle penalties inside the VBD iterations (15 mm and 35 mm reach). Neither lowered poke-through; both raised penetration (X Bot 0.54 mm to 5.8 and 11.7) and self-intersections. Sophie's surfaces are mostly open (legs, shorts, hair cards; game characters drop hidden skin), so inside tests on them are unreliable. The probe's poke count also counts the underside of a sweater hem (normals pointing down into the gap) and a hand lying on a skirt; it now counts only body vertices the dress covered at frame 0, and the hem underside still inflates it. Renders were the deciding check.
+
 ## v0.43.0 · 2026-12-13 · sending to FormShot
 
 - `ffb-commands/src/formshot_cmds.rs` · a client of FormShot's live link (FormShot `docs/LIVE-LINK.md`, `docs/SCRIPTING.md`, checked against FormShot 0.23.0 at 92775b1 running headless). `net::connect` reads the discovery file, connects to 127.0.0.1 with a 3 s timeout and a 120 s read timeout, says `hello`; `with_conn` keeps one connection, sends `link.hello` once per source (which resets formfabric's `txn` to 0, as FormShot forgets it), and reconnects once on a lost connection. Replies are matched by id; event lines are skipped. Link ops carry their arguments in `args`.
