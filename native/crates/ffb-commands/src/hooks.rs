@@ -14,5 +14,6 @@ pub(crate) fn after_change(session: &mut Session, command: &str) {
     crate::remesh_cmds::after_change(session, command);
     crate::viz_cmds::after_change(session, command);
     crate::link_cmds::after_change(session, command);
+    crate::formshot_cmds::after_change(session, command);
     crate::component_cmds::after_change(session, command);
 }

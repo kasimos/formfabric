@@ -14,6 +14,7 @@ mod fabric_cmds;
 mod file_cmds;
 mod history;
 mod history_cmds;
+mod formshot_cmds;
 mod hooks;
 mod link_cmds;
 mod body_cmds;
@@ -130,6 +131,7 @@ pub struct Session {
     pub body_stream: body_cmds::StreamState,
     pub viz: viz_cmds::VizState,
     pub link: link_cmds::LinkState,
+    pub formshot: formshot_cmds::FormShotState,
 }
 
 impl std::fmt::Debug for Session {
@@ -237,6 +239,7 @@ static COMMANDS: LazyLock<Vec<Command>> = LazyLock::new(|| {
     all.extend(remesh_cmds::commands());
     all.extend(viz_cmds::commands());
     all.extend(link_cmds::commands());
+    all.extend(formshot_cmds::commands());
     all.extend(snapshot_cmds::commands());
     all.extend(library_cmds::commands());
     all.extend(component_cmds::commands());
