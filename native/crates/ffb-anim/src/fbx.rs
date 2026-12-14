@@ -58,7 +58,25 @@ fn pick_take(scene: &ufbx::Scene, take: Option<&str>) -> Result<usize, String> {
 
 pub fn parse(path: &str, fps: f32, name: String, take: Option<&str>) -> Result<Clip, String> {
     let scene = load(path)?;
-    let stack = &scene.anim_stacks[pick_take(&scene, take)?];
+    let index = pick_take(&scene, take)?;
+    parse_stack(&scene, index, fps, name)
+}
+
+/// Every take of the file that has animation, each sampled at a low rate; for
+/// measuring the source character's stance across all its motions.
+pub fn parse_all(path: &str, fps: f32) -> Result<Vec<Clip>, String> {
+    let scene = load(path)?;
+    let mut out = Vec::new();
+    for (i, s) in scene.anim_stacks.iter().enumerate() {
+        if s.time_end > s.time_begin {
+            out.push(parse_stack(&scene, i, fps, s.element.name.to_string())?);
+        }
+    }
+    Ok(out)
+}
+
+fn parse_stack(scene: &ufbx::Scene, index: usize, fps: f32, name: String) -> Result<Clip, String> {
+    let stack = &scene.anim_stacks[index];
     let mut list: Vec<usize> = Vec::new();
     for (i, node) in scene.nodes.iter().enumerate() {
         if node.bone.is_some() && !node.is_root {

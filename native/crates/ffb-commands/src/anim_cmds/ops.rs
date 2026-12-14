@@ -280,6 +280,28 @@ fn report(clip: &Clip, rt: &Retargeter) -> Value {
     json!({"mapped": pairs, "unmapped": unmapped, "root_scale": rt.ratio()})
 }
 
+/// Measures the source character's stance across every take of the file and stores
+/// what to take out of it in the retarget options (FBX packs carry many takes).
+#[cfg(not(target_arch = "wasm32"))]
+fn calibrate_stance(path: &str, clip: &Clip, joints: &[ffb_body::Joint], options: &mut RetargetOptions) -> serde_json::Map<String, Value> {
+    let mut stance = serde_json::Map::new();
+    if !path.to_lowercase().ends_with(".fbx") {
+        return stance;
+    }
+    if let (Ok(all), Ok(mut probe)) = (ffb_anim::fbx::parse_all(path, 10.0), Retargeter::new(clip, joints, options)) {
+        for (joint, (q, deg)) in probe.calibrate(&all) {
+            stance.insert(joint.clone(), json!((deg * 10.0).round() / 10.0));
+            options.posture.insert(joint, q);
+        }
+    }
+    stance
+}
+
+#[cfg(target_arch = "wasm32")]
+fn calibrate_stance(_path: &str, _clip: &Clip, _joints: &[ffb_body::Joint], _options: &mut RetargetOptions) -> serde_json::Map<String, Value> {
+    serde_json::Map::new()
+}
+
 fn import_motion(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let path = args::file_path(a, "path", None)?;
     let bi = body_index(s, a, "body")?;
@@ -293,9 +315,11 @@ fn import_motion(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     };
     let clip = read_clip(&path, a, &name)?;
     let retarget = a.get("retarget").cloned().unwrap_or(Value::Null);
-    let options = RetargetOptions::from_json(&retarget).map_err(bad)?;
+    let mut options = RetargetOptions::from_json(&retarget).map_err(bad)?;
+    let stance = if retarget.get("posture").is_none() { calibrate_stance(&path, &clip, &s.bodies[bi].joints, &mut options) } else { serde_json::Map::new() };
     let rt = Retargeter::new(&clip, &s.bodies[bi].joints, &options).map_err(|e| CommandError::new("import_failed", e))?;
-    let detail = report(&clip, &rt);
+    let mut detail = report(&clip, &rt);
+    detail["stance_removed_deg"] = Value::Object(stance);
     let id = next_motion_id(s);
     let fps = s.garment.anim.fps;
     let start = uint(a, "start", MAX_FRAME)?.unwrap_or(s.garment.anim.start);
