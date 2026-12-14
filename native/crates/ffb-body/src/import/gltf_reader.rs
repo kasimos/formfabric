@@ -277,6 +277,7 @@ pub fn read(bytes: &[u8], dir: Option<&Path>) -> Result<Raw, String> {
             let pts: Vec<V3> = pos.map(|p| if skinned { p } else { point(&m, p) }).collect();
             let n = pts.len();
             raw.positions.extend(pts);
+            raw.meshes.push((mesh.name().or(node.name()).unwrap_or("").to_string(), base, raw.positions.len() as u32));
             paint.grow(raw.positions.len());
             let uvs = |set: u32| reader.read_tex_coords(set).map(|t| t.into_f32().collect());
             let tint = reader.read_colors(0).map(|c| c.into_rgba_f32().collect());

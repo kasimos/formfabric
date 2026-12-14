@@ -18,7 +18,7 @@ fn load() -> (Vec<Collider>, f32, Vec<[f32; 3]>) {
         let (c, h) = capsule_stack();
         return (c, h, Vec::new());
     }
-    let options = Options { units: Units::Auto, up: ffb_body::math::IDENTITY, ground: true, name: None };
+    let options = Options { units: Units::Auto, up: ffb_body::math::IDENTITY, ground: true, name: None, leave_out: Vec::new() };
     match read(&path, &options) {
         Ok(body) => {
             let mut top = f32::MIN;

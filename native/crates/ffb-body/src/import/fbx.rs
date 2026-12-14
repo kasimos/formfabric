@@ -135,6 +135,7 @@ fn build(scene: &ufbx::Scene, dir: Option<&std::path::Path>) -> Result<Raw, Stri
         for v in mesh.vertices.iter() {
             raw.positions.push(point(&to_world, v));
         }
+        raw.meshes.push((node.element.name.to_string(), base, raw.positions.len() as u32));
         paint.grow(raw.positions.len());
         let looks: Vec<Look> = mesh.materials.iter().map(|m| look_of(m, dir, &mut images)).collect();
         for (fi, face) in mesh.faces.iter().enumerate() {
