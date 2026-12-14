@@ -176,7 +176,7 @@ impl Info {
         let m = measure::measure(body);
         let full = Slicer::new(&pos, &body.triangles);
         let sh = measure::shoulder_height(&body.joints, &frames.pos);
-        let lm = measure::landmarks(&full, sh);
+        let lm = measure::landmarks(&full, sh, measure::hip_height(&body.joints, &frames.pos));
         let chains = measure::arm_chains(&body.joints, &frames.pos);
         if chains.len() < 2 {
             return None;

@@ -207,7 +207,7 @@ pub fn resize(body: &mut Body, targets: &Targets) -> Result<Report, String> {
 
     let slicer = Slicer::new(&verts, &body.triangles);
     let shoulder = measure::shoulder_height(&body.joints, &jpos);
-    let lm = measure::landmarks(&slicer, shoulder);
+    let lm = measure::landmarks(&slicer, shoulder, measure::hip_height(&body.joints, &jpos));
     let mut shape = Shape { hip: lm.hip, waist: lm.waist, chest: lm.chest, shoulder: lm.shoulder, center: lm.center, s_hip: 1.0, s_waist: 1.0, s_chest: 1.0, kw: 1.0, ka: 1.0 };
     drop(slicer);
     let staged = Body { positions: verts.clone(), ..body.clone() };
