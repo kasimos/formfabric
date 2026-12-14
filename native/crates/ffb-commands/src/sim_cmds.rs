@@ -3,6 +3,7 @@ mod apply;
 mod assemble;
 mod build;
 mod drape;
+mod drapetest;
 mod ops;
 mod pinch;
 mod pins;
@@ -115,5 +116,6 @@ pub(crate) fn commands() -> Vec<Command> {
     all.extend(apply::commands());
     all.extend(pinch::commands());
     all.extend(refit::commands());
+    all.extend(drapetest::commands());
     all
 }
