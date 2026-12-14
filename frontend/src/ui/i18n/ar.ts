@@ -1094,4 +1094,12 @@ export const ar: Record<string, string> = {
   "Outdoor": "خارجي",
   "Plain": "بسيط",
   "Lighting": "الإضاءة",
+  "FormShot": "FormShot",
+  "Send to FormShot": "إرسال إلى FormShot",
+  "Keep in step": "إبقاء التزامن",
+  "FormShot is not running": "FormShot لا يعمل",
+  "FormShot is ready": "FormShot جاهز",
+  "Sent to FormShot": "أُرسل إلى FormShot",
+  "Keeping FormShot in step": "يبقى FormShot متزامنًا",
+  "Render in FormShot, the photoreal renderer": "اعرض في FormShot، أداة العرض الواقعي",
 };

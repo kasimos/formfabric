@@ -1094,4 +1094,12 @@ export const vi: Record<string, string> = {
   "Outdoor": "Ngoài trời",
   "Plain": "Đơn giản",
   "Lighting": "Ánh sáng",
+  "FormShot": "FormShot",
+  "Send to FormShot": "Gửi sang FormShot",
+  "Keep in step": "Giữ đồng bộ",
+  "FormShot is not running": "FormShot chưa chạy",
+  "FormShot is ready": "FormShot đã sẵn sàng",
+  "Sent to FormShot": "Đã gửi sang FormShot",
+  "Keeping FormShot in step": "Đang giữ FormShot đồng bộ",
+  "Render in FormShot, the photoreal renderer": "Kết xuất trong FormShot, trình kết xuất ảnh chân thực",
 };

@@ -1094,4 +1094,12 @@ export const hu: Record<string, string> = {
   "Outdoor": "Kültér",
   "Plain": "Egyszerű",
   "Lighting": "Megvilágítás",
+  "FormShot": "FormShot",
+  "Send to FormShot": "Küldés a FormShotba",
+  "Keep in step": "Szinkronban tartás",
+  "FormShot is not running": "A FormShot nem fut",
+  "FormShot is ready": "A FormShot kész",
+  "Sent to FormShot": "Elküldve a FormShotba",
+  "Keeping FormShot in step": "A FormShot szinkronban marad",
+  "Render in FormShot, the photoreal renderer": "Renderelés a FormShotban, a fotorealisztikus renderelőben",
 };

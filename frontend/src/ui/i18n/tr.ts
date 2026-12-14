@@ -1094,4 +1094,12 @@ export const tr: Record<string, string> = {
   "Outdoor": "Dış mekân",
   "Plain": "Sade",
   "Lighting": "Aydınlatma",
+  "FormShot": "FormShot",
+  "Send to FormShot": "FormShot'a gönder",
+  "Keep in step": "Eşzamanlı tut",
+  "FormShot is not running": "FormShot çalışmıyor",
+  "FormShot is ready": "FormShot hazır",
+  "Sent to FormShot": "FormShot'a gönderildi",
+  "Keeping FormShot in step": "FormShot eşzamanlı tutuluyor",
+  "Render in FormShot, the photoreal renderer": "Fotogerçekçi işleyici FormShot'ta işle",
 };

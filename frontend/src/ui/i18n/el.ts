@@ -1094,4 +1094,12 @@ export const el: Record<string, string> = {
   "Outdoor": "Εξωτερικός χώρος",
   "Plain": "Απλό",
   "Lighting": "Φωτισμός",
+  "FormShot": "FormShot",
+  "Send to FormShot": "Αποστολή στο FormShot",
+  "Keep in step": "Διατήρηση συγχρονισμού",
+  "FormShot is not running": "Το FormShot δεν εκτελείται",
+  "FormShot is ready": "Το FormShot είναι έτοιμο",
+  "Sent to FormShot": "Στάλθηκε στο FormShot",
+  "Keeping FormShot in step": "Το FormShot διατηρείται συγχρονισμένο",
+  "Render in FormShot, the photoreal renderer": "Απόδοση στο FormShot, τον φωτορεαλιστικό renderer",
 };

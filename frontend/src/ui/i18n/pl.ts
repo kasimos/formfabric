@@ -1094,4 +1094,12 @@ export const pl: Record<string, string> = {
   "Outdoor": "Plener",
   "Plain": "Zwykły",
   "Lighting": "Oświetlenie",
+  "FormShot": "FormShot",
+  "Send to FormShot": "Wyślij do FormShot",
+  "Keep in step": "Synchronizuj na bieżąco",
+  "FormShot is not running": "FormShot nie jest uruchomiony",
+  "FormShot is ready": "FormShot jest gotowy",
+  "Sent to FormShot": "Wysłano do FormShot",
+  "Keeping FormShot in step": "FormShot jest synchronizowany",
+  "Render in FormShot, the photoreal renderer": "Renderuj w FormShot, fotorealistycznym rendererze",
 };

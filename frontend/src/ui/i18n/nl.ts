@@ -1094,4 +1094,12 @@ export const nl: Record<string, string> = {
   "Outdoor": "Buiten",
   "Plain": "Eenvoudig",
   "Lighting": "Belichting",
+  "FormShot": "FormShot",
+  "Send to FormShot": "Naar FormShot sturen",
+  "Keep in step": "Gelijk houden",
+  "FormShot is not running": "FormShot draait niet",
+  "FormShot is ready": "FormShot is klaar",
+  "Sent to FormShot": "Naar FormShot gestuurd",
+  "Keeping FormShot in step": "FormShot wordt gelijk gehouden",
+  "Render in FormShot, the photoreal renderer": "Renderen in FormShot, de fotorealistische renderer",
 };

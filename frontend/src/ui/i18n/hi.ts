@@ -1094,4 +1094,12 @@ export const hi: Record<string, string> = {
   "Outdoor": "बाहरी",
   "Plain": "सादा",
   "Lighting": "प्रकाश",
+  "FormShot": "FormShot",
+  "Send to FormShot": "FormShot को भेजें",
+  "Keep in step": "साथ-साथ रखें",
+  "FormShot is not running": "FormShot नहीं चल रहा है",
+  "FormShot is ready": "FormShot तैयार है",
+  "Sent to FormShot": "FormShot को भेजा गया",
+  "Keeping FormShot in step": "FormShot साथ-साथ रखा जा रहा है",
+  "Render in FormShot, the photoreal renderer": "FormShot में रेंडर करें, फ़ोटोरियल रेंडरर",
 };

@@ -1094,4 +1094,12 @@ export const da: Record<string, string> = {
   "Outdoor": "Udendørs",
   "Plain": "Enkel",
   "Lighting": "Belysning",
+  "FormShot": "FormShot",
+  "Send to FormShot": "Send til FormShot",
+  "Keep in step": "Hold i takt",
+  "FormShot is not running": "FormShot kører ikke",
+  "FormShot is ready": "FormShot er klar",
+  "Sent to FormShot": "Sendt til FormShot",
+  "Keeping FormShot in step": "Holder FormShot i takt",
+  "Render in FormShot, the photoreal renderer": "Render i FormShot, den fotorealistiske renderer",
 };

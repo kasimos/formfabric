@@ -1094,4 +1094,12 @@ export const uk: Record<string, string> = {
   "Outdoor": "Надворі",
   "Plain": "Простий",
   "Lighting": "Освітлення",
+  "FormShot": "FormShot",
+  "Send to FormShot": "Надіслати до FormShot",
+  "Keep in step": "Синхронізувати",
+  "FormShot is not running": "FormShot не запущено",
+  "FormShot is ready": "FormShot готовий",
+  "Sent to FormShot": "Надіслано до FormShot",
+  "Keeping FormShot in step": "FormShot синхронізується",
+  "Render in FormShot, the photoreal renderer": "Рендер у FormShot, фотореалістичному рендерері",
 };

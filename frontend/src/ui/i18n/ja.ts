@@ -1094,4 +1094,12 @@ export const ja: Record<string, string> = {
   "Outdoor": "屋外",
   "Plain": "プレーン",
   "Lighting": "ライティング",
+  "FormShot": "FormShot",
+  "Send to FormShot": "FormShot に送る",
+  "Keep in step": "同期を保つ",
+  "FormShot is not running": "FormShot が起動していません",
+  "FormShot is ready": "FormShot の準備ができました",
+  "Sent to FormShot": "FormShot に送りました",
+  "Keeping FormShot in step": "FormShot と同期中",
+  "Render in FormShot, the photoreal renderer": "フォトリアルレンダラー FormShot でレンダリング",
 };

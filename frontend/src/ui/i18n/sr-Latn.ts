@@ -1094,4 +1094,12 @@ export const srLatn: Record<string, string> = {
   "Outdoor": "Napolju",
   "Plain": "Jednostavno",
   "Lighting": "Osvetljenje",
+  "FormShot": "FormShot",
+  "Send to FormShot": "Pošalji u FormShot",
+  "Keep in step": "Drži usklađeno",
+  "FormShot is not running": "FormShot nije pokrenut",
+  "FormShot is ready": "FormShot je spreman",
+  "Sent to FormShot": "Poslato u FormShot",
+  "Keeping FormShot in step": "FormShot se drži usklađenim",
+  "Render in FormShot, the photoreal renderer": "Renderuj u FormShot-u, fotorealističnom rendereru",
 };

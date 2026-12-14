@@ -1094,4 +1094,12 @@ export const id: Record<string, string> = {
   "Outdoor": "Luar ruangan",
   "Plain": "Polos",
   "Lighting": "Pencahayaan",
+  "FormShot": "FormShot",
+  "Send to FormShot": "Kirim ke FormShot",
+  "Keep in step": "Tetap selaras",
+  "FormShot is not running": "FormShot tidak berjalan",
+  "FormShot is ready": "FormShot siap",
+  "Sent to FormShot": "Terkirim ke FormShot",
+  "Keeping FormShot in step": "FormShot tetap selaras",
+  "Render in FormShot, the photoreal renderer": "Render di FormShot, perender fotorealistis",
 };

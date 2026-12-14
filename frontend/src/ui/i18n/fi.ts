@@ -1094,4 +1094,12 @@ export const fi: Record<string, string> = {
   "Outdoor": "Ulkona",
   "Plain": "Pelkistetty",
   "Lighting": "Valaistus",
+  "FormShot": "FormShot",
+  "Send to FormShot": "Lähetä FormShotiin",
+  "Keep in step": "Pidä tahdissa",
+  "FormShot is not running": "FormShot ei ole käynnissä",
+  "FormShot is ready": "FormShot on valmis",
+  "Sent to FormShot": "Lähetetty FormShotiin",
+  "Keeping FormShot in step": "FormShot pidetään tahdissa",
+  "Render in FormShot, the photoreal renderer": "Renderöi FormShotissa, fotorealistisessa renderöijässä",
 };

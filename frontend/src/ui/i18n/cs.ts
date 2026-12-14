@@ -1094,4 +1094,12 @@ export const cs: Record<string, string> = {
   "Outdoor": "Venku",
   "Plain": "Prosté",
   "Lighting": "Osvětlení",
+  "FormShot": "FormShot",
+  "Send to FormShot": "Odeslat do FormShot",
+  "Keep in step": "Udržovat v souladu",
+  "FormShot is not running": "FormShot neběží",
+  "FormShot is ready": "FormShot je připraven",
+  "Sent to FormShot": "Odesláno do FormShot",
+  "Keeping FormShot in step": "FormShot je udržován v souladu",
+  "Render in FormShot, the photoreal renderer": "Vykreslit ve FormShot, fotorealistickém rendereru",
 };
