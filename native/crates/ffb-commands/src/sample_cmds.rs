@@ -30,7 +30,8 @@ fn load_schema() -> Value {
         "properties": {
             "name": {"type": "string", "enum": ["tshirt", "skirt", "dress"], "description": "Sample garment, as listed by sample.list."},
             "body": {"type": ["integer", "string"], "description": "Body id in the project, or the name of a library body to load (MPFB2 Female or MPFB2 Male). Defaults to the first body, or MPFB2 Female when the project has none."},
-            "force": {"type": "boolean", "default": false, "description": "Replace a project that has unsaved edits. Without it the call fails with the code unsaved_changes so the caller can ask the user to confirm."}
+            "force": {"type": "boolean", "default": false, "description": "Replace a project that has unsaved edits. Without it the call fails with the code unsaved_changes so the caller can ask the user to confirm."},
+            "particle_distance": {"type": "number", "minimum": 4, "maximum": 40, "description": "Simulation particle spacing of every panel in millimetres; default 22. Smaller gives finer folds and costs time (about four times the points at half the spacing)."}
         },
         "required": ["name"],
         "additionalProperties": false
@@ -119,10 +120,14 @@ fn load(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         "skirt" => draft::skirt(&info),
         _ => draft::dress(&info),
     };
+    let spacing = match a.get("particle_distance") {
+        None | Some(Value::Null) => None,
+        Some(v) => Some(v.as_f64().filter(|x| (4.0..=40.0).contains(x)).ok_or_else(|| bad("particle_distance must be a number from 4 to 40"))?),
+    };
     let mut ids: Vec<u32> = Vec::new();
     let mut origins: Vec<[f64; 2]> = Vec::new();
     for p in &draft.panels {
-        let r = dispatch(s, "pattern.draw_panel", &json!({"points": p.json_points(), "name": p.name, "particle_distance": p.pd}))?;
+        let r = dispatch(s, "pattern.draw_panel", &json!({"points": p.json_points(), "name": p.name, "particle_distance": spacing.unwrap_or(p.pd)}))?;
         ids.push(r["id"].as_u64().unwrap_or(0) as u32);
         let pos = r["position"].as_array().map(|v| [v[0].as_f64().unwrap_or(0.0), v[1].as_f64().unwrap_or(0.0)]).unwrap_or([0.0; 2]);
         origins.push(pos);
