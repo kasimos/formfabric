@@ -13266,6 +13266,106 @@
   {
    "annotations": {
     "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Send the draped garment and the posed bodies to FormShot, the photoreal renderer, over its live link (FormShot must be running on this computer; it is found through ~/.formshot/scripting.json). Each panel arrives as a part with its fabric's colour and roughness; a body as one part coloured by its average colour. Units become metres. FormShot keeps the parts in one group per formfabric document; sending again updates them in place, and parts no longer in the garment are hidden there. With follow, FormShot stays in step while you edit and simulate. Materials, lights and render settings made in FormShot are kept.",
+   "group": "export",
+   "id": "formshot.send",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "bodies": {
+      "default": true,
+      "description": "Send the visible bodies, posed, as well as the garment.",
+      "type": "boolean"
+     },
+     "camera": {
+      "additionalProperties": false,
+      "description": "Optional camera for FormShot, in this document's millimetres: position, target, and focal_length_mm (default 50).",
+      "properties": {
+       "focal_length_mm": {
+        "type": "number"
+       },
+       "position": {
+        "items": {
+         "type": "number"
+        },
+        "maxItems": 3,
+        "minItems": 3,
+        "type": "array"
+       },
+       "target": {
+        "items": {
+         "type": "number"
+        },
+        "maxItems": 3,
+        "minItems": 3,
+        "type": "array"
+       }
+      },
+      "required": [
+       "position",
+       "target"
+      ],
+      "type": "object"
+     },
+     "follow": {
+      "default": false,
+      "description": "Keep FormShot in step after this send: every change to the garment or bodies, and every simulation frame (at most about 7 a second, and the last frame once the simulation settles), is sent again. Stops with formshot.stop, a file command, or when FormShot stops answering.",
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Send to FormShot",
+   "name": "formshot_send"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Stop keeping FormShot in step. What was sent stays in FormShot.",
+   "group": "export",
+   "id": "formshot.stop",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Stop Following in FormShot",
+   "name": "formshot_stop"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "Read whether FormShot is running on this computer, whether formfabric is following, how many syncs were sent, the last one's time and part count, FormShot's group id and version, and the last error.",
+   "group": "export",
+   "id": "formshot.status",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "FormShot Link",
+   "name": "formshot_status"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
     "idempotentHint": false,
     "openWorldHint": false,
     "readOnlyHint": false
@@ -14004,5 +14104,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.42.1"
+ "version": "0.43.0"
 }

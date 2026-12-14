@@ -61,7 +61,7 @@ The tool reference below is generated from the engine's command registry by `./f
 ## Tool reference
 
 [ffb-tools:begin]
-Generated from the engine's command registry (formfabric 0.42.1) by `./formfabric agents sync`; do not edit between the markers by hand.
+Generated from the engine's command registry (formfabric 0.43.0) by `./formfabric agents sync`; do not edit between the markers by hand.
 
 - Engine: `system_info`, `system_capabilities`
 - Files: `file_new`, `file_save`, `file_open`, `sample_list`, `sample_load`, `exchange_import_dxf`, `exchange_export_dxf`, `snapshot_save`, `snapshot_list`, `snapshot_restore`, `snapshot_remove`, `library_list`, `library_add`, `library_insert`, `library_remove`, `library_roots`, `library_set_roots`, `component_save`
@@ -73,7 +73,7 @@ Generated from the engine's command registry (formfabric 0.42.1) by `./formfabri
 - Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
 - Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_measure`, `body_joints`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`
 - Animation: `anim_get`, `anim_set`, `motion_import`, `anim_preview`, `motion_takes`, `motion_set`, `motion_remove`, `key_set`, `key_remove`, `cache_set`, `cache_remove`, `morph_set`, `anim_record`, `anim_stop`, `job_state`, `job_harvest`, `cache_frame`, `anim_play`, `anim_pause`, `cache_cut`, `cache_merge`, `cache_move`, `cache_lock`, `anim_auto_key`
-- Export: `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`
+- Export: `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
 
 ### system_info
 
@@ -2465,6 +2465,32 @@ Note: safe to repeat.
 ### link_state
 
 Read whether the Live Link is running, the folder and layer path, the write interval, how many layers were written, the frame of the last one, its size, the last error and why it stopped.
+
+- no parameters
+
+Note: read-only.
+
+### formshot_send
+
+Send the draped garment and the posed bodies to FormShot, the photoreal renderer, over its live link (FormShot must be running on this computer; it is found through ~/.formshot/scripting.json). Each panel arrives as a part with its fabric's colour and roughness; a body as one part coloured by its average colour. Units become metres. FormShot keeps the parts in one group per formfabric document; sending again updates them in place, and parts no longer in the garment are hidden there. With follow, FormShot stays in step while you edit and simulate. Materials, lights and render settings made in FormShot are kept.
+
+- `bodies`: boolean; default true; Send the visible bodies, posed, as well as the garment.
+- `camera`: object; Optional camera for FormShot, in this document's millimetres: position, target, and focal_length_mm (default 50).; fields focal_length_mm, position, target
+- `follow`: boolean; default false; Keep FormShot in step after this send: every change to the garment or bodies, and every simulation frame (at most about 7 a second, and the last frame once the simulation settles), is sent again. Stops with formshot.stop, a file command, or when FormShot stops answering.
+
+Note: safe to repeat.
+
+### formshot_stop
+
+Stop keeping FormShot in step. What was sent stays in FormShot.
+
+- no parameters
+
+Note: safe to repeat.
+
+### formshot_status
+
+Read whether FormShot is running on this computer, whether formfabric is following, how many syncs were sent, the last one's time and part count, FormShot's group id and version, and the last error.
 
 - no parameters
 
