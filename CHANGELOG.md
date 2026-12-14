@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.42.0 · 2026-12-13
+
+The 3D view looks like a photo studio.
+
+- New: four lighting looks in the 3D view's toolbar: Studio, Dark studio, Outdoor and Plain. Studio puts the figure in a seamless grey cove with a key, fill and rim light.
+- New: cloth has a fabric sheen and a fine weave picked from the fabric's name (plain, twill, knit, satin, leather); colours are tone mapped so whites no longer clip.
+- New: soft shadows on the floor and on the figure, and ambient occlusion in folds, under the hem and between the legs.
+- A project's own lights and environment still take over from the look.
+
 ## v0.41.2 · 2026-12-13
 
 Imported motions move the figure like a person, and the clothes stay on the outside.
