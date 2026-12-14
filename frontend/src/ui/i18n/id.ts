@@ -1087,4 +1087,5 @@ export const id: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "Seret tangan, kaki, atau kepala di Tampilan 3D.",
   "Mirror left to right": "Cerminkan kiri ke kanan",
   "Mirror right to left": "Cerminkan kanan ke kiri",
+  "Clip": "Klip",
 };

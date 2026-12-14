@@ -1087,4 +1087,5 @@ export const ja: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "3Dビューで手、足、頭をドラッグします。",
   "Mirror left to right": "左を右にミラー",
   "Mirror right to left": "右を左にミラー",
+  "Clip": "クリップ",
 };

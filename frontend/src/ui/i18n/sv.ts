@@ -1087,4 +1087,5 @@ export const sv: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "Dra en hand, en fot eller huvudet i 3D-vyn.",
   "Mirror left to right": "Spegla vänster till höger",
   "Mirror right to left": "Spegla höger till vänster",
+  "Clip": "Klipp",
 };

@@ -1087,4 +1087,5 @@ export const el: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "Σύρετε ένα χέρι, ένα πόδι ή το κεφάλι στην τρισδιάστατη προβολή.",
   "Mirror left to right": "Κατοπτρισμός από αριστερά προς δεξιά",
   "Mirror right to left": "Κατοπτρισμός από δεξιά προς αριστερά",
+  "Clip": "Κλιπ",
 };

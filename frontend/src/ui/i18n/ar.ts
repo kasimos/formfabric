@@ -1087,4 +1087,5 @@ export const ar: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "اسحب يدًا أو قدمًا أو الرأس في العرض ثلاثي الأبعاد.",
   "Mirror left to right": "انسخ اليسار إلى اليمين",
   "Mirror right to left": "انسخ اليمين إلى اليسار",
+  "Clip": "مقطع",
 };

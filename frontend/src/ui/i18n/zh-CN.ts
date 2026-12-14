@@ -1087,4 +1087,5 @@ export const zhCN: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "在 3D 视图中拖动手、脚或头部。",
   "Mirror left to right": "左侧镜像到右侧",
   "Mirror right to left": "右侧镜像到左侧",
+  "Clip": "片段",
 };

@@ -1087,4 +1087,5 @@ export const hi: Record<string, string> = {
   "Drag a hand, foot or the head in the 3D View.": "3D व्यू में हाथ, पैर या सिर को खींचें।",
   "Mirror left to right": "बाएँ को दाएँ पर मिरर करें",
   "Mirror right to left": "दाएँ को बाएँ पर मिरर करें",
+  "Clip": "क्लिप",
 };

@@ -486,3 +486,9 @@ From the owner's test run (fixes made on v0.18.0, landed by hand on v0.23.0).
 - `workspace/view3d/posehandles.ts`: draws on the existing overlay canvas only (the skeleton lines through the body and a ring per handle), so turning it on never rebuilds the 3D scene. A drag opens `pattern.begin_drag`, moves the handle in the plane through it facing the camera, keeps one `body.pose` request in flight with the latest point waiting (no queue), refreshes the joints from each reply, and closes with `pattern.end_drag` after the last request, so one drag is one undo step.
 - `view3d/index.ts`: a `pose` drag mode ahead of tools, grab and the gizmo; hover shows the grab cursor over a ring.
 - Checked in the window (headless Chrome, software GL): the hand followed to within 1 px of the release point, all five rings drawn on every move, two undos (mirror, then the drag) returned every ring within 0.5 px; again with the CPU throttled 4x and 150 ms latency: the same, 24 moves in 11.8 s.
+
+### v0.40.0
+
+- `workspace/anim/motion.ts`: a Clip select under the file path, filled by `motion.takes` when the path changes, after Browse, on opening the panel and when the body changes with no path (the body's own file); it is hidden for files with one animation. The schema's free-text `animation` field is skipped in favour of it. After import the play range is set to the clip and the store plays.
+- `workspace/anim/store.ts`: `stream` also runs where there is no cache, calling `anim.preview` for the latest frame only (the same one-in-flight loop as `cache.frame`), and `anim.preview` does not schedule a refresh.
+- Checked in the window: Sophie with the Breakdance pack lists 34 clips with lengths; importing one plays it on her (eight frames captured, all different poses).
