@@ -1,6 +1,6 @@
 [package]
 name = "formfabric"
-version = "0.43.0"
+version = "0.43.1"
 description = "formfabric desktop shell"
 authors = ["nodemode-ai"]
 license = "Apache-2.0"
