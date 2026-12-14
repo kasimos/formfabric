@@ -1094,4 +1094,12 @@ export const th: Record<string, string> = {
   "Outdoor": "กลางแจ้ง",
   "Plain": "เรียบ",
   "Lighting": "แสง",
+  "FormShot": "FormShot",
+  "Send to FormShot": "ส่งไปยัง FormShot",
+  "Keep in step": "ซิงค์ต่อเนื่อง",
+  "FormShot is not running": "FormShot ไม่ได้ทำงาน",
+  "FormShot is ready": "FormShot พร้อมแล้ว",
+  "Sent to FormShot": "ส่งไปยัง FormShot แล้ว",
+  "Keeping FormShot in step": "กำลังซิงค์กับ FormShot",
+  "Render in FormShot, the photoreal renderer": "เรนเดอร์ใน FormShot ตัวเรนเดอร์ภาพเสมือนจริง",
 };

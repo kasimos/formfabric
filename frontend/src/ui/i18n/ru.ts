@@ -1094,4 +1094,12 @@ export const ru: Record<string, string> = {
   "Outdoor": "Улица",
   "Plain": "Простой",
   "Lighting": "Освещение",
+  "FormShot": "FormShot",
+  "Send to FormShot": "Отправить в FormShot",
+  "Keep in step": "Синхронизировать",
+  "FormShot is not running": "FormShot не запущен",
+  "FormShot is ready": "FormShot готов",
+  "Sent to FormShot": "Отправлено в FormShot",
+  "Keeping FormShot in step": "FormShot синхронизируется",
+  "Render in FormShot, the photoreal renderer": "Рендер в FormShot, фотореалистичном рендерере",
 };

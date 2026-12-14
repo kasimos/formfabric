@@ -1094,4 +1094,12 @@ export const zhCN: Record<string, string> = {
   "Outdoor": "户外",
   "Plain": "纯色",
   "Lighting": "照明",
+  "FormShot": "FormShot",
+  "Send to FormShot": "发送到 FormShot",
+  "Keep in step": "保持同步",
+  "FormShot is not running": "FormShot 未运行",
+  "FormShot is ready": "FormShot 已就绪",
+  "Sent to FormShot": "已发送到 FormShot",
+  "Keeping FormShot in step": "正在与 FormShot 保持同步",
+  "Render in FormShot, the photoreal renderer": "在照片级渲染器 FormShot 中渲染",
 };

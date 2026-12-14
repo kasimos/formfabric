@@ -1094,4 +1094,12 @@ export const ko: Record<string, string> = {
   "Outdoor": "야외",
   "Plain": "단순",
   "Lighting": "조명",
+  "FormShot": "FormShot",
+  "Send to FormShot": "FormShot으로 보내기",
+  "Keep in step": "동기화 유지",
+  "FormShot is not running": "FormShot이 실행 중이 아닙니다",
+  "FormShot is ready": "FormShot 준비됨",
+  "Sent to FormShot": "FormShot으로 보냄",
+  "Keeping FormShot in step": "FormShot과 동기화 중",
+  "Render in FormShot, the photoreal renderer": "실사 렌더러 FormShot에서 렌더링",
 };

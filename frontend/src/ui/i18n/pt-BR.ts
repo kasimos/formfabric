@@ -1094,4 +1094,12 @@ export const ptBR: Record<string, string> = {
   "Outdoor": "Externo",
   "Plain": "Simples",
   "Lighting": "Iluminação",
+  "FormShot": "FormShot",
+  "Send to FormShot": "Enviar para o FormShot",
+  "Keep in step": "Manter sincronizado",
+  "FormShot is not running": "O FormShot não está aberto",
+  "FormShot is ready": "O FormShot está pronto",
+  "Sent to FormShot": "Enviado para o FormShot",
+  "Keeping FormShot in step": "O FormShot está sincronizado",
+  "Render in FormShot, the photoreal renderer": "Renderizar no FormShot, o renderizador fotorrealista",
 };

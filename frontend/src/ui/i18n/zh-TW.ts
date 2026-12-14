@@ -1094,4 +1094,12 @@ export const zhTW: Record<string, string> = {
   "Outdoor": "戶外",
   "Plain": "純色",
   "Lighting": "照明",
+  "FormShot": "FormShot",
+  "Send to FormShot": "傳送到 FormShot",
+  "Keep in step": "保持同步",
+  "FormShot is not running": "FormShot 未執行",
+  "FormShot is ready": "FormShot 已就緒",
+  "Sent to FormShot": "已傳送到 FormShot",
+  "Keeping FormShot in step": "正在與 FormShot 保持同步",
+  "Render in FormShot, the photoreal renderer": "在相片級算繪器 FormShot 中算繪",
 };
