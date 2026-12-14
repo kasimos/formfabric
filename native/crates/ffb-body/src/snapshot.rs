@@ -16,6 +16,7 @@ pub fn light(body: &Body) -> Body {
         triangles: Vec::new(),
         joints: Vec::new(),
         weights: Vec::new(),
+        colors: Vec::new(),
         ..body.clone()
     }
 }

@@ -9,18 +9,21 @@ layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNrm;
 layout(location = 2) in vec2 aUv;
 layout(location = 3) in float aScal;
+layout(location = 4) in vec4 aCol;
 uniform mat4 uVP;
 uniform mat4 uModel;
 out vec3 vN;
 out vec3 vW;
 out vec2 vUv;
 out float vS;
+out vec4 vC;
 void main() {
   vec4 w = uModel * vec4(aPos, 1.0);
   vW = w.xyz;
   vN = mat3(uModel) * aNrm;
   vUv = aUv;
   vS = aScal;
+  vC = vec4(pow(aCol.rgb, vec3(2.2)), aCol.a);
   gl_Position = uVP * w;
 }`;
 
@@ -31,6 +34,7 @@ in vec3 vN;
 in vec3 vW;
 in vec2 vUv;
 in float vS;
+in vec4 vC;
 ${SHADOW_GLSL}
 uniform float uMapOn;
 uniform vec2 uRange;
@@ -135,6 +139,7 @@ void main() {
   if (!front) n = -n;
   vec3 v = uOrtho > 0.5 ? -uFwd : normalize(uEye - vW);
   vec3 base = front ? uFront : uBack;
+  if (vC.a > 0.5) base = vC.rgb;
   if (uUseMap > 0.5) {
     vec2 p = vUv - uMapOff;
     vec2 uv = vec2(uMapXf.x * p.x + uMapXf.y * p.y, -uMapXf.y * p.x + uMapXf.x * p.y);

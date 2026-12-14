@@ -12,6 +12,24 @@ pub fn bin_name(id: u32) -> String {
     format!("bodies/{id}.bin")
 }
 
+pub fn rgb_name(id: u32) -> String {
+    format!("bodies/{id}.rgb")
+}
+
+pub fn parse_rgb(name: &str) -> Option<u32> {
+    name.strip_prefix("bodies/")?.strip_suffix(".rgb")?.parse().ok()
+}
+
+pub fn encode_rgb(body: &Body) -> Option<Vec<u8>> {
+    (!body.colors.is_empty() && body.colors.len() == body.positions.len()).then(|| body.colors.iter().flatten().copied().collect())
+}
+
+pub fn attach_rgb(body: &mut Body, data: &[u8]) {
+    if data.len() == body.positions.len() * 3 {
+        body.colors = data.as_chunks::<3>().0.to_vec();
+    }
+}
+
 pub fn parse_id(name: &str) -> Option<(u32, bool)> {
     let rest = name.strip_prefix("bodies/")?;
     let (stem, ext) = rest.rsplit_once('.')?;

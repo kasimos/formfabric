@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::path::Path;
 
+use super::paint::{decode_png, linear_to_byte, Image, Paint};
 use super::{compact, Raw, RawJoint};
 use crate::math::*;
 
@@ -137,6 +138,58 @@ fn load_buffers(g: &gltf::Gltf, dir: Option<&Path>) -> Result<Vec<Vec<u8>>, Stri
     Ok(out)
 }
 
+fn image_of(img: gltf::Image, buffers: &[Vec<u8>], dir: Option<&Path>) -> Option<Image> {
+    let bytes = match img.source() {
+        gltf::image::Source::View { view, .. } => {
+            let buf = buffers.get(view.buffer().index())?;
+            buf.get(view.offset()..view.offset().checked_add(view.length())?)?.to_vec()
+        }
+        gltf::image::Source::Uri { uri, .. } => match uri.strip_prefix("data:") {
+            Some(rest) => base64(rest.split_once(',')?.1).ok()?,
+            None => external(dir?, uri).ok()?,
+        },
+    };
+    decode_png(&bytes)
+}
+
+struct Surface<'a> {
+    base: usize,
+    n: usize,
+    uvs: &'a dyn Fn(u32) -> Option<Vec<[f32; 2]>>,
+    tint: Option<Vec<[f32; 4]>>,
+}
+
+fn paint_primitive(prim: &gltf::Primitive, s: Surface<'_>, buffers: &[Vec<u8>], dir: Option<&Path>, images: &mut HashMap<usize, Option<std::rc::Rc<Image>>>, paint: &mut Paint) {
+    let Surface { base, n, uvs, tint } = s;
+    let pbr = prim.material().pbr_metallic_roughness();
+    let f = pbr.base_color_factor();
+    let tex = pbr.base_color_texture().and_then(|info| {
+        let img = images.entry(info.texture().source().index()).or_insert_with(|| image_of(info.texture().source(), buffers, dir).map(std::rc::Rc::new)).clone()?;
+        Some((img, uvs(info.tex_coord())?))
+    });
+    let plain = tex.is_none() && tint.is_none() && prim.material().index().is_none();
+    if plain {
+        return;
+    }
+    for k in 0..n {
+        let mut lin = [f[0], f[1], f[2]];
+        if let Some(t) = tint.as_ref().and_then(|t| t.get(k)) {
+            for (c, x) in lin.iter_mut().zip(t) {
+                *c *= x;
+            }
+        }
+        let mut rgb = [linear_to_byte(lin[0]), linear_to_byte(lin[1]), linear_to_byte(lin[2])];
+        if let Some((img, uvs)) = &tex {
+            let Some(uv) = uvs.get(k) else { continue };
+            let s = img.sample(uv[0], uv[1]);
+            for (c, x) in rgb.iter_mut().zip(s) {
+                *c = *c * x / 255.0;
+            }
+        }
+        paint.add(base + k, rgb);
+    }
+}
+
 pub fn read(bytes: &[u8], dir: Option<&Path>) -> Result<Raw, String> {
     let g = gltf::Gltf::from_slice(bytes).map_err(|e| format!("not a valid glTF file: {e}"))?;
     let buffers = load_buffers(&g, dir)?;
@@ -203,6 +256,8 @@ pub fn read(bytes: &[u8], dir: Option<&Path>) -> Result<Raw, String> {
     let skin_index = skin.as_ref().map(|s| s.index());
     let mut weights: Vec<[(u16, f32); 4]> = Vec::new();
     let mut any_weights = false;
+    let mut paint = Paint::new();
+    let mut images = HashMap::new();
     for node in doc.nodes() {
         let Some(mesh) = node.mesh() else { continue };
         let skinned = node.skin().map(|s| s.index()) == skin_index && skin_index.is_some();
@@ -222,6 +277,10 @@ pub fn read(bytes: &[u8], dir: Option<&Path>) -> Result<Raw, String> {
             let pts: Vec<V3> = pos.map(|p| if skinned { p } else { point(&m, p) }).collect();
             let n = pts.len();
             raw.positions.extend(pts);
+            paint.grow(raw.positions.len());
+            let uvs = |set: u32| reader.read_tex_coords(set).map(|t| t.into_f32().collect());
+            let tint = reader.read_colors(0).map(|c| c.into_rgba_f32().collect());
+            paint_primitive(&prim, Surface { base: base as usize, n, uvs: &uvs, tint }, &buffers, dir, &mut images, &mut paint);
             match reader.read_indices() {
                 Some(ix) => {
                     let ix: Vec<u32> = ix.into_u32().collect();
@@ -258,7 +317,10 @@ pub fn read(bytes: &[u8], dir: Option<&Path>) -> Result<Raw, String> {
     }
     let mut positions = std::mem::take(&mut raw.positions);
     let mut tris = std::mem::take(&mut raw.triangles);
-    compact(&mut positions, &mut tris, &mut raw.weights);
+    if paint.any() {
+        raw.colors = paint.finish();
+    }
+    compact(&mut positions, &mut tris, &mut raw.weights, &mut raw.colors);
     raw.positions = positions;
     raw.triangles = tris;
     Ok(raw)

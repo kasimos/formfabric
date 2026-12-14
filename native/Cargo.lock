@@ -342,6 +342,7 @@ dependencies = [
  "ffb-core",
  "ffb-sim",
  "gltf",
+ "png",
  "serde",
  "serde_json",
  "ufbx",
