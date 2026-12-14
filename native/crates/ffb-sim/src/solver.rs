@@ -479,6 +479,7 @@ impl Solver {
                     *cc.get_mut(i) = c;
                 }
             });
+            self.push_faces(&pre);
         }
         if own_contact && n > 0 {
             self.settle_self_contact();

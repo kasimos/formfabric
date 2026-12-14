@@ -101,6 +101,13 @@ impl Prepared {
         }
     }
 
+    pub fn surface_points(&self) -> Option<(&[DVec3], &[DVec3])> {
+        match self {
+            Prepared::Mesh(m) => Some((&m.bvh.positions, &m.vertex_normal)),
+            _ => None,
+        }
+    }
+
     pub fn signed_distance(&self, x: DVec3, range: f64) -> Option<(f64, DVec3)> {
         match self {
             Prepared::Plane { point, normal } => Some(((x - *point).dot(*normal), *normal)),
