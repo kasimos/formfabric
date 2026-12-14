@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 mod collide;
+pub mod contact;
 pub mod ik;
 pub mod import;
 pub mod math;

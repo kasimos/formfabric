@@ -2,7 +2,35 @@ use std::collections::BTreeMap;
 
 use crate::math::*;
 use crate::measure::{self, Side};
-use crate::{skin, Body, Joint};
+use crate::{contact, skin, Body, Joint};
+
+const CONTACT_ROUNDS: usize = 6;
+const TRACE_DONE: f32 = 2.0;
+const CONTACT_WEIGHT: f32 = 50.0;
+const POLE_RANK_WEIGHT: f32 = 2.0;
+const ARM_POLES: [V3; 11] = [
+    [0.8, -1.0, -0.1],
+    [0.6, -1.0, 0.4],
+    [0.3, -1.0, 0.5],
+    [0.9, -0.8, 0.4],
+    [1.0, -0.6, 0.0],
+    [0.7, -0.6, 0.7],
+    [0.4, -1.0, -0.6],
+    [1.0, -0.4, 0.4],
+    [1.0, -0.3, -0.5],
+    [1.0, 0.0, 0.0],
+    [1.0, 0.0, 0.5],
+];
+const LEG_POLES: [V3; 2] = [[0.4, 0.0, 1.0], [-0.3, 0.0, 1.0]];
+const WRIST_POLES: usize = 7;
+const WRIST_TRIES: [f32; 6] = [-25.0, 25.0, -45.0, 45.0, -rom::WRIST_FLEXION, rom::WRIST_FLEXION];
+
+fn bend_wrist(body: &Body, pose: &mut BTreeMap<String, Q>, l: &Limb, axis_bind: V3, angle: f32) {
+    let bind = skin::bind_frames(body);
+    let f = frames(body, pose);
+    let carry = qmul(f.rot[l.c], qconj(qnorm(bind.rot[l.c])));
+    set_world_rot(body, pose, &f, l.c, qmul(qaxis(qrot(carry, axis_bind), angle), f.rot[l.c]));
+}
 
 pub const HANDLES: [&str; 5] = ["hand_l", "hand_r", "foot_l", "foot_r", "head"];
 const NECK_SHARE: f32 = 0.4;
@@ -13,6 +41,9 @@ pub mod rom {
     pub const SHOULDER_ELEVATION: f32 = 170.0;
     pub const SHOULDER_EXTENSION: f32 = 50.0;
     pub const SHOULDER_ADDUCTION: f32 = 30.0;
+    pub const SHOULDER_ROTATION: f32 = 70.0;
+    pub const WRIST_FLEXION: f32 = 60.0;
+    pub const HIP_ROTATION: f32 = 40.0;
     pub const SCAPULAR_SETTING: f32 = 30.0;
     pub const SCAPULOHUMERAL_RATIO: f32 = 2.0;
     pub const HIP_FLEXION: f32 = 125.0;
@@ -56,6 +87,36 @@ fn named(joints: &[Joint], i: usize, words: &[&str]) -> bool {
     words.iter().any(|w| n.contains(w))
 }
 
+fn stem(name: &str) -> String {
+    let n = name.to_lowercase();
+    let n = n.rsplit(':').next().unwrap_or(&n).to_string();
+    let mut s = n.replace("left", "").replace("right", "");
+    for side in [".l", ".r", "_l", "_r", "-l", "-r"] {
+        if let Some(cut) = s.strip_suffix(side) {
+            s = cut.to_string();
+        }
+    }
+    for side in ["l_", "r_"] {
+        if let Some(cut) = s.strip_prefix(side) {
+            s = cut.to_string();
+        }
+    }
+    s.trim_end_matches(|c: char| c.is_ascii_digit() || c == '_' || c == '.').to_string()
+}
+
+fn run_top(joints: &[Joint], mut i: usize) -> usize {
+    let s = stem(&joints[i].name);
+    let mut steps = 0;
+    while let Some(p) = parent_of(joints, i) {
+        if stem(&joints[p].name) != s || steps > joints.len() {
+            break;
+        }
+        i = p;
+        steps += 1;
+    }
+    i
+}
+
 pub fn leg_chains(joints: &[Joint], pos: &[V3]) -> Vec<Limb> {
     let mut out: Vec<Limb> = Vec::new();
     for i in 0..joints.len() {
@@ -67,7 +128,9 @@ pub fn leg_chains(joints: &[Joint], pos: &[V3]) -> Vec<Limb> {
             let Some(p) = parent_of(joints, b) else { continue };
             b = p;
         }
+        b = run_top(joints, b);
         let Some(a) = parent_of(joints, b) else { continue };
+        let a = run_top(joints, a);
         let side = measure::side_of(&joints[i].name, pos[i][0]);
         if out.iter().any(|l| l.side == side) {
             continue;
@@ -232,6 +295,19 @@ fn limit_upper(l: &Limb, u: V3) -> V3 {
     v
 }
 
+pub fn axial_twist(world: Q, torso: Q, bind_rot: Q, u_bind: V3, u_torso: V3) -> f32 {
+    let rel = qmul(qconj(torso), qmul(qnorm(world), qconj(bind_rot)));
+    let tw = qmul(rel, qconj(qarc(u_bind, u_torso)));
+    let s = tw[0] * u_torso[0] + tw[1] * u_torso[1] + tw[2] * u_torso[2];
+    let mut a = 2.0 * s.atan2(tw[3]);
+    if a > std::f32::consts::PI {
+        a -= 2.0 * std::f32::consts::PI;
+    } else if a < -std::f32::consts::PI {
+        a += 2.0 * std::f32::consts::PI;
+    }
+    a
+}
+
 fn scapular_share(elevation_degrees: f32) -> f32 {
     ((elevation_degrees - rom::SCAPULAR_SETTING).max(0.0) / (rom::SCAPULOHUMERAL_RATIO + 1.0)).to_radians()
 }
@@ -328,6 +404,11 @@ fn limb_pass(body: &Body, pose: &mut BTreeMap<String, Q>, l: &Limb, target: V3, 
         if length(plane) > 1e-3 {
             wa = qmul(qaxis(u, signed_angle(hinge_now, normalize(plane), u)), wa);
         }
+        let spin = axial_twist(wa, t, qnorm(bind.rot[l.a]), u0, u_torso);
+        let lim = if l.leg { rom::HIP_ROTATION } else { rom::SHOULDER_ROTATION }.to_radians();
+        if spin.abs() > lim {
+            wa = qmul(qaxis(u, spin.clamp(-lim, lim) - spin), wa);
+        }
         set_world_rot(body, pose, &f, l.a, qnorm(wa));
         let f = frames(body, pose);
         let hinge = qrot(f.rot[l.a], hinge_local);
@@ -415,9 +496,98 @@ pub fn look_at(body: &Body, pose: &mut BTreeMap<String, Q>, head: usize, target:
     dot(now, normalize(want)).clamp(-1.0, 1.0).acos().to_degrees()
 }
 
+pub fn reach_with_contact(body: &Body, pose: &mut BTreeMap<String, Q>, l: &Limb, target: V3, pole: Option<V3>) -> f32 {
+    let start = pose.clone();
+    let own = girdle(body, l).unwrap_or(l.a);
+    let parts = contact::parts(body, l.b, own);
+    let scene = contact::Scene::new(body, &start, &parts);
+    let allowed = scene.depth(&start).depth + contact::TOLERANCE;
+    let bind = skin::bind_frames(body);
+    let wrist = if l.leg { None } else { contact::hand_flex_axis(body, l.c) };
+    let t = torso(body, &frames(body, &start), &bind, own);
+    let pa = frames(body, &start).pos[l.a];
+    let s = side_sign(l);
+    let poles: Vec<Option<V3>> = match pole {
+        Some(p) => vec![Some(p)],
+        None => std::iter::once(None)
+            .chain(if l.leg { &LEG_POLES[..] } else { &ARM_POLES[..] }.iter().map(|v| Some(add(pa, scale(qrot(t, normalize([v[0] * s, v[1], v[2]])), 400.0)))))
+            .collect(),
+    };
+    let attempt = |goal: V3| -> (BTreeMap<String, Q>, contact::Push) {
+        let mut chosen: Option<(f32, BTreeMap<String, Q>, contact::Push)> = None;
+        for (rank, pl) in poles.iter().enumerate() {
+            let mut trial = start.clone();
+            let left = limb_pass(body, &mut trial, l, goal, *pl, 0.0);
+            let mut push = scene.depth(&trial);
+            if let Some(axis) = wrist.filter(|_| push.depth > allowed && left < 0.5 && rank < WRIST_POLES) {
+                for angle in WRIST_TRIES {
+                    let mut bent = trial.clone();
+                    bend_wrist(body, &mut bent, l, axis, angle.to_radians());
+                    let p = scene.depth(&bent);
+                    if p.depth <= allowed {
+                        trial = bent;
+                        push = p;
+                        break;
+                    }
+                }
+            }
+            let excess = (push.depth - allowed).max(0.0);
+            let score = left + CONTACT_WEIGHT * excess + POLE_RANK_WEIGHT * rank as f32;
+            let clean = left < 0.5 && excess == 0.0;
+            if chosen.as_ref().is_none_or(|(s, _, _)| score < *s) {
+                chosen = Some((score, trial, push));
+            }
+            if clean {
+                break;
+            }
+        }
+        let (_, trial, push) = chosen.unwrap_or((0.0, start.clone(), contact::Push { depth: 0.0, normal: [0.0; 3], count: 0 }));
+        (trial, push)
+    };
+    let (whole, push) = attempt(target);
+    if push.depth <= allowed {
+        *pose = whole;
+        return length(sub(frames(body, pose).pos[l.c], target));
+    }
+    let from = frames(body, &start).pos[l.c];
+    let mut kept = start.clone();
+    let stop = |a: V3, b: V3, kept: &mut BTreeMap<String, Q>| -> (V3, V3) {
+        let (mut lo, mut hi) = (0.0f32, 1.0f32);
+        let mut normal = normalize(sub(a, b));
+        for _ in 0..CONTACT_ROUNDS {
+            let mid = 0.5 * (lo + hi);
+            let (trial, p) = attempt(add(a, scale(sub(b, a), mid)));
+            if p.depth <= allowed {
+                lo = mid;
+                *kept = trial;
+            } else {
+                hi = mid;
+                if p.count > 0 {
+                    normal = p.normal;
+                }
+            }
+        }
+        (add(a, scale(sub(b, a), lo)), normal)
+    };
+    let (at, n) = stop(from, target, &mut kept);
+    let rest = sub(target, at);
+    let into = dot(rest, n);
+    let slide = if into < 0.0 { sub(rest, scale(n, into)) } else { rest };
+    if length(slide) > TRACE_DONE {
+        let (trial, p) = attempt(add(at, slide));
+        if p.depth <= allowed {
+            kept = trial;
+        } else {
+            stop(at, add(at, slide), &mut kept);
+        }
+    }
+    *pose = kept;
+    length(sub(frames(body, pose).pos[l.c], target))
+}
+
 pub fn solve(body: &Body, pose: &mut BTreeMap<String, Q>, t: &Target) -> Result<f32, String> {
     match handle(body, &t.handle)? {
-        Handle::Limb(l) => Ok(two_bone(body, pose, &l, t.to, t.pole)),
+        Handle::Limb(l) => Ok(reach_with_contact(body, pose, &l, t.to, t.pole)),
         Handle::Head(h) => Ok(look_at(body, pose, h, t.to)),
     }
 }
