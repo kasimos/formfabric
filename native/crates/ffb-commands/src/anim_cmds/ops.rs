@@ -189,6 +189,86 @@ fn read_clip(path: &str, a: &Value, name: &str) -> Result<Clip, CommandError> {
     }
 }
 
+fn takes_schema() -> Value {
+    json!({
+        "type": "object",
+        "properties": {
+            "path": {"type": "string", "x-ffb-path": "file", "description": "Absolute path of a .bvh, .glb, .gltf or (desktop) .fbx file. Default the file the body came from."},
+            "body": {"type": "integer", "description": "Body whose own file to read when path is left out. Defaults to the first body."}
+        },
+        "required": [],
+        "additionalProperties": false
+    })
+}
+
+fn motion_takes(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
+    let path = match a.get("path").and_then(Value::as_str).filter(|p| !p.trim().is_empty()) {
+        Some(_) => args::file_path(a, "path", None)?,
+        None => {
+            let body = match a.get("body").and_then(Value::as_u64) {
+                Some(id) => s.bodies.iter().find(|b| u64::from(b.id) == id).ok_or_else(|| CommandError::new("not_found", format!("no body {id}")))?,
+                None => s.bodies.first().ok_or_else(|| CommandError::new("not_found", "there is no body; give a path"))?,
+            };
+            body.origin.clone().ok_or_else(|| CommandError::new("not_found", "this body was not imported from a file; give a path"))?
+        }
+    };
+    let path = path.as_str();
+    if !std::path::Path::new(path).exists() {
+        return Err(CommandError::new("not_found", format!("no file at {path}")));
+    }
+    let ext = std::path::Path::new(path).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+    let fail = |e: String| CommandError::new("import_failed", e);
+    let list: Vec<Value> = match ext.as_str() {
+        "bvh" => vec![json!({"name": "motion", "seconds": Value::Null})],
+        "glb" | "gltf" => {
+            let bytes = std::fs::read(path).map_err(|e| fail(format!("could not read {path}: {e}")))?;
+            gltf::animation_names(&bytes).map_err(fail)?.into_iter().map(|n| json!({"name": n, "seconds": Value::Null})).collect()
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        "fbx" => ffb_anim::fbx::takes(path).map_err(fail)?.into_iter().filter(|(_, sec)| *sec > 0.0).map(|(n, sec)| json!({"name": n, "seconds": sec})).collect(),
+        #[cfg(target_arch = "wasm32")]
+        "fbx" => return Err(CommandError::new("unsupported", "FBX files are not read in the browser build")),
+        other => return Err(bad(format!("unsupported motion format .{other}; motion.takes reads .bvh, .glb, .gltf and .fbx"))),
+    };
+    Ok(json!({"path": path, "count": list.len(), "takes": list}))
+}
+
+fn preview_schema() -> Value {
+    json!({
+        "type": "object",
+        "properties": {"frame": {"type": "number", "minimum": 0, "maximum": MAX_FRAME, "description": "Timeline frame to show."}},
+        "required": ["frame"],
+        "additionalProperties": false
+    })
+}
+
+fn preview(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
+    let frame = a.get("frame").and_then(Value::as_f64).filter(|f| f.is_finite() && *f >= 0.0).ok_or_else(|| bad("frame must be a frame number"))?;
+    if s.sink.is_none() {
+        return Ok(json!({"frame": frame, "posed": 0}));
+    }
+    let key = (s.epoch, s.bodies.len());
+    if s.anim.preview.as_ref().map(|p| (p.0, p.1)) != Some(key) {
+        let mut warnings = Vec::new();
+        let rigs = super::rig::build_rigs(&s.garment.anim, &s.bodies, &s.unknown, &mut warnings);
+        s.anim.preview = Some((key.0, key.1, rigs));
+    }
+    let mut posed = Vec::new();
+    if let Some((_, _, rigs)) = &s.anim.preview {
+        for r in rigs {
+            let Some(body) = s.bodies.get(r.index).filter(|b| b.visible) else { continue };
+            let e = r.evaluate(&s.garment.anim, frame);
+            let mut scratch = body.clone();
+            posed.push((body.id, super::rig::posed(&mut scratch, &e)));
+        }
+    }
+    let n = posed.len();
+    for (id, points) in posed {
+        crate::body_cmds::preview(s, id, &points);
+    }
+    Ok(json!({"frame": frame, "posed": n}))
+}
+
 fn next_motion_id(s: &mut Session) -> u32 {
     super::alloc_motion_id(s)
 }
@@ -562,6 +642,8 @@ pub(crate) fn commands() -> Vec<Command> {
         Command { id: "anim.get", mcp: "anim_get", group: Group::Anim, label: "Animation state", description: "Read the animation timeline: frame rate, play range, current frame, motions, key tracks, cache layers with their validation numbers (worst body penetration, self intersections, vertex displacement, seam gap) and the recording job.", keys: &[], hints: READ, schema: no_args, run: get },
         Command { id: "anim.set", mcp: "anim_set", group: Group::Anim, label: "Set animation range", description: "Set the timeline frame rate, play range or current frame. Frame rate and range are one undo step; moving only the current frame is not.", keys: &[], hints: SET, schema: set_schema, run: set },
         Command { id: "motion.import", mcp: "motion_import", group: Group::Anim, label: "Import motion", description: "Read a motion file (.bvh, .glb or .gltf animation with linear, step and cubic spline channels, and .fbx on desktop) and retarget it onto a body by joint-name mapping with rest pose alignment (A pose or T pose source), a root motion option (inplace, keep or off) and a lead-in. The converted motion is stored in the project. Returns which joints mapped.", keys: &[], hints: WRITE, schema: import_schema, run: import_motion },
+        Command { id: "anim.preview", mcp: "anim_preview", group: Group::Anim, label: "Preview frame", description: "Show the bodies posed by their motions, pose keys and morphs at a timeline frame, without simulating cloth and without changing the saved pose. The timeline uses it while playing or scrubbing where there is no recorded cache.", keys: &[], hints: READ, schema: preview_schema, run: preview },
+        Command { id: "motion.takes", mcp: "motion_takes", group: Group::Anim, label: "Motion takes", description: "List the animations in a motion file (FBX takes with their length in seconds, glTF animations, a BVH's one motion), or in the file a body was imported from, so one can be chosen for motion.import.", keys: &[], hints: READ, schema: takes_schema, run: motion_takes },
         Command { id: "motion.set", mcp: "motion_set", group: Group::Anim, label: "Edit motion", description: "Change a motion's start frame, lead-in frames (blend from the current pose to the first motion pose), body, name or retarget options (map, root, scale, loop, align).", keys: &[], hints: SET, schema: motion_set_schema, run: motion_set },
         Command { id: "motion.remove", mcp: "motion_remove", group: Group::Anim, label: "Remove motion", description: "Remove a motion from the timeline.", keys: &[], hints: DESTROY, schema: id_schema, run: motion_remove },
         Command { id: "key.set", mcp: "key_set", group: Group::Anim, label: "Set key", description: "Set a keyframe on a track: body.ID.pose, body.ID.MEASUREMENT, wind.FIELD, panel.ID.state.FIELD or fabric.ID.FIELD. Interpolation step, linear or smooth (cubic Hermite with Catmull-Rom tangents). Recording applies the body, measurement and wind tracks every frame.", keys: &[], hints: SET, schema: key_set_schema, run: key_set },

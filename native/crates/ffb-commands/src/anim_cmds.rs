@@ -60,6 +60,7 @@ pub struct AnimState {
     pub(crate) play_data: Option<(String, Arc<Vec<u8>>)>,
     pub(crate) auto_prev: std::collections::BTreeMap<String, serde_json::Value>,
     pub(crate) hist: (usize, usize),
+    pub(crate) preview: Option<(u64, usize, Vec<rig::BodyRig>)>,
 }
 
 impl Default for AnimState {
@@ -67,6 +68,7 @@ impl Default for AnimState {
         AnimState {
             auto_prev: std::collections::BTreeMap::new(),
             hist: (0, 0),
+            preview: None,
             alive: Arc::new(AtomicBool::new(false)),
             next_motion: 1,
             next_cache: 1,

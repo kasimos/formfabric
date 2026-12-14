@@ -14,6 +14,10 @@ pub(crate) fn after_change(session: &mut Session, _command: &str) {
     stream::on_change(session);
 }
 
+pub(crate) fn preview(session: &mut Session, id: u32, points: &[[f32; 3]]) {
+    stream::preview(session, id, points);
+}
+
 pub fn publish_all(session: &mut Session) {
     stream::full(session);
 }

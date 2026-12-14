@@ -36,6 +36,7 @@ pub(super) fn summary(b: &Body) -> Value {
         "name": b.name,
         "object": OBJECT_BASE + b.id,
         "source": b.source,
+        "origin": b.origin,
         "license": b.license,
         "vertices": b.positions.len(),
         "triangles": b.triangles.len(),
@@ -98,6 +99,7 @@ fn import_body(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let sample = a.get("sample").and_then(Value::as_u64).map(|x| x as usize);
     let mut body = import::read_sample(path, &options, sample).map_err(|e| CommandError::new("import_failed", e))?;
     body.source = std::path::Path::new(path).file_name().map(|n| n.to_string_lossy().into_owned());
+    body.origin = Some(path.to_string());
     Ok(add(s, "Import Body", body))
 }
 
