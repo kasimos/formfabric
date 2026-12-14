@@ -36,6 +36,9 @@ export class PanelBuf {
   readonly mapXf = new Float32Array(4);
   readonly mapOff = new Float32Array(2);
   pending: { indices: Uint32Array; vcount: number } | null = null;
+  rim: Uint32Array | null = null;
+  rimLen = 0;
+  rimNbr: Int32Array | null = null;
   topoDirty = false;
   posDirty = false;
   uvDirty = false;
@@ -53,6 +56,9 @@ export class PanelBuf {
   scalDirty = false;
   scalOn = false;
   bScal: WebGLBuffer | null = null;
+  col: Uint8Array | null = null;
+  colDirty = false;
+  bCol: WebGLBuffer | null = null;
 
   constructor(readonly id: number) {
     const h = hueColor(id);
@@ -131,6 +137,11 @@ export class Scene {
       b.uvDirty = true;
     }
     b.vcount = vcount;
+    b.rim = null;
+    if (b.col && b.col.length !== vcount * 3) {
+      b.col = null;
+      b.colDirty = true;
+    }
     b.topoDirty = true;
     b.edgesDirty = true;
     b.ready = false;
@@ -149,6 +160,12 @@ export class Scene {
     b.scal.set(values);
     b.scalOn = true;
     b.scalDirty = true;
+    this.version++;
+  }
+
+  setColors(b: PanelBuf, rgb: Uint8Array | null): void {
+    b.col = rgb;
+    b.colDirty = true;
     this.version++;
   }
 
@@ -241,11 +258,91 @@ export class Scene {
       b.uvDirty = true;
       b.edgesDirty = true;
       b.scalDirty = true;
+      b.bCol = null;
+      b.colDirty = true;
     }
+  }
+
+  private weld(): void {
+    const parts: PanelBuf[] = [];
+    let dirty = false;
+    for (const b of this.list) {
+      if (b.kind !== 'panel' || !b.ready || b.moved || b.vcount === 0) continue;
+      parts.push(b);
+      if (b.posDirty) dirty = true;
+    }
+    if (!dirty || parts.length < 2) return;
+    const cells = new Map<string, number[]>();
+    const key = (x: number, y: number, z: number): string => `${x},${y},${z}`;
+    for (let pi = 0; pi < parts.length; pi++) {
+      const b = parts[pi];
+      if (!b.rim) b.rim = rimOf(b);
+      computeNormals(b);
+      const p = b.pos;
+      for (const v of b.rim) {
+        const k = key(Math.floor(p[v * 3] / WELD_MM), Math.floor(p[v * 3 + 1] / WELD_MM), Math.floor(p[v * 3 + 2] / WELD_MM));
+        let c = cells.get(k);
+        if (!c) cells.set(k, (c = []));
+        c.push(pi, v);
+      }
+    }
+    const out: Array<[PanelBuf, number, number, number, number, number, number, number, number]> = [];
+    for (let pi = 0; pi < parts.length; pi++) {
+      const b = parts[pi];
+      const p = b.pos;
+      const n = b.nrm;
+      for (const v of b.rim as Uint32Array) {
+        const x = p[v * 3], y = p[v * 3 + 1], z = p[v * 3 + 2];
+        const cx = Math.floor(x / WELD_MM), cy = Math.floor(y / WELD_MM), cz = Math.floor(z / WELD_MM);
+        let sx = n[v * 3], sy = n[v * 3 + 1], sz = n[v * 3 + 2];
+        let hit = false;
+        let gap = Infinity, gx = 0, gy = 0, gz = 0;
+        for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+          const c = cells.get(key(cx + dx, cy + dy, cz + dz));
+          if (!c) continue;
+          for (let i = 0; i < c.length; i += 2) {
+            if (c[i] === pi) continue;
+            const o = parts[c[i]];
+            const w = c[i + 1] * 3;
+            const ex = o.pos[w] - x, ey = o.pos[w + 1] - y, ez = o.pos[w + 2] - z;
+            const d2 = ex * ex + ey * ey + ez * ez;
+            const r = Math.min(0.75 * Math.max(b.rimLen, o.rimLen, 2), WELD_MM);
+            if (d2 > r * r) continue;
+            const ox = o.nrm[w], oy = o.nrm[w + 1], oz = o.nrm[w + 2];
+            if (ox * n[v * 3] + oy * n[v * 3 + 1] + oz * n[v * 3 + 2] < WELD_MIN_DOT) continue;
+            const k = 1 - Math.sqrt(d2) / r;
+            sx += ox * k; sy += oy * k; sz += oz * k;
+            hit = true;
+            const nb = o.rimNbr as Int32Array;
+            for (let s = 0; s < 2; s++) {
+              const u = nb[c[i + 1] * 2 + s];
+              if (u < 0) continue;
+              const ax = o.pos[w], ay = o.pos[w + 1], az = o.pos[w + 2];
+              const bx = o.pos[u * 3] - ax, by = o.pos[u * 3 + 1] - ay, bz = o.pos[u * 3 + 2] - az;
+              const bb = bx * bx + by * by + bz * bz;
+              const t = bb > 1e-12 ? Math.max(0, Math.min(1, ((x - ax) * bx + (y - ay) * by + (z - az) * bz) / bb)) : 0;
+              const qx = ax + bx * t, qy = ay + by * t, qz = az + bz * t;
+              const g = (qx - x) * (qx - x) + (qy - y) * (qy - y) + (qz - z) * (qz - z);
+              if (g < gap) { gap = g; gx = qx; gy = qy; gz = qz; }
+            }
+          }
+        }
+        if (hit) out.push([b, v, sx, sy, sz, gap < GAP_MM * GAP_MM ? 1 : 0, gx, gy, gz]);      }
+    }
+    for (const [b, v, x, y, z, close, gx, gy, gz] of out) {
+      const l = Math.sqrt(x * x + y * y + z * z);
+      if (l > 1e-9) { b.nrm[v * 3] = x / l; b.nrm[v * 3 + 1] = y / l; b.nrm[v * 3 + 2] = z / l; }
+      if (!close) continue;
+      b.pos[v * 3] = (b.pos[v * 3] + gx) * 0.5;
+      b.pos[v * 3 + 1] = (b.pos[v * 3 + 1] + gy) * 0.5;
+      b.pos[v * 3 + 2] = (b.pos[v * 3 + 2] + gz) * 0.5;
+    }
+    for (const b of parts) b.posDirty = true;
   }
 
   upload(gl: WebGL2RenderingContext, wire: boolean): void {
     while (this.dead.length) this.dispose(gl, this.dead.pop() as PanelBuf);
+    this.weld();
     for (const b of this.list) {
       if (!b.vao) create(gl, b);
       if (b.topoDirty) {
@@ -291,6 +388,20 @@ export class Scene {
         gl.bindVertexArray(null);
         b.scalDirty = false;
       }
+      if (b.colDirty) {
+        gl.bindVertexArray(b.vao);
+        if (b.col && b.col.length === b.vcount * 3) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, b.bCol);
+          gl.bufferData(gl.ARRAY_BUFFER, b.col, gl.STATIC_DRAW);
+          gl.enableVertexAttribArray(4);
+          gl.vertexAttribPointer(4, 3, gl.UNSIGNED_BYTE, true, 0, 0);
+        } else {
+          gl.disableVertexAttribArray(4);
+          gl.vertexAttrib4f(4, 0, 0, 0, 0);
+        }
+        gl.bindVertexArray(null);
+        b.colDirty = false;
+      }
       if (wire && b.edgesDirty && b.kind === 'panel') {
         buildEdges(b);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.bEdge);
@@ -310,6 +421,7 @@ export class Scene {
     gl.deleteBuffer(b.bIdx);
     gl.deleteBuffer(b.bEdge);
     gl.deleteBuffer(b.bScal);
+    gl.deleteBuffer(b.bCol);
   }
 }
 
@@ -320,6 +432,8 @@ function create(gl: WebGL2RenderingContext, b: PanelBuf): void {
   b.bIdx = gl.createBuffer();
   b.bEdge = gl.createBuffer();
   b.bScal = gl.createBuffer();
+  b.bCol = gl.createBuffer();
+  gl.vertexAttrib4f(4, 0, 0, 0, 0);
   b.vao = gl.createVertexArray();
   gl.bindVertexArray(b.vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, b.bPos);
@@ -339,6 +453,49 @@ function create(gl: WebGL2RenderingContext, b: PanelBuf): void {
   gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.bEdge);
   gl.bindVertexArray(null);
+}
+
+const WELD_MM = 16;
+const GAP_MM = 4;
+const WELD_MIN_DOT = 0.2;
+
+function rimOf(b: PanelBuf): Uint32Array {
+  const idx = b.idx;
+  const nv = Math.max(b.vcount, 1);
+  const count = new Map<number, number>();
+  for (let t = 0; t < idx.length; t += 3) {
+    for (let e = 0; e < 3; e++) {
+      const a = idx[t + e];
+      const c = idx[t + ((e + 1) % 3)];
+      const k = a < c ? a * nv + c : c * nv + a;
+      count.set(k, (count.get(k) ?? 0) + 1);
+    }
+  }
+  const on = new Uint8Array(nv);
+  const p = b.pos;
+  const nbr = new Int32Array(nv * 2).fill(-1);
+  const link = (a: number, c: number): void => {
+    if (nbr[a * 2] < 0) nbr[a * 2] = c;
+    else nbr[a * 2 + 1] = c;
+  };
+  let len = 0;
+  let edges = 0;
+  for (const [k, n] of count) {
+    if (n !== 1) continue;
+    const a = Math.floor(k / nv);
+    const c = k % nv;
+    on[a] = 1;
+    on[c] = 1;
+    link(a, c);
+    link(c, a);
+    len += Math.hypot(p[a * 3] - p[c * 3], p[a * 3 + 1] - p[c * 3 + 1], p[a * 3 + 2] - p[c * 3 + 2]);
+    edges++;
+  }
+  b.rimLen = edges ? len / edges : 0;
+  b.rimNbr = nbr;
+  const out: number[] = [];
+  for (let v = 0; v < b.vcount; v++) if (on[v]) out.push(v);
+  return Uint32Array.from(out);
 }
 
 export function computeNormals(b: PanelBuf): void {
