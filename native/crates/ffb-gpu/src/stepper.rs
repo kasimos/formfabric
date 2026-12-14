@@ -75,6 +75,13 @@ impl AnyStepper {
         both!(self, s => s.set_colliders(colliders))
     }
 
+    pub fn move_colliders(&mut self, colliders: Vec<Collider>) {
+        match self {
+            AnyStepper::Cpu(s) => s.move_colliders(colliders),
+            AnyStepper::Gpu(s) => s.set_colliders(colliders),
+        }
+    }
+
     pub fn set_pins(&mut self, pins: Vec<PinPoint>) {
         both!(self, s => s.set_pins(pins))
     }
