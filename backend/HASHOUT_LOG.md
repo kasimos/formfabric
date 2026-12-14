@@ -2,6 +2,10 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.47.0 · 2026-12-14 · tool counts in the engine-absent tests
+
+- `tests/commands/test_command_routes.py` :: `test_mcp_status_counts_the_catalogue_and_the_six_assistant_tools_when_the_engine_is_absent`, `tests/commands/test_mcp_protocol.py` :: the two engine-absent tool-list tests · they pin the catalogue size, which was 255 at 0.39.0 and is 262 at 0.47.0 (each release from 0.40.0 added commands), so CI's test job failed on every release PR since. Now 262 + 6. They skip wherever the engine is built, so a local run with the engine shows nothing; check them with `ffb-py` uninstalled from the venv (858 passed). Every new engine command must move these three numbers in the same change.
+
 ## unreleased · 2026-12-09 · the form-mcp standard
 
 - `core/window_guard.py` :: `WindowKeyGuard`, `caller`, `canonical`, `claim`, `restore`, `ticket_ok` · every `/api/` route is deny by default. Open: `/api/window/key`, `/api/mcp/permit` (link HMAC), and GET `/api/health`, `/api/version`, `/api/engine/catalogue` (the Python package reads them). `/api/mcp` takes the window key, a dock tab's in-app key or the agent key; nothing else does. A path that is not its own `posixpath.normpath` (doubled, `.` or `..` parts, trailing slash, backslash) is refused before routing. A write with the window key also needs an Origin from `window_origins()`. The scope carries `ffb_caller` (window, tab, agent).

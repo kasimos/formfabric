@@ -172,7 +172,7 @@ def test_mcp_status_counts_the_catalogue_and_the_six_assistant_tools_when_the_en
         pytest.skip("the native engine is built here")
     body = client.get("/api/mcp/status").json()
     assert body["endpoint"] == "/api/mcp"
-    assert body["engine"] is False and body["tools"] == 255 + 6
+    assert body["engine"] is False and body["tools"] == 262 + 6
 
 
 def test_an_answer_to_a_question_nobody_asked_allows_nothing(client):
