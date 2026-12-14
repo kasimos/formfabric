@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.42.1 · 2026-12-13
+
+Imported figures look like themselves, and seams look sewn.
+
+- New: a figure imported from FBX or glTF keeps its own skin, hair and clothing colours from the file's textures and materials (Mixamo's Sophie shows her face, sweater and shoes); the colours are saved with the project.
+- Fixed: the seams of a draped garment showed as a dotted line and a crease in the shading; they now meet and shade as one surface.
+- Known: with real colours, a figure's own modelled clothes can show through a garment in small spots, where they did before but were the same colour as the skin.
+
 ## v0.42.0 · 2026-12-13
 
 The 3D view looks like a photo studio.

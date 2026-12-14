@@ -236,10 +236,28 @@ export class MeshFeed {
       this.scene.setTopology(b, b.pending.indices, b.pending.vcount);
       this.scene.setUv(b, null);
       b.pending = null;
+      this.bodyColors(b);
     } else if (f.vertexCount !== b.vcount) return;
     this.scene.setPositions(b, f.positions);
     this.scene.touch();
     this.changed();
+  }
+
+  private bodyColors(b: PanelBuf): void {
+    const vcount = b.vcount;
+    call<{ vertex_count?: number; colors?: string | null }>('body.colors', { id: b.id - BODY_BASE }).then((r) => {
+      if (this.scene.get(b.id) !== b || b.vcount !== vcount) return;
+      const text = r.colors;
+      if (!text || r.vertex_count !== vcount) {
+        this.scene.setColors(b, null);
+      } else {
+        const bin = atob(text);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        this.scene.setColors(b, out.length === vcount * 3 ? out : null);
+      }
+      this.changed();
+    }).catch(() => undefined);
   }
 
   private watch(id: number): void {

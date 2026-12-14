@@ -7501,6 +7501,31 @@
     "openWorldHint": false,
     "readOnlyHint": true
    },
+   "description": "The body's own surface colour per vertex, as imported from its file's materials and base colour textures: base64 of 3 bytes (sRGB red, green, blue) per vertex in the stream's vertex order, or null when the file had none.",
+   "group": "body",
+   "id": "body.colors",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "description": "Body id. Defaults to the first body.",
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Body Colours",
+   "name": "body_colors"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
    "description": "List the bodies in the project and the body library (the files under assets/bodies), and the named poses.",
    "group": "body",
    "id": "body.list",
@@ -13979,5 +14004,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.42.0"
+ "version": "0.42.1"
 }

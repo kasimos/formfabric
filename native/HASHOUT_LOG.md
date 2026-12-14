@@ -2,6 +2,15 @@
 
 Living context for the Rust engine. What would be comments in the crates lives here, newest first. Read before editing anything under `native/`.
 
+## v0.42.1 · 2026-12-13 · figures keep their own colours
+
+- `ffb-body/src/import/paint.rs` :: `decode_png`, `Image::sample`, `Paint` · its own PNG decoder (the `png` crate, already in the lock through `ffb-io`; `ffb-io` depends on `ffb-body`, so the decoder cannot be shared the other way), 64 megapixel cap, bilinear sampling with wrap. `Paint` averages every sample that lands on a vertex, so a vertex on a UV seam gets the mean of its corners. Vertices no material touched are light grey.
+- `import/fbx.rs` :: `look_of`, `texture_bytes` · the material's `pbr.base_color` when ufbx filled it, else `fbx.diffuse_color`. Texture bytes from the embedded content, the video element, the first file texture of a layered texture, then the file next to the FBX by relative path or bare name, then the absolute path. FBX UV origin is bottom left, hence `1 - v`. FBX colour values are taken as sRGB, as three.js reads them. Mixamo's textured figures (Sophie, Amy, David, Jennifer, Eve) embed PNG; X Bot and Y Bot have flat colours only.
+- `import/gltf_reader.rs` :: `paint_primitive` · `baseColorFactor` (linear, converted to sRGB bytes) times `COLOR_0` times the base colour texture at its own `texCoord` set; images from a buffer view, a data URI or a file inside the model folder (`external`'s checks). A primitive with no material, texture or colours paints nothing.
+- `import/mod.rs` :: `compact` carries `colors` through the same remap as weights. `finish` keeps them only when there is one per vertex.
+- `ffb-body` :: `Body::colors` is `#[serde(skip)]`: it never enters the body JSON, the light snapshot drops it, and `ffb-io` writes it as `bodies/<id>.rgb` (3 bytes per vertex) beside the `.json` and `.bin`. An older version keeps the entry as unknown and writes it back; `attach_rgb` ignores it when the count no longer matches.
+- `ffb-commands/src/body_cmds/view.rs` :: `body.colors` (`body_colors`) · base64 RGB in the stream's vertex order, or null.
+
 ## unreleased · 2026-12-09 · the form-mcp standard
 
 - `ffb-commands/src/lib.rs` :: `hints`, `FILE_OUT` · `Hints` lost `Default`; every hint set goes through the `const fn hints`, which fails the build for read-only and destructive together. `EXTERNAL` (open world, not destructive) is gone: the file writers (`file.save`, `exchange.export_dxf`, `fabric.export`, `export.run`, `gameready.run`, `schematic.export`, `capture.write`, `bake.run`, `component.save`, `library.add`, `link.start`) are `FILE_OUT` (destructive, closed world), and the importers (`fabric.import`, `body.import`, `trim.import`, `exchange.import_dxf`) are `WRITE`. A local file is not the open world.

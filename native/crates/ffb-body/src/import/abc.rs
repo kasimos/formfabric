@@ -318,6 +318,6 @@ pub fn read(b: &[u8], sample: Option<usize>) -> Result<Raw, String> {
         return Err("the Alembic mesh has non-finite points".into());
     }
     let mut weights = Vec::new();
-    compact(&mut positions, &mut triangles, &mut weights);
+    compact(&mut positions, &mut triangles, &mut weights, &mut Vec::new());
     Ok(Raw { positions, triangles, ..Raw::default() })
 }

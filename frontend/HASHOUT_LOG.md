@@ -2,7 +2,11 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
-## v0.42.0 · 2026-12-13 · the viewport
+## v0.42.1 · 2026-12-13 · seams and figure colours
+
+- view3d/scene.ts :: `Scene.weld`, `rimOf` · runs in `upload` when any draped panel (not moved by placement) changed. Normals are recomputed for every such panel, then each rim vertex averages its normal with rim vertices of other panels within 0.75 of the rim edge length (at most 16 mm), weighted by closeness, skipping partners facing more than about 78 degrees away (a fold, not a seam). A rim vertex within 4 mm of the nearest point on a partner's rim edge moves halfway to it, so both sides meet: the solver's 1 to 2 mm seam gap no longer shows the backdrop or darkens under occlusion. Display only; the engine's positions are untouched. Sub-pixel cracks can remain where the two sides' vertex spacing differs.
+- view3d/source.ts :: `bodyColors` · when a body's topology arrives, `body.colors` is fetched once and applied only if the body and vertex count are unchanged.
+- view3d/scene.ts, renderer.ts · attribute 4 is the figure colour (normalised bytes); disabled it reads the generic value, which `create` sets to (0, 0, 0, 0), and the shader uses the colour only when alpha is 1. The generic value is context state, not VAO state, hence set on every create.
 
 - view3d/studio.ts :: `VIEW_LOOKS`, `studioStage`, `studioFloor`, `studioCove`, `studioSH` · four built-in looks (studio, hero shown as Dark studio, outdoor, flat shown as Plain). Each is three directional lights, an exposure, a floor colour, a cove gradient and a sky function. `studioSH` projects the sky onto nine spherical-harmonic coefficients with the same band weights stagegl uses for an environment image (1, 2/3, 1/4 after the pi factors), so the shader has one irradiance path. A document stage that is active (lights or an environment) always wins over the look: `StageGL.effective()`.
 - view3d/stagegl.ts :: `drawCove` · a seamless backdrop (cylinder plus a quarter-round sweep into the floor) drawn before the ground; the ground's studio branch (`uSolid`) fades to the cove colour between 3 % and 16 % of the floor radius and keeps cast shadows visible through the fade with `alpha = max(fade, 0.85 * (1 - shadow))`.

@@ -35,8 +35,27 @@ fn joints(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     Ok(json!({"id": body.id, "count": list.len(), "joints": list, "handles": handles}))
 }
 
+fn colors(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
+    let i = pick(s, a)?;
+    let body = &s.bodies[i];
+    let n = body.positions.len();
+    let rgb = (body.colors.len() == n && n > 0).then(|| crate::b64::encode(&body.colors.iter().flatten().copied().collect::<Vec<u8>>()));
+    Ok(json!({"id": body.id, "vertex_count": n, "colors": rgb}))
+}
+
 pub(super) fn commands() -> Vec<Command> {
     vec![
+        Command {
+            id: "body.colors",
+            mcp: "body_colors",
+            group: Group::Body,
+            label: "Body Colours",
+            description: "The body's own surface colour per vertex, as imported from its file's materials and base colour textures: base64 of 3 bytes (sRGB red, green, blue) per vertex in the stream's vertex order, or null when the file had none.",
+            keys: &[],
+            hints: READ,
+            schema: id_schema,
+            run: colors,
+        },
         Command {
             id: "body.list",
             mcp: "body_list",

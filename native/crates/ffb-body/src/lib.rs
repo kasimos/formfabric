@@ -38,6 +38,8 @@ pub struct Body {
     pub skin_offset: f64,
     pub friction: f64,
     pub visible: bool,
+    #[serde(skip)]
+    pub colors: Vec<[u8; 3]>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]

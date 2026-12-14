@@ -44,8 +44,11 @@ pub fn save_with_bodies(garment: &Garment, bodies: &[ffb_body::Body], unknown: &
         crate::body::decode(&json, &bin).map_err(|e| format!("body {} was not saved because it would not open again: {e}", body.id))?;
         put(&crate::body::json_name(body.id), &json)?;
         put(&crate::body::bin_name(body.id), &bin)?;
+        if let Some(rgb) = crate::body::encode_rgb(body) {
+            put(&crate::body::rgb_name(body.id), &rgb)?;
+        }
     }
-    for (name, data) in unknown.iter().filter(|(n, _)| n != MANIFEST && n != GARMENT && crate::body::parse_id(n).is_none()) {
+    for (name, data) in unknown.iter().filter(|(n, _)| n != MANIFEST && n != GARMENT && crate::body::parse_id(n).is_none() && crate::body::parse_rgb(n).is_none()) {
         put(name, data)?;
     }
     Ok(zip.finish().map_err(|e| e.to_string())?.into_inner())
@@ -100,6 +103,7 @@ pub fn open(bytes: Vec<u8>) -> Result<Project, String> {
     let garment: Garment = serde_json::from_slice(&body).map_err(|e| format!("{GARMENT} is not a garment: {e}"))?;
     let mut unknown = Vec::new();
     let mut parts: std::collections::BTreeMap<u32, Parts> = std::collections::BTreeMap::new();
+    let mut rgb: std::collections::BTreeMap<u32, Vec<u8>> = std::collections::BTreeMap::new();
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i).map_err(|e| e.to_string())?;
         let name = entry.name().to_string();
@@ -108,6 +112,10 @@ pub fn open(bytes: Vec<u8>) -> Result<Project, String> {
         }
         let declared = entry.size();
         let data = read_bounded(&mut entry, &name, declared, &mut spent)?;
+        if let Some(id) = crate::body::parse_rgb(&name) {
+            rgb.insert(id, data);
+            continue;
+        }
         match crate::body::parse_id(&name) {
             Some((id, true)) => parts.entry(id).or_default().0 = Some(data),
             Some((id, false)) => parts.entry(id).or_default().1 = Some(data),
@@ -119,6 +127,9 @@ pub fn open(bytes: Vec<u8>) -> Result<Project, String> {
         let (Some(json), Some(bin)) = (json, bin) else { return Err(format!("body {id} is missing its json or bin entry")) };
         let mut body = crate::body::decode(&json, &bin)?;
         body.id = id;
+        if let Some(data) = rgb.get(&id) {
+            crate::body::attach_rgb(&mut body, data);
+        }
         bodies.push(body);
     }
     Ok(Project { garment, unknown, bodies })

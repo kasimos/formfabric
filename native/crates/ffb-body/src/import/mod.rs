@@ -1,6 +1,7 @@
 mod abc;
 mod gltf_reader;
 mod obj;
+mod paint;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod fbx;
@@ -81,6 +82,7 @@ pub struct Raw {
     pub triangles: Vec<[u32; 3]>,
     pub joints: Vec<RawJoint>,
     pub weights: Vec<[(u16, f32); 4]>,
+    pub colors: Vec<[u8; 3]>,
     pub unit_mm: Option<f32>,
     pub label: Option<String>,
 }
@@ -222,7 +224,9 @@ pub fn finish(mut raw: Raw, options: &Options, stem: String) -> Result<Body, Str
         weights.clear();
     }
     let normals = skin::compute_normals(&raw.positions, &raw.triangles);
+    let colors = if raw.colors.len() == raw.positions.len() { std::mem::take(&mut raw.colors) } else { Vec::new() };
     let mut body = Body {
+        colors,
         name: options.name.clone().or(raw.label).unwrap_or(stem),
         positions: raw.positions,
         normals,
@@ -238,7 +242,7 @@ pub fn finish(mut raw: Raw, options: &Options, stem: String) -> Result<Body, Str
     Ok(body)
 }
 
-pub fn compact(positions: &mut Vec<V3>, triangles: &mut [[u32; 3]], weights: &mut Vec<[(u16, f32); 4]>) {
+pub fn compact(positions: &mut Vec<V3>, triangles: &mut [[u32; 3]], weights: &mut Vec<[(u16, f32); 4]>, colors: &mut Vec<[u8; 3]>) {
     let mut map = vec![u32::MAX; positions.len()];
     let mut next = 0u32;
     for t in triangles.iter() {
@@ -253,14 +257,20 @@ pub fn compact(positions: &mut Vec<V3>, triangles: &mut [[u32; 3]], weights: &mu
     let mut np = vec![[0.0; 3]; next as usize];
     let has_w = weights.len() == positions.len();
     let mut nw = vec![[(0u16, 0.0f32); 4]; if has_w { next as usize } else { 0 }];
+    let has_c = colors.len() == positions.len();
+    let mut nc = vec![[0u8; 3]; if has_c { next as usize } else { 0 }];
     for (old, new) in map.iter().enumerate() {
         if *new != u32::MAX {
             np[*new as usize] = positions[old];
             if has_w {
                 nw[*new as usize] = weights[old];
             }
+            if has_c {
+                nc[*new as usize] = colors[old];
+            }
         }
     }
+    *colors = nc;
     for t in triangles.iter_mut() {
         for v in t.iter_mut() {
             *v = map[*v as usize];
