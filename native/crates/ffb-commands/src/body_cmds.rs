@@ -1,5 +1,6 @@
 mod library;
 mod ops;
+mod parts;
 mod stream;
 mod view;
 

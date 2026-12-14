@@ -97,7 +97,27 @@ fn import_body(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     };
     let options = Options { units, up, ground: a.get("ground").and_then(Value::as_bool).unwrap_or(true), name: a.get("name").and_then(Value::as_str).map(str::to_string) };
     let sample = a.get("sample").and_then(Value::as_u64).map(|x| x as usize);
-    let mut body = import::read_sample(path, &options, sample).map_err(|e| CommandError::new("import_failed", e))?;
+    let lower = path.to_lowercase();
+    if lower.ends_with(".mhpkg") || lower.ends_with(".uasset") {
+        return Err(CommandError::new("import_failed", super::parts::unreal_message(path)));
+    }
+    let mut files = vec![path.to_string()];
+    if let Some(list) = a.get("parts").and_then(Value::as_array) {
+        for (k, v) in list.iter().enumerate() {
+            let p = v.as_str().ok_or_else(|| bad(format!("parts[{k}] must be a file path")))?;
+            files.push(crate::args::file_path(&json!({"path": p}), "path", None)?);
+        }
+    }
+    let unpacked = if lower.ends_with(".zip") { Some(super::parts::unpack(path)?) } else { None };
+    if let Some(u) = &unpacked {
+        files.splice(0..1, u.files.iter().cloned());
+    }
+    let read = if files.len() == 1 { import::read_sample(&files[0], &options, sample) } else { import::read_parts(&files, &options, sample) };
+    drop(unpacked);
+    let mut body = read.map_err(|e| CommandError::new("import_failed", e))?;
+    if options.name.is_none() && lower.ends_with(".zip") {
+        body.name = std::path::Path::new(path).file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or(body.name);
+    }
     body.source = std::path::Path::new(path).file_name().map(|n| n.to_string_lossy().into_owned());
     body.origin = Some(path.to_string());
     Ok(add(s, "Import Body", body))
@@ -295,15 +315,15 @@ pub(super) fn commands() -> Vec<Command> {
             mcp: "body_import",
             group: Group::Body,
             label: "Import Body",
-            description: "Import a body from an OBJ, glTF, GLB or FBX file (FBX on native builds only), convert to millimetres with y up and stand it on the ground. Skins and skeletons are read from glTF and FBX. Alembic (.abc, Ogawa) imports the polygon meshes of one sample (first by default, or sample), faces reversed from clockwise, transforms ignored. One undo step.",
+            description: "Import a body from an OBJ, glTF, GLB or FBX file (FBX on native builds only), convert to millimetres with y up and stand it on the ground. Skins and skeletons are read from glTF and FBX. Alembic (.abc, Ogawa) imports the polygon meshes of one sample (first by default, or sample), faces reversed from clockwise, transforms ignored. A figure exported in pieces (a MetaHuman's body, head and eyes) imports as one body: give the other files as parts, or the path of a .zip holding them; their skeletons join by joint name. A MetaHuman package (.mhpkg) holds Unreal assets and is refused with how to export it from Unreal. One undo step.",
             keys: &[],
             hints: WRITE,
             schema: || {
                 json!({
                     "type": "object",
                     "properties": {
-                        "path": {"type": "string", "x-ffb-path": "file", "description": "File path of the body."},
-                        "units": {"type": "string", "enum": ["auto", "mm", "cm", "m", "in", "ft"], "description": "Units of the file; auto reads glTF as metres and guesses OBJ from its height."},
+                        "path": {"type": "string", "x-ffb-path": "file", "description": "File path of the body, or of a .zip holding its pieces."},
+                        "parts": {"type": "array", "items": {"type": "string"}, "maxItems": 16, "x-ffb-path": "file", "description": "More files of the same figure, placed as exported (a head, eyes, teeth). Converted and grounded together with path."},                        "units": {"type": "string", "enum": ["auto", "mm", "cm", "m", "in", "ft"], "description": "Units of the file; auto reads glTF as metres and guesses OBJ from its height."},
                         "up": {"type": "string", "enum": ["y", "-y", "z", "-z", "x", "-x"], "description": "Up axis of the file; default y."},
                         "name": {"type": "string", "description": "Name for the body; default the file name."},
                         "ground": {"type": "boolean", "description": "Stand the body on y = 0; default true."},

@@ -366,6 +366,7 @@ dependencies = [
  "glam",
  "serde",
  "serde_json",
+ "zip",
 ]
 
 [[package]]
