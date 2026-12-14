@@ -5,8 +5,25 @@ use crate::measure::{self, Side};
 use crate::{skin, Body, Joint};
 
 pub const HANDLES: [&str; 5] = ["hand_l", "hand_r", "foot_l", "foot_r", "head"];
-const HEAD_MAX_DEGREES: f32 = 75.0;
 const NECK_SHARE: f32 = 0.4;
+
+pub mod rom {
+    pub const ELBOW_FLEXION: f32 = 145.0;
+    pub const KNEE_FLEXION: f32 = 138.0;
+    pub const SHOULDER_ELEVATION: f32 = 170.0;
+    pub const SHOULDER_EXTENSION: f32 = 50.0;
+    pub const SHOULDER_ADDUCTION: f32 = 30.0;
+    pub const SCAPULAR_SETTING: f32 = 30.0;
+    pub const SCAPULOHUMERAL_RATIO: f32 = 2.0;
+    pub const HIP_FLEXION: f32 = 125.0;
+    pub const HIP_EXTENSION: f32 = 17.0;
+    pub const HIP_ABDUCTION: f32 = 35.0;
+    pub const HIP_ADDUCTION: f32 = 20.0;
+    pub const ANKLE_HOLD: f32 = 13.0;
+    pub const NECK_ROTATION: f32 = 70.0;
+    pub const NECK_FLEXION: f32 = 50.0;
+    pub const NECK_EXTENSION: f32 = 60.0;
+}
 
 #[derive(Debug, Clone, Copy)]
 pub struct Limb {
@@ -131,56 +148,227 @@ fn any_perpendicular(d: V3) -> V3 {
     normalize(cross(d, t))
 }
 
-fn default_pole(l: &Limb) -> V3 {
-    if l.leg {
-        [0.0, 0.0, 1.0]
+fn side_sign(l: &Limb) -> f32 {
+    if l.side == Side::Left {
+        1.0
     } else {
-        normalize([0.0, -1.0, -0.6])
+        -1.0
     }
 }
 
+fn torso(body: &Body, f: &skin::Frames, bind: &skin::Frames, joint: usize) -> Q {
+    match parent_of(&body.joints, joint) {
+        Some(p) => qnorm(qmul(f.rot[p], qconj(qnorm(bind.rot[p])))),
+        None => IDENTITY,
+    }
+}
+
+fn girdle(body: &Body, l: &Limb) -> Option<usize> {
+    if l.leg {
+        return None;
+    }
+    parent_of(&body.joints, l.a).filter(|g| named(&body.joints, *g, &["shoulder", "clavicle"]))
+}
+
+fn signed_angle(from: V3, to: V3, axis: V3) -> f32 {
+    let a = sub(from, scale(axis, dot(from, axis)));
+    let b = sub(to, scale(axis, dot(to, axis)));
+    if length(a) < 1e-9 || length(b) < 1e-9 {
+        return 0.0;
+    }
+    let (a, b) = (normalize(a), normalize(b));
+    dot(cross(a, b), axis).atan2(dot(a, b))
+}
+
+fn renormalize_free(v: V3, fixed: [bool; 3]) -> V3 {
+    let pinned: f32 = (0..3).filter(|k| fixed[*k]).map(|k| v[k] * v[k]).sum();
+    if pinned >= 1.0 {
+        return normalize(v);
+    }
+    let free: f32 = (0..3).filter(|k| !fixed[*k]).map(|k| v[k] * v[k]).sum();
+    let want = (1.0 - pinned).sqrt();
+    let mut out = v;
+    if free > 1e-12 {
+        let k = want / free.sqrt();
+        for i in 0..3 {
+            if !fixed[i] {
+                out[i] *= k;
+            }
+        }
+    } else if let Some(i) = (0..3).find(|k| !fixed[*k]) {
+        out[i] = if i == 1 { -want } else { want };
+    }
+    out
+}
+
+fn limit_upper(l: &Limb, u: V3) -> V3 {
+    let s = side_sign(l);
+    let [x, y, z] = u;
+    if l.leg {
+        let sag = z.atan2(-y).clamp(-rom::HIP_EXTENSION.to_radians(), rom::HIP_FLEXION.to_radians());
+        let fr = (x * s).atan2((y * y + z * z).sqrt()).clamp(-rom::HIP_ADDUCTION.to_radians(), rom::HIP_ABDUCTION.to_radians());
+        return normalize([s * fr.sin(), -fr.cos() * sag.cos(), fr.cos() * sag.sin()]);
+    }
+    let mut v = normalize([x, y, z]);
+    let back = rom::SHOULDER_EXTENSION.to_radians().sin();
+    let across = rom::SHOULDER_ADDUCTION.to_radians().sin();
+    let cap = -rom::SHOULDER_ELEVATION.to_radians().cos();
+    let mut fixed = [false; 3];
+    for _ in 0..4 {
+        if v[2] < -back - 1e-5 {
+            v[2] = -back;
+            fixed[2] = true;
+        }
+        if v[0] * s < -across - 1e-5 {
+            v[0] = -across * s;
+            fixed[0] = true;
+        }
+        if v[1] > cap + 1e-5 {
+            v[1] = cap;
+            fixed[1] = true;
+        }
+        v = renormalize_free(v, fixed);
+    }
+    v
+}
+
+fn scapular_share(elevation_degrees: f32) -> f32 {
+    ((elevation_degrees - rom::SCAPULAR_SETTING).max(0.0) / (rom::SCAPULOHUMERAL_RATIO + 1.0)).to_radians()
+}
+
+fn set_girdle(body: &Body, pose: &mut BTreeMap<String, Q>, bind: &skin::Frames, l: &Limb, g: usize, u_torso: V3) {
+    let down = [0.0, -1.0, 0.0];
+    let u0 = normalize(sub(bind.pos[l.b], bind.pos[l.a]));
+    let elev = dot(u_torso, down).clamp(-1.0, 1.0).acos().to_degrees();
+    let elev0 = dot(u0, down).clamp(-1.0, 1.0).acos().to_degrees();
+    let turn = scapular_share(elev) - scapular_share(elev0);
+    let f = frames(body, pose);
+    let t = torso(body, &f, bind, g);
+    let axis = qrot(t, [0.0, 0.0, side_sign(l)]);
+    let rest = qmul(t, qnorm(bind.rot[g]));
+    set_world_rot(body, pose, &f, g, qmul(qaxis(axis, turn), rest));
+}
+
+const SWIVELS: [f32; 11] = [0.0, 25.0, -25.0, 50.0, -50.0, 75.0, -75.0, 105.0, -105.0, 140.0, 180.0];
+
 pub fn two_bone(body: &Body, pose: &mut BTreeMap<String, Q>, l: &Limb, target: V3, pole: Option<V3>) -> f32 {
-    let f = frames(body, pose);
-    let (pa, pb, pc) = (f.pos[l.a], f.pos[l.b], f.pos[l.c]);
-    let end_rot = f.rot[l.c];
-    let l1 = length(sub(pb, pa));
-    let l2 = length(sub(pc, pb));
-    let lt = l1 + l2;
-    let dv = sub(target, pa);
-    let d = length(dv);
-    if lt < 1e-6 || d < 1e-6 {
-        return length(sub(pc, target));
+    let start = pose.clone();
+    let tries: &[f32] = if pole.is_some() { &SWIVELS[..1] } else { &SWIVELS };
+    let mut best: Option<(f32, BTreeMap<String, Q>)> = None;
+    for sw in tries {
+        let mut trial = start.clone();
+        let left = limb_pass(body, &mut trial, l, target, pole, sw.to_radians());
+        if best.as_ref().is_none_or(|(b, _)| left < b - 1.0) {
+            best = Some((left, trial));
+        }
+        if left < 0.5 {
+            break;
+        }
     }
-    let reach = d.min(lt * (1.0 - 1e-5)).max((l1 - l2).abs() + 1e-4);
-    let dir = scale(dv, 1.0 / d);
-    let x = (l1 * l1 + reach * reach - l2 * l2) / (2.0 * reach);
-    let h = (l1 * l1 - x * x).max(0.0).sqrt();
-    let off = |v: V3| sub(v, scale(dir, dot(v, dir)));
-    let bend = off(sub(pb, pa));
-    let mut perp = match pole {
-        Some(p) => off(sub(p, pa)),
-        None if length(bend) > 0.02 * lt => bend,
-        None => off(default_pole(l)),
-    };
-    if length(perp) < 1e-4 * lt {
-        perp = bend;
+    let (left, chosen) = best.unwrap_or((0.0, start));
+    *pose = chosen;
+    left
+}
+
+fn limb_pass(body: &Body, pose: &mut BTreeMap<String, Q>, l: &Limb, target: V3, pole: Option<V3>, swivel: f32) -> f32 {
+    let bind = skin::bind_frames(body);
+    let (max_flex, flex_dir) = if l.leg { (rom::KNEE_FLEXION, [0.0, 0.0, -1.0]) } else { (rom::ELBOW_FLEXION, [0.0, 0.0, 1.0]) };
+    let u0 = normalize(sub(bind.pos[l.b], bind.pos[l.a]));
+    let f0 = normalize(sub(bind.pos[l.c], bind.pos[l.b]));
+    let hinge0 = normalize(cross(u0, sub(flex_dir, scale(u0, dot(flex_dir, u0)))));
+    let hinge_local = qrot(qconj(qnorm(bind.rot[l.a])), hinge0);
+    let bind_flex = signed_angle(u0, f0, hinge0).max(0.0);
+    let l1 = length(sub(bind.pos[l.b], bind.pos[l.a]));
+    let l2 = length(sub(bind.pos[l.c], bind.pos[l.b]));
+    if l1 < 1e-6 || l2 < 1e-6 {
+        return 0.0;
     }
-    let perp = if length(perp) < 1e-7 { any_perpendicular(dir) } else { normalize(perp) };
-    let b_new = add(add(pa, scale(dir, x)), scale(perp, h));
-    let c_new = add(pa, scale(dir, reach));
-    let old = sub(pb, pa);
-    let new = sub(b_new, pa);
-    if length(old) > 0.0 && length(new) > 0.0 {
-        set_world_rot(body, pose, &f, l.a, qmul(qarc(old, new), f.rot[l.a]));
+    let end_world = frames(body, pose).rot[l.c];
+    let passes = if girdle(body, l).is_some() { 2 } else { 1 };
+    for _ in 0..passes {
+        let f = frames(body, pose);
+        let t = torso(body, &f, &bind, girdle(body, l).unwrap_or(l.a));
+        let pa = f.pos[l.a];
+        let dv = sub(target, pa);
+        let d = length(dv);
+        if d < 1e-6 {
+            break;
+        }
+        let interior_min = std::f32::consts::PI - max_flex.to_radians();
+        let d_min = (l1 * l1 + l2 * l2 - 2.0 * l1 * l2 * interior_min.cos()).max(0.0).sqrt();
+        let reach = d.clamp(d_min + 1e-4, (l1 + l2) * (1.0 - 1e-5));
+        let dir = scale(dv, 1.0 / d);
+        let x = (l1 * l1 + reach * reach - l2 * l2) / (2.0 * reach);
+        let h = (l1 * l1 - x * x).max(0.0).sqrt();
+        let s = side_sign(l);
+        let natural = if l.leg { qrot(t, [0.0, 0.0, 1.0]) } else { qrot(t, normalize([0.35 * s, -1.0, -0.15])) };
+        let want = pole.map_or(natural, |p| sub(p, pa));
+        let mut perp = sub(want, scale(dir, dot(want, dir)));
+        if length(perp) < 1e-4 {
+            let alt = if l.leg { qrot(t, [0.0, -1.0, 0.0]) } else { qrot(t, [0.0, 0.0, -1.0]) };
+            perp = sub(alt, scale(dir, dot(alt, dir)));
+        }
+        let perp = if length(perp) < 1e-7 { any_perpendicular(dir) } else { normalize(perp) };
+        let perp = qrot(qaxis(dir, swivel), perp);
+        let b_want = add(add(pa, scale(dir, x)), scale(perp, h));
+        let u_torso = limit_upper(l, qrot(qconj(t), normalize(sub(b_want, pa))));
+        if let Some(g) = girdle(body, l) {
+            set_girdle(body, pose, &bind, l, g, u_torso);
+        }
+        let f = frames(body, pose);
+        let pa = f.pos[l.a];
+        let u = qrot(t, u_torso);
+        let b_new = add(pa, scale(u, l1));
+        let to_target = sub(target, b_new);
+        let fdir = if length(to_target) > 1e-6 { normalize(to_target) } else { u };
+        let u_cur = normalize(sub(f.pos[l.b], pa));
+        let mut wa = qmul(qarc(u_cur, u), f.rot[l.a]);
+        let hinge_now = qrot(wa, hinge_local);
+        let plane = cross(u, fdir);
+        if length(plane) > 1e-3 {
+            wa = qmul(qaxis(u, signed_angle(hinge_now, normalize(plane), u)), wa);
+        }
+        set_world_rot(body, pose, &f, l.a, qnorm(wa));
+        let f = frames(body, pose);
+        let hinge = qrot(f.rot[l.a], hinge_local);
+        let jb = &body.joints[l.b];
+        let base = qmul(f.rot[l.a], qnorm(jb.rest_rotation));
+        let fore_base = normalize(qrot(base, body.joints[l.c].rest));
+        let (lo, hi) = (-bind_flex, max_flex.to_radians() - bind_flex);
+        let mut flex = signed_angle(fore_base, fdir, hinge).clamp(lo, hi);
+        let span = |pose: &mut BTreeMap<String, Q>, angle: f32| -> f32 {
+            set_world_rot(body, pose, &f, l.b, qmul(qaxis(hinge, angle), base));
+            let g = frames(body, pose);
+            length(sub(g.pos[l.c], g.pos[l.a]))
+        };
+        let want = length(sub(target, pa));
+        for _ in 0..4 {
+            let d0 = span(pose, flex);
+            let slope = (span(pose, flex + 1e-3) - d0) / 1e-3;
+            if slope.abs() < 1e-6 || (d0 - want).abs() < 0.05 {
+                break;
+            }
+            flex = (flex - (d0 - want) / slope).clamp(lo, hi);
+        }
+        span(pose, flex);
+        let f = frames(body, pose);
+        let now = sub(f.pos[l.c], f.pos[l.a]);
+        let goal = sub(target, f.pos[l.a]);
+        if length(now) > 1e-6 && length(goal) > 1e-6 {
+            let swing = qarc(now, goal);
+            let swung = normalize(qrot(qconj(t), qrot(swing, u)));
+            if dot(swung, limit_upper(l, swung)) > 0.9999 {
+                set_world_rot(body, pose, &f, l.a, qmul(swing, f.rot[l.a]));
+            }
+        }
     }
-    let f = frames(body, pose);
-    let old = sub(f.pos[l.c], f.pos[l.b]);
-    let new = sub(c_new, f.pos[l.b]);
-    if length(old) > 0.0 && length(new) > 0.0 {
-        set_world_rot(body, pose, &f, l.b, qmul(qarc(old, new), f.rot[l.b]));
+    if l.leg {
+        let f = frames(body, pose);
+        let follow = qmul(f.rot[l.b], qnorm(body.joints[l.c].rest_rotation));
+        let keep = qmul(qconj(follow), end_world);
+        let held = clamp_angle(keep, rom::ANKLE_HOLD.to_radians());
+        set_world_rot(body, pose, &f, l.c, qmul(follow, held));
     }
-    let f = frames(body, pose);
-    set_world_rot(body, pose, &f, l.c, end_rot);
     let f = frames(body, pose);
     length(sub(f.pos[l.c], target))
 }
@@ -198,36 +386,30 @@ fn clamp_angle(q: Q, max_radians: f32) -> Q {
     qaxis(normalize(axis), max_radians)
 }
 
-fn slerp_identity(q: Q, t: f32) -> Q {
-    let q = qnorm(if q[3] < 0.0 { [-q[0], -q[1], -q[2], -q[3]] } else { q });
-    let angle = 2.0 * q[3].clamp(-1.0, 1.0).acos();
-    let axis = [q[0], q[1], q[2]];
-    if length(axis) < 1e-9 {
-        return IDENTITY;
-    }
-    qaxis(normalize(axis), angle * t)
+fn turn_of(yaw: f32, pitch: f32) -> Q {
+    qmul(qaxis([0.0, 1.0, 0.0], yaw), qaxis([1.0, 0.0, 0.0], -pitch))
 }
 
 pub fn look_at(body: &Body, pose: &mut BTreeMap<String, Q>, head: usize, target: V3) -> f32 {
     let bind = skin::bind_frames(body);
     let fwd_local = qrot(qconj(qnorm(bind.rot[head])), [0.0, 0.0, 1.0]);
     let neck = parent_of(&body.joints, head).filter(|p| named(&body.joints, *p, &["neck"]));
+    let root = neck.unwrap_or(head);
     let f = frames(body, pose);
-    let cur = qrot(f.rot[head], fwd_local);
     let want = sub(target, f.pos[head]);
     if length(want) < 1e-6 {
         return 0.0;
     }
-    let turn = clamp_angle(qarc(cur, want), HEAD_MAX_DEGREES.to_radians());
+    let t = torso(body, &f, &bind, root);
+    let w = normalize(qrot(qconj(t), want));
+    let yaw = w[0].atan2(w[2]).clamp(-rom::NECK_ROTATION.to_radians(), rom::NECK_ROTATION.to_radians());
+    let pitch = w[1].atan2((w[0] * w[0] + w[2] * w[2]).sqrt()).clamp(-rom::NECK_FLEXION.to_radians(), rom::NECK_EXTENSION.to_radians());
     if let Some(n) = neck {
-        set_world_rot(body, pose, &f, n, qmul(slerp_identity(turn, NECK_SHARE), f.rot[n]));
-        let f = frames(body, pose);
-        let cur = qrot(f.rot[head], fwd_local);
-        let rest = clamp_angle(qarc(cur, want), HEAD_MAX_DEGREES.to_radians());
-        set_world_rot(body, pose, &f, head, qmul(rest, f.rot[head]));
-    } else {
-        set_world_rot(body, pose, &f, head, qmul(turn, f.rot[head]));
+        let part = turn_of(yaw * NECK_SHARE, pitch * NECK_SHARE);
+        set_world_rot(body, pose, &f, n, qmul(t, qmul(part, qnorm(bind.rot[n]))));
     }
+    let f = frames(body, pose);
+    set_world_rot(body, pose, &f, head, qmul(t, qmul(turn_of(yaw, pitch), qnorm(bind.rot[head]))));
     let f = frames(body, pose);
     let now = normalize(qrot(f.rot[head], fwd_local));
     dot(now, normalize(want)).clamp(-1.0, 1.0).acos().to_degrees()
