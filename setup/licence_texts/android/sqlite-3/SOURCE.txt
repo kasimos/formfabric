@@ -1,0 +1,5 @@
+SQLite is in the public domain; Chaquopy's Python links it for sqlite3.
+Repository: https://github.com/sqlite/sqlite
+Ref: master (fetched 2026-12-14)
+Files:
+  LICENSE.md: https://github.com/sqlite/sqlite/blob/master/LICENSE.md

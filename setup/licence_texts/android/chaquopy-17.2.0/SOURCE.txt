@@ -1,0 +1,5 @@
+Upstream licence file of Chaquopy, the Python runtime and Gradle plugin the Android app embeds.
+Repository: https://github.com/chaquo/chaquopy
+Ref: master (fetched 2026-12-14; the licence has not changed across the 17.x releases)
+Files:
+  LICENSE.txt: https://github.com/chaquo/chaquopy/blob/master/LICENSE.txt

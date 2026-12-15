@@ -1,0 +1,5 @@
+AndroidX (AppCompat, Activity, Core, WebKit and the AndroidX libraries they bring) is Apache-2.0.
+Repository: https://android.googlesource.com/platform/frameworks/support
+Ref: the releases the Gradle build resolves
+Files:
+  LICENSE.txt: https://www.apache.org/licenses/LICENSE-2.0.txt

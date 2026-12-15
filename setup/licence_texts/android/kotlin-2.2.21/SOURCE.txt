@@ -1,0 +1,5 @@
+The Kotlin standard library is Apache-2.0.
+Repository: https://github.com/JetBrains/kotlin
+Ref: v2.2.21
+Files:
+  LICENSE.txt: https://www.apache.org/licenses/LICENSE-2.0.txt

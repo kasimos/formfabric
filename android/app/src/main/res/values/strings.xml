@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FormFabric</string>
+    <string name="engine_failed">FormFabric could not start its engine: %1$s</string>
+    <string name="webview_old">FormFabric needs a newer Android System WebView. Update it from the Play Store, then open FormFabric again.</string>
+    <string name="open_failed">FormFabric could not read that file.</string>
+</resources>

@@ -1,0 +1,5 @@
+bzip2 is statically linked into Chaquopy's Python for the bz2 module.
+Repository: https://sourceware.org/git/bzip2.git
+Ref: master (fetched 2026-12-14)
+Files:
+  LICENSE: https://sourceware.org/git/?p=bzip2.git;a=blob_plain;f=LICENSE

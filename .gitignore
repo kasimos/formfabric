@@ -16,6 +16,7 @@ src-tauri/binaries/*
 !src-tauri/binaries/.gitkeep
 src-tauri/engine/
 bench-results/
+release-dist/
 .DS_Store
 *.log
 *.p12
