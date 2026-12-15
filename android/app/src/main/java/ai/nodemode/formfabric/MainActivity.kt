@@ -110,7 +110,10 @@ class MainActivity : AppCompatActivity() {
             return
         }
         (application as FormfabricApp).engine.whenReady { result ->
-            result.onSuccess { open(it) }.onFailure { say(getString(R.string.engine_failed, it.message ?: it.javaClass.simpleName)) }
+            result.onSuccess { open(it) }.onFailure {
+                if (it is SecretKeyError) say(it.message.orEmpty())
+                else say(getString(R.string.engine_failed, it.message ?: it.javaClass.simpleName))
+            }
         }
     }
 

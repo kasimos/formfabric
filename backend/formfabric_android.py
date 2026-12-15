@@ -34,9 +34,13 @@ def _environment(home: str, here: Path, port: int) -> Path:
     return data
 
 
-def start(home: str) -> str:
+def start(home: str, secret_key=None) -> str:
+    """secret_key: the data key FormSecretKey.load unwrapped with the Android Keystore. It stays in
+    this process; it is never put in os.environ or handed to another program."""
     if _HELD.get("address"):
         return _HELD["address"]
+    if secret_key is None:
+        raise RuntimeError("the app gave the engine no data key from the Android Keystore, so saved keys cannot be opened")
     here = Path(__file__).resolve().parent
     port = _free_port()
     data = _environment(home, here, port)
@@ -44,7 +48,7 @@ def start(home: str) -> str:
     import uvicorn
 
     from app.core import config, runtime
-    from app.services import engine
+    from app.services import engine, providers
 
     if not engine.available():
         raise RuntimeError("FormFabric's garment engine is not in this build")
@@ -52,6 +56,7 @@ def start(home: str) -> str:
         runtime.start_logging(data)
     except OSError:
         pass
+    providers.start_keys(android_key=bytes(secret_key))
     log = logging.getLogger("formfabric")
     from app.main import app
 

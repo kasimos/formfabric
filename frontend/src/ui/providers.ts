@@ -4,8 +4,8 @@ import { t } from './i18n';
 
 export interface Provider { id: string; kind: 'preset' | 'custom'; name: string; base_url: string; model: string; key_ref: string }
 export interface Preset { id: string; name: string; base_url: string; local: boolean }
-export interface KeyView { id: string; present: boolean; last4: string | null; kept: 'keychain' | 'file' | null }
-export interface ProviderState { providers: { active: string; list: Provider[] }; assistant: { enabled: boolean }; keys: KeyView[]; presets: Preset[] }
+export interface KeyView { id: string; present: boolean; last4: string | null; kept: 'keychain' | 'file' | null; error: string | null }
+export interface ProviderState { providers: { active: string; list: Provider[] }; assistant: { enabled: boolean }; keys: KeyView[]; keys_note: string | null; presets: Preset[] }
 export interface AssistantReply { text: string; steps: Array<{ tool: string; command: string; ok: boolean }>; provider: string; model: string }
 
 export const PROVIDERS_EVENT = 'ff:providers';
@@ -79,7 +79,7 @@ export function providerSettings(): HTMLElement[] {
     address.readOnly = !local;
     setValue(model, p.model);
     const k = s.keys.find((x) => x.id === p.id);
-    setText(keySaid, !k?.present ? t('No key saved') : k.kept === 'keychain' ? `${t('Key saved in the system keychain')}${k.last4 ? ` (${k.last4})` : ''}` : `${t('Key saved encrypted in the data folder')}${k.last4 ? ` (${k.last4})` : ''}`);
+    setText(keySaid, k?.error ? k.error : !k?.present ? (s.keys_note || t('No key saved')) : k.kept === 'keychain' ? `${t('Key saved in the system keychain')}${k.last4 ? ` (${k.last4})` : ''}` : `${t('Key saved encrypted in the data folder')}${k.last4 ? ` (${k.last4})` : ''}`);
     setDisabled(clearKey, !k?.present);
   };
 

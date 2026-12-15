@@ -8,3 +8,5 @@ h11==0.16.0
 wsproto==1.2.0
 python-multipart==0.0.32
 ptyprocess==0.7.0
+cryptography==42.0.8
+cffi==1.17.1

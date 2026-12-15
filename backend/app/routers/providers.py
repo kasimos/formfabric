@@ -4,7 +4,7 @@ import json
 from fastapi import APIRouter, Body, Depends, HTTPException
 
 from app.core.window_guard import require_window, require_window_read
-from app.services import mcp_tools, providers
+from app.services import keys, mcp_tools, providers
 
 router = APIRouter(tags=["providers"])
 STEPS = 12
@@ -25,7 +25,7 @@ TOOLS = [
 
 def _view() -> dict:
     data = providers.load()
-    return {"providers": data, "assistant": providers.assistant(), "keys": providers.key_views(data),
+    return {"providers": data, "assistant": providers.assistant(), "keys": providers.key_views(data), "keys_note": keys.note(),
             "presets": [{"id": p.id, "name": p.name, "base_url": p.base_url, "local": p.local} for p in providers.PRESETS]}
 
 

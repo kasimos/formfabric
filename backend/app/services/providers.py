@@ -1,18 +1,14 @@
 from __future__ import annotations
 
-import hashlib
-import hmac
 import json
-import os
 import re
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from pathlib import Path
 
-from app.core import config, prefs
+from app.core import prefs
+from app.services import keys
 
-KEYCHAIN_SERVICE = "FormFabric model providers"
 ANTHROPIC_VERSION = "2023-06-01"
 MAX_TOKENS = 2048
 PLAIN_ID = re.compile(r"^[A-Za-z0-9-]{1,48}$")
@@ -129,95 +125,9 @@ def find(data: dict, pid: str | None = None) -> dict | None:
     return next((p for p in data["list"] if p["id"] == want), None)
 
 
-SECRETS_FILE = "provider-keys.sealed"
-SALT_FILE = "provider-keys.salt"
-SEAL_TAG = b"ffb1"
-ANDROID_TAG = b"ffba"
-_derived: dict[bytes, tuple[bytes, bytes]] = {}
-
-
-def _private_write(path: Path, data: bytes) -> None:
-    part = path.with_name(path.name + f".part-{os.getpid()}")
-    with os.fdopen(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
-        f.write(data)
-    os.chmod(part, 0o600)
-    os.replace(part, path)
-
-
-def _install_keys() -> tuple[bytes, bytes]:
-    salt_path = config.data_dir() / SALT_FILE
-    if not salt_path.is_file():
-        _private_write(salt_path, os.urandom(32))
-    salt = salt_path.read_bytes()
-    if salt not in _derived:
-        material = hashlib.pbkdf2_hmac("sha256", salt, b"FormFabric model provider keys", 200_000, 64)
-        _derived[salt] = (material[:32], material[32:])
-    return _derived[salt]
-
-
-def _stream(key: bytes, nonce: bytes, size: int) -> bytes:
-    blocks = (hmac.new(key, nonce + i.to_bytes(8, "big"), hashlib.sha256).digest() for i in range((size + 31) // 32))
-    return b"".join(blocks)[:size]
-
-
-def _android_vault():
-    if not config.is_android():
-        return None
-    try:
-        from java import jclass
-
-        return jclass("ai.nodemode.formfabric.Secrets")
-    except Exception:
-        return None
-
-
-def _seal(plain: bytes) -> bytes:
-    vault = _android_vault()
-    if vault is not None:
-        return ANDROID_TAG + bytes(vault.seal(plain))
-    enc, mac = _install_keys()
-    nonce = os.urandom(16)
-    body = bytes(a ^ b for a, b in zip(plain, _stream(enc, nonce, len(plain))))
-    return SEAL_TAG + nonce + hmac.new(mac, SEAL_TAG + nonce + body, hashlib.sha256).digest() + body
-
-
-def _unseal(blob: bytes) -> bytes | None:
-    if blob.startswith(ANDROID_TAG):
-        vault = _android_vault()
-        opened = vault.open(blob[len(ANDROID_TAG):]) if vault is not None else None
-        return bytes(opened) if opened is not None else None
-    if not blob.startswith(SEAL_TAG) or len(blob) < len(SEAL_TAG) + 48:
-        return None
-    enc, mac = _install_keys()
-    nonce, tag, body = blob[4:20], blob[20:52], blob[52:]
-    if not hmac.compare_digest(tag, hmac.new(mac, SEAL_TAG + nonce + body, hashlib.sha256).digest()):
-        return None
-    return bytes(a ^ b for a, b in zip(body, _stream(enc, nonce, len(body))))
-
-
-def _sealed() -> dict[str, str]:
-    try:
-        plain = _unseal((config.data_dir() / SECRETS_FILE).read_bytes())
-        data = json.loads(plain) if plain else {}
-    except (OSError, ValueError):
-        return {}
-    return {k: v for k, v in data.items() if isinstance(k, str) and isinstance(v, str)} if isinstance(data, dict) else {}
-
-
-def _seal_keys(keys: dict[str, str]) -> None:
-    _private_write(config.data_dir() / SECRETS_FILE, _seal(json.dumps(keys).encode()))
-
-
-def _keyring():
-    if config.is_android():
-        return None
-    try:
-        import keyring
-        from keyring.backends import fail, null
-
-        return None if isinstance(keyring.get_keyring(), (fail.Keyring, null.Keyring)) else keyring
-    except Exception:
-        return None
+def start_keys(android_key=None) -> None:
+    """Once at engine start, before any key is read: the shared store, and the earlier build's keys moved into it."""
+    keys.start([key_ref(p["id"]) for p in load()["list"]], android_key=android_key)
 
 
 def key_set(pid: str, key: str) -> str:
@@ -226,48 +136,36 @@ def key_set(pid: str, key: str) -> str:
     key = key.strip()
     if not key or any(c.isspace() for c in key) or len(key) > 4096:
         raise ProviderError("that does not look like a key")
-    ring = _keyring()
-    if ring is not None:
-        try:
-            ring.set_password(KEYCHAIN_SERVICE, key_ref(pid), key)
-            return "keychain"
-        except Exception:
-            pass
-    _seal_keys({**_sealed(), pid: key})
-    return "file"
+    try:
+        keys.put(key_ref(pid), key)
+    except keys.SecretsError as exc:
+        raise ProviderError(str(exc)) from None
+    return keys.kept()
 
 
 def key_clear(pid: str) -> None:
-    sealed = _sealed()
-    if pid in sealed:
-        sealed.pop(pid)
-        _seal_keys(sealed)
-    ring = _keyring()
-    if ring is not None:
-        try:
-            ring.delete_password(KEYCHAIN_SERVICE, key_ref(pid))
-        except Exception:
-            return
+    try:
+        keys.put(key_ref(pid), "")
+    except keys.SecretsError as exc:
+        raise ProviderError(str(exc)) from None
 
 
-def _kept(pid: str) -> tuple[str | None, str | None]:
-    ring = _keyring()
-    if ring is not None:
-        try:
-            key = ring.get_password(KEYCHAIN_SERVICE, key_ref(pid))
-        except Exception:
-            key = None
-        if key:
-            return key, "keychain"
-    key = _sealed().get(pid)
-    return key, "file" if key else None
+def _key(p: dict) -> str | None:
+    try:
+        return keys.get(key_ref(p["id"]))
+    except keys.SecretsError as exc:
+        raise ProviderError(f"{p['name']}: {exc}") from None
 
 
 def key_views(data: dict) -> list[dict]:
     out = []
     for p in data["list"]:
-        key, kept = _kept(p["id"])
-        out.append({"id": p["id"], "present": bool(key), "last4": key[-4:] if key and len(key) >= 8 else None, "kept": kept})
+        try:
+            key, error = keys.get(key_ref(p["id"])), None
+        except keys.SecretsError as exc:
+            key, error = None, str(exc)
+        out.append({"id": p["id"], "present": bool(key), "last4": key[-4:] if key and len(key) >= 8 else None,
+                    "kept": keys.kept() if key else None, "error": error})
     return out
 
 
@@ -275,7 +173,7 @@ def _request(p: dict, method: str, path: str, body: dict | None = None, timeout:
     base = p.get("base_url") or ""
     if not base or not _allowed(base, _local(p)):
         raise ProviderError(f"{p['name']} has no usable address; set it in Preferences, Providers")
-    key = _kept(p["id"])[0]
+    key = _key(p)
     if key and not base.startswith("https://") and not _loopback(base):
         raise ProviderError(f"FormFabric sends {p['name']}'s key only over https or to this computer; change the address to https://")
     headers = {"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "FormFabric"}

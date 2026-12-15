@@ -11,7 +11,7 @@ formfabric is licensed under the Apache License 2.0 (see `LICENSE`). Copyright 2
 | formdeck native menu (nodemode-ai) | Apache-2.0 | `frontend/src/ui/native-menu.ts` (the accelerator guard, the application menu items, the Window and Help menu registration, the rebuild by signature) (adapted) |
 | formsculpt scripts, service, dock and engine pieces (nodemode-ai) | Apache-2.0 | `formfabric`, `formfabric.bat`, `build_app`, `setup/`, `backend/app/` (core, terminal, Claude Code, chat, agents, MCP), `frontend/src/dock/`, `frontend/src/styles/dock.css`, `native/crates/ffb-core/src/{bvh,mesh}.rs`, the registry and history shape in `native/crates/ffb-commands`, `ffb-py`, `ffb-wasm`, `frontend/src/workspace/view3d/{camera,math}.ts`, `.claude/` and `.agents/` kit layout, `setup/agents.py` (adapted) |
 | formrig two-bone IK (nodemode-ai), `github.com/nodemode-dev/formrig` at `685083e` | Apache-2.0 | `native/crates/ffb-body/src/ik.rs` (`two_bone`: the reach clamp, the bend plane from a pole or the current bend, and the two arc rotations, ported from `native/crates/frg-control/src/ik.rs` to formfabric's array math) (adapted) |
-| formPDF, formcel and formVFX Android shell and providers (nodemode-ai) | Apache-2.0 | `android/` (Gradle files and wrapper, `MainActivity`, `Engine`, `Files`, `Secrets`), `setup/build_android`, `setup/android_wheels.py`, `setup/notices_android.py`, `setup/licence_texts/android/`, `backend/formfabric_android.py`, `backend/app/services/providers.py`, `frontend/src/ui/termux.ts`, the titlebar setting in `src-tauri/src/titlebar.rs` (adapted); `Termux.kt` and `EngineProvider.kt` are the suite's shared files, unchanged but for the package line |
+| formPDF, formcel and formVFX Android shell and providers (nodemode-ai) | Apache-2.0 | `android/` (Gradle files and wrapper, `MainActivity`, `Engine`, `Files`), `setup/build_android`, `setup/android_wheels.py`, `setup/notices_android.py`, `setup/licence_texts/android/`, `backend/formfabric_android.py`, `backend/app/services/providers.py`, `frontend/src/ui/termux.ts`, the titlebar setting in `src-tauri/src/titlebar.rs` (adapted); `Termux.kt`, `EngineProvider.kt` and `SecretKey.kt` are the suite's shared files, unchanged but for the package line, and `backend/app/core/form_secrets.py` is the suite's shared key store, unchanged |
 | NodeMode design system tokens | MIT | `frontend/src/styles/tokens.css` (values) |
 | Neural Deformable Optimizer (NeDO), Jingyu Zhou, Chenyang Zhou, Junjie Cao, Miles Macklin and Anka He Chen, `github.com/zhojyu/nedo` at `50b39c7` | Apache-2.0 | `native/crates/ffb-neural` (the network's forward pass, feature normalisation and step-scale controller, ported from `nedo/nn/network.py`); `native/crates/ffb-sim/src/dat.rs` (Divide and Truncate: the separators, division planes and truncation, ported from `nedo/collision/dat.py` and `separators.py`, which NeDO adapted from Newton, `github.com/newton-physics/newton`, Apache-2.0, Copyright 2025-2026 The Newton Developers) (adapted) |
 
@@ -122,10 +122,10 @@ These six packages have no further runtime dependencies in `package-lock.json`.
 | typing_extensions 4.16.0 | PSF-2.0 | permissive, Python Software Foundation licence |
 | ptyprocess 0.7.0 | ISC | terminal, not on Windows |
 | pywinpty 3.0.5 | MIT | terminal on Windows; licence text read from its published Windows wheel |
-| keyring 25.7.0, jaraco.classes, jaraco.context, jaraco.functools, more-itertools, jeepney (Linux) | MIT | engine, keeps the key that seals the agent access setting in the system keychain |
+| keyring 25.7.0, jaraco.classes, jaraco.context, jaraco.functools, more-itertools, jeepney (Linux) | MIT | engine, required: keeps model provider keys and the key that seals the agent access setting in the system keychain (`backend/app/core/form_secrets.py`) |
 | SecretStorage (Linux), pywin32-ctypes (Windows) | BSD-3-Clause | engine, keychain access for keyring |
-| cryptography (Linux) | Apache-2.0 or BSD-3-Clause | required by SecretStorage; the wheel carries a statically linked OpenSSL (Apache-2.0) |
-| cffi (Linux), pycparser (Linux) | MIT-0, BSD-3-Clause | required by cryptography |
+| cryptography 50.0.2 | Apache-2.0 or BSD-3-Clause | engine, required: AES-GCM for provider keys kept in the data folder when no keychain answers (`backend/app/core/form_secrets.py`), and SecretStorage on Linux; the wheel carries a statically linked OpenSSL (Apache-2.0) |
+| cffi, pycparser | MIT-0, BSD-3-Clause | required by cryptography |
 
 The full licence texts of the Python runtime and packages, the npm packages above and every Rust crate in the engine module, the in-page engine and the desktop shell are in `THIRD-PARTY-NOTICES.txt`, which ships beside the app, is frozen into the engine and is shown in About FormFabric. `setup/notices.py` writes it from the installed packages, the lock files and the cargo registry; `setup/notices.py --check` (run in CI) fails when it misses something that ships. A package installed only on another system keeps the section from the previous file; to add one, put its wheel's `.dist-info` folder on `PYTHONPATH` while generating.
 
@@ -133,7 +133,7 @@ The frozen service also carries CPython (PSF-2.0) and the shared libraries that 
 
 ### Android
 
-The Android app (`android/`, built by `setup/build_android`) carries the window, the engine's Python service from `backend/requirements_android.txt` (fastapi, starlette, pydantic, pydantic_core, uvicorn, h11, wsproto, python-multipart, ptyprocess and their pure-Python dependencies, licences as in the table above; wsproto is MIT) and the engine module `ffb-py` built for `aarch64-linux-android` without its `gpu` feature, plus:
+The Android app (`android/`, built by `setup/build_android`) carries the window, the engine's Python service from `backend/requirements_android.txt` (fastapi, starlette, pydantic, pydantic_core, uvicorn, h11, wsproto, python-multipart, ptyprocess, cryptography 42.0.8 and cffi 1.17.1 from Chaquopy's repository for the sealed provider keys, and their pure-Python dependencies, licences as in the table above; wsproto is MIT) and the engine module `ffb-py` built for `aarch64-linux-android` without its `gpu` feature, plus:
 
 | Component | License | Use |
 | --- | --- | --- |

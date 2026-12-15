@@ -5,3 +5,4 @@ maturin==1.11.5
 ptyprocess==0.7.0; sys_platform != "win32"
 pywinpty==3.0.5; sys_platform == "win32"
 keyring==25.7.0
+cryptography==50.0.2

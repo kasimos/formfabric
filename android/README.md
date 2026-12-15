@@ -26,10 +26,9 @@ setup/build_android            # release-dist/formfabric-<version>-android-arm64
 | File | Holds |
 | --- | --- |
 | `MainActivity.kt` | the WebView, the form factor (`__FORM_PLATFORM__`), files in from VIEW and SEND, files out through the save sheet, the bridge `FormfabricAndroid` |
-| `Engine.kt` | starts `formfabric_android.start(home)`, publishes the address to `EngineProvider` and clears it when the engine stops, fails or ends |
+| `Engine.kt` | loads the data key with `FormSecretKey.load`, starts `formfabric_android.start(home, key)` and zeroes the key, publishes the address to `EngineProvider` and clears it when the engine stops, fails or ends |
 | `Files.kt` | the app's data folder (`files/Formfabric`), the Inbox for shared files, copying out |
-| `Secrets.kt` | an AES-GCM key in the Android Keystore that seals the provider keys file |
-| `Termux.kt`, `EngineProvider.kt` | the suite's shared files, unchanged but for the package line |
+| `Termux.kt`, `EngineProvider.kt`, `SecretKey.kt` | the suite's shared files, unchanged but for the package line; `SecretKey.kt` wraps the data key that seals provider keys in `secrets.sealed` with an Android Keystore key, and if it cannot be unwrapped the engine does not start and the app shows why |
 
 ## What stays on the desktop
 

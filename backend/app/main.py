@@ -13,6 +13,7 @@ from app.core.local_guard import LocalGuard
 from app.core.window_guard import WindowKeyGuard
 from app.routers import assist, commands, engine, events, library, mcp, models as models_router, plugins, providers, recovery as recovery_router, system, terminal_socket
 from app.services import autosave, claude_code, cmd_chat, cmd_terminal, models, recovery, terminal, window_link
+from app.services import providers as provider_keys
 from app.services import events as bus
 
 mimetypes.add_type("text/javascript", ".js")
@@ -26,6 +27,8 @@ WINDOW_COMMANDS = (cmd_terminal, claude_code, cmd_chat)
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     quiet_log.install()
+    if not config.is_android():
+        provider_keys.start_keys()
     models.ensure_env()
     window_guard.announce()
     window_guard.restore(config.data_dir())
