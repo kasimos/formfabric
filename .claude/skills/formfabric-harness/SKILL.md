@@ -17,7 +17,7 @@ formfabric is the Form-family garment app (Apache-2.0): draw sewing patterns in 
 formfabric-harness/
   SKILL.md                   this file, the router
   sub-skills/[name]/SUB-SKILL.md
-    engine  pattern  shell-ui  service  desktop  release  agents
+    engine  pattern  shell-ui  service  desktop  release  agents  android
 ```
 
 ## Subsystem map
@@ -84,6 +84,7 @@ Every commit has one author and committer, `nodemode-ai` with the email `mackin@
 | Tauri, splash, sidecar spawn, bundling, file association | `sub-skills/desktop/SUB-SKILL.md` |
 | Version bumps, CI, changelog, formcompiler contract, release gate | `sub-skills/release/SUB-SKILL.md` |
 | Python API, plugins, `.mcp.json` and the stdio MCP server, Live Link, GoF, `docs/integration/` drafts | `sub-skills/agents/SUB-SKILL.md` |
+| Android shell and build, model providers and the Model Assistant, OpenCode and Ollama in the dock, the titlebar and menus per platform | `sub-skills/android/SUB-SKILL.md` |
 
 A cross-cutting task loads every row it touches. A new pattern command loads engine, then pattern, then shell-ui, then release.
 
