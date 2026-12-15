@@ -1,3 +1,4 @@
+import { onAndroid } from '../ui/android';
 import { canChooseTitlebar } from '../ui/caption-buttons';
 import type { Command, Commands } from '../ui/commands';
 import { confirmAction, promptName } from '../ui/dialogs';
@@ -71,8 +72,8 @@ export function registerWindowCommands(ctx: WindowCtx): void {
     { id: 'app.zoom_reset', label: 'Actual Size', keys: ['Mod+0'], run: () => void zoomReset() },
     { id: 'app.desktop_titlebar', label: "Use the Desktop's Titlebar", enabled: () => canChooseTitlebar(), checked: () => document.documentElement.classList.contains('has-desktop-titlebar'),
       run: () => { document.dispatchEvent(new CustomEvent('ff:desktop-titlebar', { detail: { on: !document.documentElement.classList.contains('has-desktop-titlebar') } })); } },
-    { id: 'app.terminal', label: 'Show Terminal', icon: 'terminal', keys: [], run: () => { document.dispatchEvent(new CustomEvent('ff:dock-toggle', { detail: { kind: 'shell' } })); } },
-    { id: 'app.claude', label: 'Claude Code', icon: 'agent', run: () => { document.dispatchEvent(new CustomEvent('ff:dock-toggle', { detail: { kind: 'claude' } })); } },
+    { id: 'app.terminal', label: 'Show Terminal', icon: 'terminal', keys: [], enabled: () => !onAndroid(), run: () => { document.dispatchEvent(new CustomEvent('ff:dock-toggle', { detail: { kind: 'shell' } })); } },
+    { id: 'app.claude', label: 'Claude Code', icon: 'agent', enabled: () => !onAndroid(), run: () => { document.dispatchEvent(new CustomEvent('ff:dock-toggle', { detail: { kind: 'claude' } })); } },
     { id: 'app.model_assistant', label: 'Model Assistant', icon: 'agentChat', run: () => { document.dispatchEvent(new CustomEvent('ff:model-assistant')); } },
     ...([['claude', 'Claude Code'], ['codex', 'Codex'], ['opencode', 'OpenCode'], ['grok', 'Grok Build'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['ollama', 'Ollama']] as const).map(([kind, name]): Command => ({
       id: `app.install_${kind}`, label: `Install ${name}`, run: () => { document.dispatchEvent(new CustomEvent('ff:dock-install', { detail: { kind } })); },

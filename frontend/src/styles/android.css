@@ -1,0 +1,16 @@
+:root[data-platform="android"][data-form="tablet"], :root[data-platform="android"][data-form="phone"] { --cv-titlebar-h: 48px; }
+:root[data-platform="android"] .cv-titlebar { display: flex; align-items: center; gap: var(--space-3); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+:root[data-platform="android"] .cv-titlebar::-webkit-scrollbar { display: none; }
+:root[data-platform="android"] .cv-titlebar > * { flex: none; }
+:root[data-platform="android"] .cv-titlebar > .cv-tb-doc { flex: 1 1 auto; min-width: 0; }
+:root[data-platform="android"] .cv-tb-app, :root[data-platform="android"] .cv-titlebar [data-cmd="app.claude"], :root[data-platform="android"] .cv-titlebar [data-cmd="app.terminal"] { display: none; }
+:root[data-platform="android"][data-form="phone"] .cv-tb-doc { display: none; }
+:root[data-platform="android"][data-form="tablet"] .cv-menu-btn, :root[data-platform="android"][data-form="phone"] .cv-menu-btn { height: 40px; padding: 0 var(--space-3); font-size: var(--fs-14); }
+:root[data-platform="android"][data-form="tablet"] .cv-tt-btn, :root[data-platform="android"][data-form="phone"] .cv-tt-btn { width: 40px; height: 40px; }
+:root[data-platform="android"][data-form="tablet"] .cv-ws-tab, :root[data-platform="android"][data-form="phone"] .cv-ws-tab { height: 36px; font-size: var(--fs-13); }
+:root[data-platform="android"][data-form="tablet"] .cv-menu-item, :root[data-platform="android"][data-form="phone"] .cv-menu-item { height: 40px; font-size: var(--fs-14); }
+.ff-termux-body { min-height: 0; overflow: auto; }
+.ff-termux-steps { margin: 0 0 var(--space-2); padding-left: var(--space-5); color: var(--text-secondary); font-size: 12px; }
+.ff-termux-steps[hidden] { display: none; }
+.ff-termux-agents { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ff-termux-lead { margin: 0; }

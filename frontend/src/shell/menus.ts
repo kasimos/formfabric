@@ -41,7 +41,7 @@ export function buildMenus(commands: Commands, recent: () => string[], layoutSlo
       const others = group('Export');
       const sub: MenuItem[] = [...exports, ...(exports.length && others.length ? ['-' as const] : []), ...others];
       const samples: MenuItem[] = SAMPLES.map(([n, label]) => ({ label, items: fixed(SAMPLE_BODIES.map(([slot]) => `app.sample.${n}.${slot}`)) }));
-      return tidy([...fixed(['app.home', '-', 'file.new', 'file.open']), { label: 'Open Recent', items: files.length ? [...files, '-', 'app.clear_recent'] : NONE }, { label: 'Open Sample', items: samples }, '-', ...fixed(['file.save', 'app.save_as']), ...(sub.length ? ['-' as const, { label: 'Export', items: sub }] : []), '-', ...fixed(['app.close', '-', 'app.exit'])]);
+      return tidy([...fixed(['app.home', '-', 'file.new', 'file.open']), { label: 'Open Recent', items: files.length ? [...files, '-', 'app.clear_recent'] : NONE }, { label: 'Open Sample', items: samples }, '-', ...fixed(['file.save', 'app.save_as', 'app.save_copy']), ...(sub.length ? ['-' as const, { label: 'Export', items: sub }] : []), '-', ...fixed(['app.close', '-', 'app.exit'])]);
     } },
     { label: 'Edit', items: () => {
       used.clear();

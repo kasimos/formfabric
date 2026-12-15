@@ -7,6 +7,7 @@ import './styles/terminal.css';
 import './styles/agent.css';
 import { formfabricDock } from './dock-adapter';
 import { MODEL_ASSISTANT_LABEL } from './ui/model-assistant';
+import { formFactor, onAndroid, saveOutside, startAndroid } from './ui/android';
 import { mountWorkspace } from './workspace';
 import { CaptionButtons } from './ui/caption-buttons';
 import { Commands, engineCommands, hasRequired } from './ui/commands';
@@ -52,6 +53,11 @@ const SHELL = '<div class="cv-app"><header class="cv-titlebar"></header><main cl
 const FONT_BASE = [9, 10, 11, 12, 13, 14, 16, 18];
 const FONT_SCALE = { small: 0.92, normal: 1, large: 1.1 };
 const message = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+const ANDROID_EXPORTS = new Set(['exchange.export_dxf', 'fabric.export', 'export.run', 'gameready.run', 'schematic.export', 'component.save', 'capture.write']);
+const offerCopy = async (path: string): Promise<void> => {
+  const label = await saveOutside(path);
+  if (label) toast(`${t('Saved a copy as')} ${label}`);
+};
 
 class AboutDialog extends Dialog {
   constructor() {
@@ -133,6 +139,7 @@ export function startApp(): void {
     const end = status.working(c.label);
     try {
       const result = await call(c.id, args ?? {});
+      if (onAndroid() && typeof args?.path === 'string' && ANDROID_EXPORTS.has(c.id)) void offerCopy(args.path);
       const path = typeof args?.path === 'string' ? args.path : session.path;
       if (c.id === 'file.new') session.set(null, false);
       else if ((c.id === 'file.open' || c.id === 'file.save') && path) { session.set(path, false); session.remember(path, loadPrefs().recentFileCount); void session.pull(); }
@@ -302,6 +309,12 @@ export function startApp(): void {
     exitRequested: () => { void exitApp(); },
   }).catch(() => undefined);
   document.addEventListener('ff:exit', () => { void exitApp(); });
+  startAndroid((paths) => { const path = paths.find((p) => /\.(ffbrc|dxf)$/i.test(p)); if (path) void engineReady.then(() => openPattern(path)); });
+  if (onAndroid() && formFactor() === 'phone' && layout.get() === 'split') layout.set('2d');
+  if (onAndroid()) commands.add({ id: 'app.save_copy', label: 'Save a Copy to the Device...', enabled: () => session.active, run: async () => {
+    if ((await commands.call('file.save')).result === undefined || !session.path) return;
+    await offerCopy(session.path);
+  } });
 
   status.onUnits = () => {
     const order = ['mm', 'cm', 'in'] as const;
