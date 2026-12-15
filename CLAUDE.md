@@ -21,7 +21,9 @@ One garment document lives in the Rust engine; the window, MCP, the Python API a
 | `frontend/src/` | `shell/` (menus, layouts, recovery, key hints, settings file), `ui/` (dom, dialogs, commands, shortcuts, prefs, i18n, icons), `dock/`, `engine/` (service and stream clients), `workspace/` (`pattern-view`, `view3d`, `inspector`, `fabric`, `body`, `drape`, `styleline`, `trims`, `anim`, `output`, `viz`, `library`, `objects`, `snapshots`, `components`) |
 | `python/` | the standard-library `formfabric` package; `catalogue.json` is a snapshot of the registry; `formfabric/assist/` is the assistant (sizes, fabrics, sewing plans), served to the window by `backend/app/routers/assist.py` and to agents as the `assist_*` MCP tools |
 | `manual-cmd/` | plain-Python entry points to the assistant (`main.py` and one script per tool), runnable with no install |
-| `src-tauri/` | Tauri 2 shell with its own `Cargo.lock`; `setup/` scripts; `build_app` |
+| `src-tauri/` | Tauri 2 shell with its own `Cargo.lock` (`titlebar.rs`: formfabric's own titlebar on Linux and Windows, decided when the window is built); `setup/` scripts; `build_app` |
+| `android/` | the Android app: Kotlin and Chaquopy shell, `backend/formfabric_android.py` runs the engine inside it, `setup/build_android` builds the APK (`android/README.md`) |
+| providers | `backend/app/services/providers.py` and `routers/providers.py`, `frontend/src/ui/providers.ts` and `model-assistant.ts`: model providers in Preferences, Providers and the Model Assistant, off by default |
 | `.claude/`, `.agents/`, `.mcp.json`, `.codex/`, `.cursor/` | agent kit: the harness and modeling skills, MCP registration |
 | `docs/` | `integration/` (family drafts) |
 

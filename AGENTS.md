@@ -26,6 +26,7 @@ Rules that apply to every edit:
 | `frontend/src/` | `shell/`, `ui/`, `dock/`, `engine/` and `workspace/` (pattern-view, view3d, fabric, body, drape, trims, anim, output, viz, library, objects, snapshots, components) |
 | `python/` | the `formfabric` Python package (standard library only) |
 | `src-tauri/`, `setup/`, `build_app` | desktop shell, scripts, the start-to-finish app build |
+| `android/`, `setup/build_android` | the Android app and its build (`android/README.md`) |
 | `docs/`, `.docs/wiki/` | behaviour specification, family integration drafts, the wiki source |
 
 `CLAUDE.md` has the full map, the hook order and how to build and verify.

@@ -11,6 +11,7 @@ formfabric is licensed under the Apache License 2.0 (see `LICENSE`). Copyright 2
 | formdeck native menu (nodemode-ai) | Apache-2.0 | `frontend/src/ui/native-menu.ts` (the accelerator guard, the application menu items, the Window and Help menu registration, the rebuild by signature) (adapted) |
 | formsculpt scripts, service, dock and engine pieces (nodemode-ai) | Apache-2.0 | `formfabric`, `formfabric.bat`, `build_app`, `setup/`, `backend/app/` (core, terminal, Claude Code, chat, agents, MCP), `frontend/src/dock/`, `frontend/src/styles/dock.css`, `native/crates/ffb-core/src/{bvh,mesh}.rs`, the registry and history shape in `native/crates/ffb-commands`, `ffb-py`, `ffb-wasm`, `frontend/src/workspace/view3d/{camera,math}.ts`, `.claude/` and `.agents/` kit layout, `setup/agents.py` (adapted) |
 | formrig two-bone IK (nodemode-ai), `github.com/nodemode-dev/formrig` at `685083e` | Apache-2.0 | `native/crates/ffb-body/src/ik.rs` (`two_bone`: the reach clamp, the bend plane from a pole or the current bend, and the two arc rotations, ported from `native/crates/frg-control/src/ik.rs` to formfabric's array math) (adapted) |
+| formPDF, formcel and formVFX Android shell and providers (nodemode-ai) | Apache-2.0 | `android/` (Gradle files and wrapper, `MainActivity`, `Engine`, `Files`, `Secrets`), `setup/build_android`, `setup/android_wheels.py`, `setup/notices_android.py`, `setup/licence_texts/android/`, `backend/formfabric_android.py`, `backend/app/services/providers.py`, `frontend/src/ui/termux.ts`, the titlebar setting in `src-tauri/src/titlebar.rs` (adapted); `Termux.kt` and `EngineProvider.kt` are the suite's shared files, unchanged but for the package line |
 | NodeMode design system tokens | MIT | `frontend/src/styles/tokens.css` (values) |
 | Neural Deformable Optimizer (NeDO), Jingyu Zhou, Chenyang Zhou, Junjie Cao, Miles Macklin and Anka He Chen, `github.com/zhojyu/nedo` at `50b39c7` | Apache-2.0 | `native/crates/ffb-neural` (the network's forward pass, feature normalisation and step-scale controller, ported from `nedo/nn/network.py`); `native/crates/ffb-sim/src/dat.rs` (Divide and Truncate: the separators, division planes and truncation, ported from `nedo/collision/dat.py` and `separators.py`, which NeDO adapted from Newton, `github.com/newton-physics/newton`, Apache-2.0, Copyright 2025-2026 The Newton Developers) (adapted) |
 
@@ -129,6 +130,19 @@ These six packages have no further runtime dependencies in `package-lock.json`.
 The full licence texts of the Python runtime and packages, the npm packages above and every Rust crate in the engine module, the in-page engine and the desktop shell are in `THIRD-PARTY-NOTICES.txt`, which ships beside the app, is frozen into the engine and is shown in About FormFabric. `setup/notices.py` writes it from the installed packages, the lock files and the cargo registry; `setup/notices.py --check` (run in CI) fails when it misses something that ships. A package installed only on another system keeps the section from the previous file; to add one, put its wheel's `.dist-info` folder on `PYTHONPATH` while generating.
 
 The frozen service also carries CPython (PSF-2.0) and the shared libraries that interpreter links. Inspect the frozen folder (`src-tauri/engine`) after each freeze and add anything found.
+
+### Android
+
+The Android app (`android/`, built by `setup/build_android`) carries the window, the engine's Python service from `backend/requirements_android.txt` (fastapi, starlette, pydantic, pydantic_core, uvicorn, h11, wsproto, python-multipart, ptyprocess and their pure-Python dependencies, licences as in the table above; wsproto is MIT) and the engine module `ffb-py` built for `aarch64-linux-android` without its `gpu` feature, plus:
+
+| Component | License | Use |
+| --- | --- | --- |
+| Chaquopy 17.2.0 | MIT | embeds the Python runtime and runs the engine inside the app |
+| CPython 3.13 (Chaquopy's Android build), with OpenSSL 3 (Apache-2.0), SQLite 3 (public domain), bzip2 1.0.8 (bzip2-1.0.6) and xz 5.4.6 (0BSD and public domain) | PSF-2.0 | the Python runtime and the libraries it links |
+| AndroidX AppCompat, Activity, Core and WebKit | Apache-2.0 | the app's shell |
+| Kotlin standard library 2.2.21 | Apache-2.0 | the app's shell |
+
+`setup/notices_android.py` writes the APK's own `THIRD-PARTY-NOTICES.txt` from the packages installed for Android on every build, with the texts kept in `setup/licence_texts/android/`. The Android app bundles no FormSlot and no FFmpeg; it starts no program of its own besides the engine inside the app.
 
 ### Notes
 
