@@ -6,6 +6,7 @@ import './styles/dock-tokens.css';
 import './styles/terminal.css';
 import './styles/agent.css';
 import { formfabricDock } from './dock-adapter';
+import { MODEL_ASSISTANT_LABEL } from './ui/model-assistant';
 import { mountWorkspace } from './workspace';
 import { CaptionButtons } from './ui/caption-buttons';
 import { Commands, engineCommands, hasRequired } from './ui/commands';
@@ -354,7 +355,7 @@ export function startApp(): void {
 
   const mountPoint = q<HTMLElement>(app, '[data-region="workspace"]');
   mountWorkspace(mountPoint, deps);
-  const fabricDock = formfabricDock({ t, icons: { icon }, serviceUrl, language, onFail: (err) => toast(message(err), 'error') }, () => settings.show('Plugins'));
+  const fabricDock = formfabricDock({ t, icons: { icon }, serviceUrl, language, onFail: (err) => toast(message(err), 'error') }, () => settings.show('Plugins'), () => settings.show('Providers'));
   const dock = new Dock(fabricDock.adapter);
   fabricDock.attach(dock);
   dock.onTab = () => titlebar.syncDock(dock.isOpen(), dock.activeKind());
@@ -372,6 +373,11 @@ export function startApp(): void {
     else if (on !== dock.isOpen()) dock.toggle(on);
   });
   document.addEventListener('ff:dock-install', (e) => { void dock.install((e as CustomEvent<{ kind: string }>).detail.kind); });
+  document.addEventListener('ff:model-assistant', () => {
+    if (!dock.isOpen()) dock.toggle(true, 'none');
+    const name = t(MODEL_ASSISTANT_LABEL);
+    [...document.querySelectorAll<HTMLElement>('.ft-dock-tab.is-app')].find((tab) => tab.textContent?.trim() === name)?.click();
+  });
 
   const fonts = (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts;
   void Promise.race([fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).then(() => { revealApp(); void announceDesktopEntry(); void syncScale(); });

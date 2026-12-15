@@ -7,15 +7,16 @@ import { THEMES, readChoice, setAccent, setIntensity, setTheme } from './themes'
 import { canChooseTitlebar } from './caption-buttons';
 import { checkOf, numberRow, selectRow, sliderRow, toggleRow, type Row } from './controls';
 import { serviceUrl } from '../engine/service';
+import { providerSettings } from './providers';
 import { onDesktopEntry, setDesktopEntry } from '../shell/desktop-entry';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 
-export const PREF_SECTIONS = ['General', 'Interface', 'Workspace', 'Performance', 'History & Cache', 'Pattern', 'Drape', 'Viewport', 'Plugins'] as const;
+export const PREF_SECTIONS = ['General', 'Interface', 'Workspace', 'Performance', 'History & Cache', 'Pattern', 'Drape', 'Viewport', 'Providers', 'Plugins'] as const;
 export type PrefSection = (typeof PREF_SECTIONS)[number];
 
 const RAIL_ICONS: Record<PrefSection, string> = {
   General: 'pfGeneral', Interface: 'pfInterface', Workspace: 'pfWorkspace', Performance: 'pfPerformance', 'History & Cache': 'pfHistory',
-  Pattern: 'pen', Drape: 'panel', Viewport: 'layout3d', Plugins: 'pfPlugins',
+  Pattern: 'pen', Drape: 'panel', Viewport: 'layout3d', Providers: 'agentChat', Plugins: 'pfPlugins',
 };
 
 type SealState = { sealBroken?: unknown; sealWasBroken?: unknown };
@@ -191,6 +192,7 @@ export class SettingsDialog extends Dialog {
     nodemode.disabled = true;
     nodemodeRow.classList.add('is-off');
     onLanguage(() => this.paintSeal());
+    add('Providers', grp('Model Assistant', ...providerSettings()));
     add('Plugins',
       grp('Connected Apps', toggle('agentsAllowed', 'Allow outside agents').el, this.sealSay, mcpRow,
         note('Agents connect to the address above; every command in the menus is also a tool for them.'), nodemodeRow, soon()),

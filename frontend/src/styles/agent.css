@@ -64,3 +64,14 @@
 .ff-consent-card p { margin: 0 0 var(--space-4); color: var(--text-secondary); font-size: 13px; min-height: 54px; }
 .ff-consent-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
 .ff-consent-actions .ff-btn { min-width: 88px; height: 28px; }
+.ff-ma { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: var(--space-2); height: 100%; padding: var(--space-3); box-sizing: border-box; }
+.ff-ma-off { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.ff-ma-off[hidden], .ff-ma-ask[hidden] { display: none; }
+.ff-ma-off .ff-note, .ff-ma-now { margin: 0; min-height: 1.4em; }
+.ff-ma-log { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-2); }
+.ff-ma-line { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--bg-tertiary); color: var(--text-primary); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ff-ma-line.is-you { align-self: flex-end; max-width: 85%; background: var(--accent-soft); }
+.ff-ma-line.is-error { color: var(--danger-soft); }
+.ff-ma-ask { display: flex; gap: var(--space-2); }
+.ff-ma-ask .ff-input { flex: 1 1 auto; height: 28px; }
+.ff-ma-ask .ff-btn { height: 28px; }

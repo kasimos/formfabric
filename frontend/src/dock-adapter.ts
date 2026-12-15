@@ -3,8 +3,9 @@ import type { Dock } from './dock/dock';
 import { AgentLink } from './agent/agent-link';
 import { ChatPane } from './agent/chat-pane';
 import { Link, ServiceError, type DockDeps } from './agent/link';
+import { MODEL_ASSISTANT_LABEL, mountModelAssistant } from './ui/model-assistant';
 
-export type FabricKind = 'antigravity' | 'grok';
+export type FabricKind = 'antigravity' | 'grok' | 'opencode' | 'ollama';
 type Terminal = DockTerminal<FabricKind>;
 
 const EXIT = '{"type": "exit"}';
@@ -52,20 +53,22 @@ function channel(link: Link, id: string): DockChannel {
 
 export interface FabricDock { adapter: DockAdapter<FabricKind>; attach(dock: Dock<FabricKind>): void }
 
-export function formfabricDock(deps: DockDeps, openSettings: () => void): FabricDock {
+export function formfabricDock(deps: DockDeps, openSettings: () => void, openProviders: () => void): FabricDock {
   const link = new Link(deps.serviceUrl);
   const outside = new AgentLink(document.body, link, deps);
   let dock: Dock<FabricKind> | null = null;
   link.start();
   outside.start();
+  const assistantTab = { id: 'model-assistant', label: deps.t(MODEL_ASSISTANT_LABEL), icon: deps.icons.icon('agentChat', 14), mount: (host: HTMLElement) => mountModelAssistant(host, openProviders) };
   const adapter: DockAdapter<FabricKind> = {
     words: { app: 'formfabric', noun: 'garment', lead: LEAD, example: 'draw a front bodice panel 40 cm wide', start: './formfabric' },
+    strings: { grok: 'Grok Build' },
     placement: {
       mode: 'own',
       storage: { key: 'formfabric.dock' },
       sizes: { minHeight: 140, maxHeightShare: 0.7, defaultHeight: 280, minWidth: 320, maxWidthShare: 0.6, defaultWidth: 440 },
     },
-    tabs: () => ({ builtin: ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'] }),
+    tabs: () => ({ builtin: ['chat', 'shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'], own: [assistantTab] }),
     classes: { iconButton: 'ff-tt-btn', button: 'ff-btn', primaryButton: 'ff-btn is-primary', input: 'ff-input', select: 'ff-input', note: 'ff-note' },
     t: (_key, english) => deps.t(english),
     onTheme: (handler) => { document.addEventListener('nm:ui-settings-changed', handler); },

@@ -73,7 +73,8 @@ export function registerWindowCommands(ctx: WindowCtx): void {
       run: () => { document.dispatchEvent(new CustomEvent('ff:desktop-titlebar', { detail: { on: !document.documentElement.classList.contains('has-desktop-titlebar') } })); } },
     { id: 'app.terminal', label: 'Show Terminal', icon: 'terminal', keys: [], run: () => { document.dispatchEvent(new CustomEvent('ff:dock-toggle', { detail: { kind: 'shell' } })); } },
     { id: 'app.claude', label: 'Claude Code', icon: 'agent', run: () => { document.dispatchEvent(new CustomEvent('ff:dock-toggle', { detail: { kind: 'claude' } })); } },
-    ...([['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']] as const).map(([kind, name]): Command => ({
+    { id: 'app.model_assistant', label: 'Model Assistant', icon: 'agentChat', run: () => { document.dispatchEvent(new CustomEvent('ff:model-assistant')); } },
+    ...([['claude', 'Claude Code'], ['codex', 'Codex'], ['opencode', 'OpenCode'], ['grok', 'Grok Build'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['ollama', 'Ollama']] as const).map(([kind, name]): Command => ({
       id: `app.install_${kind}`, label: `Install ${name}`, run: () => { document.dispatchEvent(new CustomEvent('ff:dock-install', { detail: { kind } })); },
     })),
     { id: 'app.save_as', label: 'Save As...', keys: ['Mod+Shift+S'], run: async () => {
