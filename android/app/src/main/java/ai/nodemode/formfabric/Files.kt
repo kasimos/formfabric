@@ -1,14 +1,18 @@
 package ai.nodemode.formfabric
 
+import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.InputStream
+import java.io.OutputStream
 
 object Files {
     private const val NAME_MAX = 120
+    private const val SIZE_MAX = 1L shl 30
     private val unsafe = Regex("[^A-Za-z0-9 ._()-]")
     private val known = listOf(".ffbrc", ".dxf")
     private val byType = mapOf(
@@ -35,7 +39,20 @@ object Files {
         }
     }.getOrNull() ?: uri.lastPathSegment?.substringAfterLast('/')
 
+    private fun copyCapped(input: InputStream, out: OutputStream): Boolean {
+        val buffer = ByteArray(64 * 1024)
+        var total = 0L
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0) return true
+            total += n
+            if (total > SIZE_MAX) return false
+            out.write(buffer, 0, n)
+        }
+    }
+
     fun bringIn(context: Context, uri: Uri): File? = runCatching {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) return null
         val given = displayName(context, uri)?.let { unsafe.replace(it, "_").trim('.', ' ') }.orEmpty().take(NAME_MAX)
         val type = context.contentResolver.getType(uri)?.lowercase()
         val ending = known.firstOrNull { given.lowercase().endsWith(it) }
@@ -50,8 +67,15 @@ object Files {
         var target = File(inbox, name)
         var n = 2
         while (target.exists()) target = File(inbox, "$stem ($n).$ext").also { n++ }
-        context.contentResolver.openInputStream(uri)?.use { input -> FileOutputStream(target).use { input.copyTo(it) } }
-            ?: return null
+        val kept = try {
+            context.contentResolver.openInputStream(uri)?.use { input -> FileOutputStream(target).use { copyCapped(input, it) } } == true
+        } catch (e: Exception) {
+            false
+        }
+        if (!kept) {
+            target.delete()
+            return null
+        }
         target
     }.getOrNull()
 
