@@ -17,6 +17,7 @@ mod reveal;
 #[cfg(target_os = "linux")]
 mod system_wayland;
 mod text_edit;
+mod titlebar;
 mod traffic_lights;
 mod ui_scale;
 #[cfg(windows)]
@@ -489,13 +490,14 @@ fn single_instance() -> tauri::plugin::TauriPlugin<tauri::Wry> {
     plugin.build()
 }
 
-fn window_script(url: &str, key: Option<&str>) -> String {
+fn window_script(url: &str, key: Option<&str>, titlebar: &str) -> String {
     let url = serde_json::to_string(url).unwrap_or_default();
     let key = match key {
         Some(value) => format!("window.__FFB_WINDOW__={};", serde_json::to_string(value).unwrap_or_default()),
         None => String::new(),
     };
-    format!("(function(){{if(location.origin!=={url})return;window.__FFB_ENGINE__={url};{key}}})();")
+    let titlebar = serde_json::to_string(titlebar).unwrap_or_default();
+    format!("(function(){{if(location.origin!=={url})return;window.__FFB_ENGINE__={url};window.__FFB_TITLEBAR__={titlebar};{key}}})();")
 }
 
 fn main() {
@@ -549,7 +551,9 @@ fn main() {
             desktop_entry_status,
             desktop_entry_set,
             ui_scale::ui_scale_get,
-            ui_scale::ui_scale_set
+            ui_scale::ui_scale_set,
+            titlebar::titlebar_get,
+            titlebar::titlebar_set
         ])
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
@@ -689,8 +693,9 @@ fn main() {
                         .background_color(reveal::BACKGROUND)
                         .inner_size(width, height)
                         .min_inner_size(MIN_SIZE.0, MIN_SIZE.1)
+                        .decorations(titlebar::decorated(&handle))
                         .disable_drag_drop_handler()
-                        .initialization_script(window_script(&url, token.as_deref()))
+                        .initialization_script(window_script(&url, token.as_deref(), titlebar::mode(&handle)))
                         .on_navigation({
                             let handle = handle.clone();
                             move |url| match window_state::shell_choice(url) {

@@ -46,6 +46,18 @@ body { font-size: var(--fs-12); line-height: 1.35; }
 .cv-caption-btn { width: var(--cv-titlebar-h); height: 100%; display: grid; place-items: center; border: 0; background: transparent; color: var(--text-secondary); cursor: default; }
 .cv-caption-btn:hover { background: var(--border-light); color: var(--text-primary); }
 .cv-caption-btn.is-close:hover { background: var(--danger); color: var(--text-on-accent); }
+:root.has-caption-buttons .cv-titlebar { padding-right: calc(var(--cv-titlebar-h) * 3 + var(--space-3)); }
+.cv-edges { display: none; }
+:root.has-caption-buttons:not(.is-maximized) .cv-edges { display: block; position: fixed; inset: 0; pointer-events: none; z-index: var(--z-overlay-modal); }
+.cv-edge { position: absolute; pointer-events: auto; }
+.cv-edge[data-edge="North"] { top: 0; left: 8px; right: 8px; height: 4px; cursor: ns-resize; }
+.cv-edge[data-edge="South"] { bottom: 0; left: 8px; right: 8px; height: 4px; cursor: ns-resize; }
+.cv-edge[data-edge="West"] { left: 0; top: 8px; bottom: 8px; width: 4px; cursor: ew-resize; }
+.cv-edge[data-edge="East"] { right: 0; top: 8px; bottom: 8px; width: 4px; cursor: ew-resize; }
+.cv-edge[data-edge="NorthWest"] { left: 0; top: 0; width: 8px; height: 8px; cursor: nwse-resize; }
+.cv-edge[data-edge="SouthEast"] { right: 0; bottom: 0; width: 8px; height: 8px; cursor: nwse-resize; }
+.cv-edge[data-edge="NorthEast"] { right: 0; top: 0; width: 8px; height: 8px; cursor: nesw-resize; }
+.cv-edge[data-edge="SouthWest"] { left: 0; bottom: 0; width: 8px; height: 8px; cursor: nesw-resize; }
 .cv-dd-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; height: 28px; padding: 0 8px 0 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface-2); color: var(--text-primary); font: inherit; font-size: 13px; cursor: pointer; }
 .cv-dd-btn:disabled { color: var(--text-muted); cursor: default; }
 .cv-dd-native { display: none; }

@@ -183,9 +183,8 @@ export function startApp(): void {
   const about = new AboutDialog();
   let wsLayouts: WorkspaceLayouts | null = null;
   const titlebar = new TitleBar(q(app, '.cv-titlebar'), commands, (id) => { wsLayouts?.applyWorkspace(id); });
-  const captions = new CaptionButtons(q(app, '.cv-titlebar'), () => localStorage.getItem('formfabric.customTitleBar') === '1');
-  document.addEventListener('ff:title-bar', () => captions.sync());
-  document.addEventListener(PREFS_EVENT, () => captions.sync());
+  const captions = new CaptionButtons(q(app, '.cv-titlebar'));
+  document.addEventListener('ff:desktop-titlebar', (e) => { void captions.useDesktopTitlebar((e as CustomEvent<{ on: boolean }>).detail.on).then(() => native?.refresh()); });
   let agentsSent: Promise<unknown> = Promise.resolve();
   const pushAgents = (): void => {
     agentsSent = agentsSent.then(() => fetch(serviceUrl('/api/commands/agents.prefs'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ agentsAllowed: loadPrefs().agentsAllowed }) })).catch(() => undefined);

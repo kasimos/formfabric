@@ -102,7 +102,13 @@
   r.setAttribute('data-ft-dock-h', String(h));
   r.setAttribute('data-ft-dock-w', String(w));
   r.style.setProperty('--ft-dock-size', h + 'px');
-  r.style.setProperty('--ft-dock-wsize', w + 'px');})();
+  r.style.setProperty('--ft-dock-wsize', w + 'px');
+  if (window.__TAURI_INTERNALS__) {
+    if (/Mac/.test(navigator.platform)) r.classList.add('has-overlay-titlebar', 'has-native-menus');
+    else if (window.__FFB_TITLEBAR__ === 'desktop') r.classList.add('has-desktop-titlebar');
+    else r.classList.add('has-caption-buttons');
+  }
+})();
   </script>
   <link rel="stylesheet" href="/src/styles/fonts.css">
   <link rel="stylesheet" href="/src/styles/tokens.css">

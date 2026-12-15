@@ -55,7 +55,7 @@ export function buildMenus(commands: Commands, recent: () => string[], layoutSlo
     { label: 'Output', items: () => { used.clear(); return tidy(fixed(['app.output.panel', 'app.output.uv', '-', 'app.output.guides', 'app.output.topology', 'app.output.bake', 'app.output.gameready'])); } },
     { label: 'View', items: () => {
       used.clear();
-      return withGroup(fixed(['app.layout_2d', 'app.layout_split', 'app.layout_3d', '-', 'app.snap_grid', 'app.snap_points', 'app.snap_edges', '-', 'app.units_mm', 'app.units_cm', 'app.units_in', '-', 'app.zoom_in', 'app.zoom_out', 'app.zoom_reset', '-', 'app.theme_toggle', 'app.custom_title_bar', 'app.menus_in_window']), 'View');
+      return withGroup(fixed(['app.layout_2d', 'app.layout_split', 'app.layout_3d', '-', 'app.snap_grid', 'app.snap_points', 'app.snap_edges', '-', 'app.units_mm', 'app.units_cm', 'app.units_in', '-', 'app.zoom_in', 'app.zoom_out', 'app.zoom_reset', '-', 'app.theme_toggle', 'app.desktop_titlebar']), 'View');
     } },
     { label: 'Window', items: () => {
       used.clear();

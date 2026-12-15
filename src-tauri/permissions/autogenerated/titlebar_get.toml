@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-titlebar-get"
+description = "Enables the titlebar_get command without any pre-configured scope."
+commands.allow = ["titlebar_get"]
+
+[[permission]]
+identifier = "deny-titlebar-get"
+description = "Denies the titlebar_get command without any pre-configured scope."
+commands.deny = ["titlebar_get"]
