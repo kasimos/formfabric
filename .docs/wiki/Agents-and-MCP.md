@@ -15,7 +15,7 @@ An agent drafts and drapes garments through the same 255 commands the window use
 | `frontend/src/agent/` | formfabric's own Chat pane and the outside-agent consent dialog |
 | `backend/app/services/claude_code.py`, `agent_programs.py`, `agent_lookup.py`, `cmd_chat.py`, `cmd_terminal.py` | the dock's engine side: Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama tabs, finding the programs, Chat and the shell |
 | `backend/app/services/providers.py`, `backend/app/routers/providers.py`, `frontend/src/ui/providers.ts`, `frontend/src/ui/model-assistant.ts` | model providers (Preferences, Providers) and the Model Assistant tab, off by default, which runs formfabric's commands through `list_commands`, `describe_command` and `run_command` |
-| `android/`, `backend/formfabric_android.py`, `frontend/src/ui/termux.ts` | Android: the dock shows the Model Assistant and the Termux agents (Claude Code, Codex, OpenCode and Grok Build inside Termux); the other tabs stay on the desktop |
+| `android/`, `backend/formfabric_android.py`, `frontend/src/ui/termux.ts` | Android: the dock shows the Model Assistant, Ollama by its address and the Termux agents (Claude Code, Codex, OpenCode and Grok Build inside Termux); the other tabs stay on the desktop |
 | `setup/agents.py` | `agents sync`, `agents check` and `agents install [--dry-run]` |
 | `agents/manifest.json` | the agent kit's manifest (`form-agent-manifest`, version 1), written by `agents sync` |
 | `.mcp.json`, `.codex/config.toml`, `.cursor/mcp.json` | MCP registration for Claude Code, Codex and Cursor |

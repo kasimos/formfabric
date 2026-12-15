@@ -128,7 +128,7 @@ FormFabric for Android runs on Android 14 or newer (64-bit Arm): tablets, Samsun
 
 - **Files.** `.ffbrc` projects & DXF patterns open from Files or Share. Exports & File, Save a Copy to the Device go out through Android's save sheet.
 - **Engine.** The Rust engine is built as a Python module for Android & runs inside the app; the GPU solver stays on the desktop, the CPU solvers run.
-- **Agents.** The dock has the Model Assistant (any provider above) & Termux agents: Claude Code, Codex, OpenCode & Grok Build run inside Termux, and the dock lists the ones Termux has, or the two setup steps when it is not ready. The terminal, Cursor & Antigravity stay on the desktop.
+- **Agents.** The dock has the Model Assistant (any provider above), Ollama by its address (in Termux or on another computer) & Termux agents: Claude Code, Codex, OpenCode & Grok Build run inside Termux, and the dock lists the ones Termux has, or the two setup steps when it is not ready. The terminal, Cursor & Antigravity stay on the desktop.
 
 ```sh
 setup/build_android             # release-dist/formfabric-<version>-android-arm64.apk
