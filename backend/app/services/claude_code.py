@@ -10,7 +10,8 @@ from app.services import agent_lookup, agents, terminal
 from app.services.commands import CommandError, command
 
 KEEP_ENV = {"CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CONFIG_DIR"}
-OVERRIDES = {"claude": "FFB_CLAUDE_BIN", "codex": "FFB_CODEX_BIN", "cursor": "FFB_CURSOR_BIN", "antigravity": "FFB_ANTIGRAVITY_BIN", "grok": "FFB_GROK_BIN"}
+OVERRIDES = {"claude": "FFB_CLAUDE_BIN", "codex": "FFB_CODEX_BIN", "cursor": "FFB_CURSOR_BIN", "antigravity": "FFB_ANTIGRAVITY_BIN", "grok": "FFB_GROK_BIN",
+             "opencode": "FFB_OPENCODE_BIN", "ollama": "FFB_OLLAMA_BIN"}
 OTHERWISE = "give its path in the Agents settings"
 INSTALL = "Claude Code is not installed: install it from https://claude.com/claude-code, run claude once in a terminal to sign in, then open it here again"
 NOTE = ("You are Claude Code running in the terminal dock inside formfabric, the garment pattern and 3D drape app open on this computer. "
