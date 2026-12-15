@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.48.0 · 2026-12-15
+
+FormFabric for Android, a Model Assistant with the language model provider of your choice, OpenCode and Ollama in the dock, and FormFabric's own titlebar on Linux and Windows.
+
+- New: FormFabric for Android, on tablets, Samsung DeX, Chromebooks and phones running Android 14 or newer (64-bit Arm). It is the same window and garment engine as on a computer: the desktop layout with a mouse on a wide screen, a touch-sized layout on tablets and the pattern view first on phones, with the full menu row on each. `.ffbrc` projects and DXF patterns open from Files or Share; exports and File, Save a Copy to the Device go out through Android's save sheet. The GPU solver stays on the desktop; the other solvers run.
+- New: on Android, Claude Code, Codex, OpenCode and Grok Build run inside Termux. The dock's Termux agents tab lists the ones Termux has, and explains the two setup steps when Termux is not ready. An Ollama tab reaches an Ollama server by its address, in Termux or on another computer, and lists its models.
+- New: Preferences, Providers: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio or a provider of your own, with its address, its model list and its key. OpenCode's models are each sent to the endpoint they need. Keys stay in the system keychain; where there is none (Android, some Linux desktops) they are kept encrypted in FormFabric's data folder, on Android with a key held by the Android Keystore.
+- New: the Model Assistant, off by default and turned on in Preferences, Providers. Ask it in the dock's Model Assistant tab (Window, Model Assistant); it changes the garment through FormFabric's own commands, each one undoable.
+- New: OpenCode and Ollama in the agent dock, with Install OpenCode and Install Ollama. An OpenCode tab gets FormFabric's tools; an Ollama tab runs the model chosen for the Ollama provider.
+- New: Linux and Windows: FormFabric's own titlebar with the menus, minimise, maximise or restore and close, with resize edges on every side, from the first start. On Linux, Preferences, Workspace, Use the desktop's titlebar (or View, Use the Desktop's Titlebar) switches to your desktop's titlebar with the menus in the row under it.
+- Changed: Grok is now shown as Grok Build.
+- Changed: macOS: the menus are only in the menu bar at the top of the screen. The Keep the menus in the window option and View, Menus in Window are gone, and so is the Custom Title Bar option on Linux and Windows, where the own titlebar is now the default.
+- Known: the Android app was not built or run on a device in this release's checks, and the new titlebar was checked on no Linux or Windows desktop and the menu bar on no Mac.
+
 ## v0.47.0 · 2026-12-14
 
 The GPU solver in motion, and a drape test that measures the fabric physics.
