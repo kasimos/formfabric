@@ -1,0 +1,10 @@
+ffb-py==0.47.0
+fastapi==0.141.1
+starlette==1.10.0
+pydantic==2.14.4
+pydantic-core==2.50.5
+uvicorn==0.53.0
+h11==0.16.0
+wsproto==1.2.0
+python-multipart==0.0.32
+ptyprocess==0.7.0

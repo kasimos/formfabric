@@ -155,6 +155,8 @@ def _pump(session: Session, proc, gen: int) -> None:
 
 
 def _spawn(session: Session) -> None:
+    if config.is_android():
+        raise OSError(config.not_on_android("The terminal"))
     where = session.cwd if os.path.isdir(session.cwd) else str(Path.home())
     proc = PtyProcess.spawn(session.argv, cwd=where, env=session.env, dimensions=(session.rows, session.cols))
     session.proc = proc

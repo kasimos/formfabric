@@ -26,6 +26,9 @@ NOTICES_NAME = "THIRD-PARTY-NOTICES.txt"
 
 
 def notices_path() -> Path:
+    given = os.environ.get("FFB_NOTICES", "").strip()
+    if given:
+        return Path(given)
     bundled = getattr(sys, "_MEIPASS", None)
     return Path(bundled) / NOTICES_NAME if is_frozen() and bundled else REPO / NOTICES_NAME
 
@@ -57,6 +60,14 @@ def is_desktop() -> bool:
 
 def is_frozen() -> bool:
     return bool(getattr(sys, "frozen", False))
+
+
+def is_android() -> bool:
+    return os.environ.get("FFB_PLATFORM") == "android" or hasattr(sys, "getandroidapilevel")
+
+
+def not_on_android(what: str) -> str:
+    return f"{what} is not available in FormFabric for Android. Use FormFabric on a computer for it."
 
 
 def cors_origins() -> list[str]:
