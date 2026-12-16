@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.48.1 · 2026-12-16
+
+A small fix release.
+
+### Fixed
+
+- The Android app builds again: the build fetches Python's Android runtime from Google's mirror when Maven Central turns it away, and checks it against a pinned fingerprint.
+- The Android build uses the maturin version that pydantic-core needs to build its Android wheel.
+
 ## v0.48.0 · 2026-12-15
 
 FormFabric for Android, a Model Assistant with the language model provider of your choice, OpenCode and Ollama in the dock, and FormFabric's own titlebar on Linux and Windows.

@@ -29,7 +29,11 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 REQUIREMENTS = REPO / "backend" / "requirements_android.txt"
 CHAQUOPY_PYTHON = "3.13.16-0"
-TARGET_URL = "https://repo.maven.apache.org/maven2/com/chaquo/python/target/{v}/target-{v}-arm64-v8a.zip"
+TARGET_URLS = (
+    "https://repo.maven.apache.org/maven2/com/chaquo/python/target/{v}/target-{v}-arm64-v8a.zip",
+    "https://maven-central.storage-download.googleapis.com/maven2/com/chaquo/python/target/{v}/target-{v}-arm64-v8a.zip",
+)
+TARGET_SHA256 = "fae8cfd4d3910b6f978b22279fe820c0c6ba49d0ea20f7b106aa6130f1c8f355"
 ABI = "arm64-v8a"
 TRIPLE = "aarch64-linux-android"
 API = 24
@@ -59,9 +63,23 @@ def fetch(url: str, tries: int = 6) -> bytes:
     raise SystemExit(f"could not fetch {url}")
 
 
+def target() -> bytes:
+    for url in TARGET_URLS:
+        address = url.format(v=CHAQUOPY_PYTHON)
+        try:
+            data = fetch(address, tries=3)
+        except (urllib.error.URLError, OSError) as err:
+            print(f"{address}: {err}; trying the next source", file=sys.stderr)
+            continue
+        if hashlib.sha256(data).hexdigest() != TARGET_SHA256:
+            raise SystemExit(f"the Chaquopy runtime from {address} does not match its pinned SHA-256")
+        return data
+    raise SystemExit("no source served the Chaquopy runtime")
+
+
 def runtime(work: Path) -> Path:
     folder = work / "chaquopy-target"
-    with zipfile.ZipFile(io.BytesIO(fetch(TARGET_URL.format(v=CHAQUOPY_PYTHON)))) as bundle:
+    with zipfile.ZipFile(io.BytesIO(target())) as bundle:
         bundle.extractall(folder)
     libs = folder / "jniLibs" / ABI
     if not (libs / "libpython3.13.so").is_file():

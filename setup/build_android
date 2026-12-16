@@ -53,7 +53,7 @@ rm -rf "$STAGE/python" "$STAGE/site"
 mkdir -p "$STAGE/wheels" "$STAGE/python"
 [ -d "$STAGE/venv" ] || python3.13 -m venv "$STAGE/venv"
 "$STAGE/venv/bin/python" -m pip install -q --upgrade pip
-"$STAGE/venv/bin/python" -m pip install -q maturin==1.11.5
+"$STAGE/venv/bin/python" -m pip install -q maturin==1.16.0
 "$STAGE/venv/bin/python" setup/android_wheels.py --ndk "$NDK_HOME" --out "$STAGE/wheels"
 
 say "3 of 5: the engine, the formfabric package and the window, staged for Chaquopy"
