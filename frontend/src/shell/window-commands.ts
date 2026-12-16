@@ -1,3 +1,5 @@
+import { onAndroid } from '../ui/android';
+import { canChooseTitlebar } from '../ui/caption-buttons';
 import type { Command, Commands } from '../ui/commands';
 import { confirmAction, promptName } from '../ui/dialogs';
 import { t } from '../ui/i18n';
@@ -6,7 +8,6 @@ import { loadPrefs, updatePrefs, UNITS, type Prefs } from '../ui/prefs';
 import { PREF_SECTIONS } from '../ui/settings';
 import { DEFAULT_THEME, readChoice, setTheme } from '../ui/themes';
 import { zoomIn, zoomOut, zoomReset } from '../ui/ui-scale';
-import { toast } from '../ui/toast';
 import { nativeDialogs, pickPath } from './file-dialog';
 import type { LayoutState } from './layout';
 import type { Session } from './session';
@@ -34,7 +35,6 @@ export const SAMPLE_BODIES: ReadonlyArray<readonly [string, string, string | nul
 
 const REPO = 'https://github.com/nodemode-dev/formfabric';
 const inTauri = (): boolean => '__TAURI_INTERNALS__' in window;
-const isMac = /Mac/.test(navigator.platform);
 
 function edit(action: 'cut' | 'copy' | 'paste' | 'selectAll'): void {
   if (textFieldFocused()) { document.execCommand(action); return; }
@@ -70,15 +70,12 @@ export function registerWindowCommands(ctx: WindowCtx): void {
     { id: 'app.zoom_in', label: 'Zoom In', keys: ['Mod+='], run: () => void zoomIn() },
     { id: 'app.zoom_out', label: 'Zoom Out', keys: ['Mod+-'], run: () => void zoomOut() },
     { id: 'app.zoom_reset', label: 'Actual Size', keys: ['Mod+0'], run: () => void zoomReset() },
-    { id: 'app.custom_title_bar', label: 'Custom Title Bar', enabled: () => inTauri() && !isMac, checked: () => localStorage.getItem('formfabric.customTitleBar') === '1', run: () => { localStorage.setItem('formfabric.customTitleBar', localStorage.getItem('formfabric.customTitleBar') === '1' ? '0' : '1'); document.dispatchEvent(new CustomEvent('ff:title-bar')); } },
-    { id: 'app.menus_in_window', label: 'Menus in Window', enabled: () => inTauri() && isMac, checked: () => localStorage.getItem('formfabric.menusInWindow') === '1', run: () => {
-      const on = localStorage.getItem('formfabric.menusInWindow') !== '1';
-      localStorage.setItem('formfabric.menusInWindow', on ? '1' : '0');
-      toast(on ? t('The menus stay in the window from the next start.') : t('The menus go to the menu bar from the next start.'));
-    } },
-    { id: 'app.terminal', label: 'Show Terminal', icon: 'terminal', keys: [], run: () => { document.dispatchEvent(new CustomEvent('ff:dock-toggle', { detail: { kind: 'shell' } })); } },
-    { id: 'app.claude', label: 'Claude Code', icon: 'agent', run: () => { document.dispatchEvent(new CustomEvent('ff:dock-toggle', { detail: { kind: 'claude' } })); } },
-    ...([['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']] as const).map(([kind, name]): Command => ({
+    { id: 'app.desktop_titlebar', label: "Use the Desktop's Titlebar", enabled: () => canChooseTitlebar(), checked: () => document.documentElement.classList.contains('has-desktop-titlebar'),
+      run: () => { document.dispatchEvent(new CustomEvent('ff:desktop-titlebar', { detail: { on: !document.documentElement.classList.contains('has-desktop-titlebar') } })); } },
+    { id: 'app.terminal', label: 'Show Terminal', icon: 'terminal', keys: [], enabled: () => !onAndroid(), run: () => { document.dispatchEvent(new CustomEvent('ff:dock-toggle', { detail: { kind: 'shell' } })); } },
+    { id: 'app.claude', label: 'Claude Code', icon: 'agent', enabled: () => !onAndroid(), run: () => { document.dispatchEvent(new CustomEvent('ff:dock-toggle', { detail: { kind: 'claude' } })); } },
+    { id: 'app.model_assistant', label: 'Model Assistant', icon: 'agentChat', run: () => { document.dispatchEvent(new CustomEvent('ff:model-assistant')); } },
+    ...([['claude', 'Claude Code'], ['codex', 'Codex'], ['opencode', 'OpenCode'], ['grok', 'Grok Build'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['ollama', 'Ollama']] as const).map(([kind, name]): Command => ({
       id: `app.install_${kind}`, label: `Install ${name}`, run: () => { document.dispatchEvent(new CustomEvent('ff:dock-install', { detail: { kind } })); },
     })),
     { id: 'app.save_as', label: 'Save As...', keys: ['Mod+Shift+S'], run: async () => {

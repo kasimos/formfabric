@@ -69,8 +69,8 @@ def close(id: str) -> dict:
     return {"closed": id}
 
 
-@command("terminal.agent", "Open an Agent Program", {"kind": {"type": "string", "description": "codex, cursor, antigravity or grok"}, "cols": {"type": "integer"}, "rows": {"type": "integer"}},
-         description="Starts Codex, Cursor's agent, Antigravity or Grok in a terminal tab of formfabric's dock, connected to formfabric's MCP tools with a key made for that tab and ended when it closes. The window only.")
+@command("terminal.agent", "Open an Agent Program", {"kind": {"type": "string", "description": "codex, opencode, grok, cursor, antigravity or ollama"}, "cols": {"type": "integer"}, "rows": {"type": "integer"}},
+         description="Starts Codex, OpenCode, Grok Build, Cursor's agent or Antigravity in a terminal tab of formfabric's dock, connected to formfabric's MCP tools with a key made for that tab and ended when it closes, or Ollama with the model chosen in Preferences, Providers. The window only.")
 def agent(kind: str, cols: int | None = None, rows: int | None = None) -> dict:
     try:
         return agent_programs.open_terminal(kind, min(1000, max(10, cols or 100)), min(1000, max(4, rows or 30)))
@@ -83,13 +83,13 @@ def agent(kind: str, cols: int | None = None, rows: int | None = None) -> dict:
 
 
 @command("agents.status", "Agent Programs", {"fresh": {"type": "boolean"}},
-         description="Whether Claude Code, Codex, Cursor's agent, Antigravity and Grok are installed and start: for each, its path, version, how it was found, where formfabric looked and the line that installs it. The window only.")
+         description="Whether Claude Code, Codex, OpenCode, Grok Build, Cursor's agent, Antigravity and Ollama are installed and start: for each, its path, version, how it was found, where formfabric looked and the line that installs it. The window only.")
 def agents_status(fresh: bool | None = None) -> dict:
     return agent_programs.status(bool(fresh))
 
 
-@command("agents.install", "Install an Agent Program", {"kind": {"type": "string", "description": "claude, codex, cursor, antigravity or grok"}, "cols": {"type": "integer"}, "rows": {"type": "integer"}},
-         description="Runs the maker's install command for Claude Code, Codex, Cursor, Antigravity or Grok in a new terminal tab of formfabric's dock titled Install <Program>, which shows the command; PowerShell on Windows, the login shell elsewhere. The window only.")
+@command("agents.install", "Install an Agent Program", {"kind": {"type": "string", "description": "claude, codex, opencode, grok, cursor, antigravity or ollama"}, "cols": {"type": "integer"}, "rows": {"type": "integer"}},
+         description="Runs the maker's install command for Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity or Ollama in a new terminal tab of formfabric's dock titled Install <Program>, which shows the command; PowerShell on Windows, the login shell elsewhere. The window only.")
 def agents_install(kind: str, cols: int | None = None, rows: int | None = None) -> dict:
     try:
         return agent_programs.install_tab(kind, min(1000, max(10, cols or 100)), min(1000, max(4, rows or 30)))

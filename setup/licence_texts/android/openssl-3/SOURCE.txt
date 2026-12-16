@@ -1,0 +1,5 @@
+OpenSSL 3 is Apache-2.0; Chaquopy's Python links it for ssl and hashlib. The text is the Apache License 2.0 as published by the ASF.
+Repository: https://github.com/openssl/openssl
+Ref: openssl-3.x as bundled in Chaquopy's Python 3.13
+Files:
+  LICENSE.txt: https://www.apache.org/licenses/LICENSE-2.0.txt

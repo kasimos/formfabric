@@ -18,6 +18,7 @@ Own `frontend/`. Vanilla TypeScript, no framework, no icon library. Hands back U
 5. Icons are inline SVG with `currentColor` in one module. Never the three-star sparkle.
 6. Apply the theme before first paint. Write one node and one property at a time; reserve space before content arrives.
 7. Strings go through i18n; no other product's names in labels.
+8. Menus: one command list feeds the in-window menu bar, the macOS global menu (`ui/native-menu.ts`, macOS only, never a menu bar inside a window there), shortcuts, the palette and the Model Assistant. The titlebar per platform, the Android menu row and the providers settings are in `sub-skills/android/SUB-SKILL.md`.
 
 ## Gate
 

@@ -2,6 +2,18 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.48.0 · 2026-12-15 · titlebar, providers, Model Assistant, Android
+
+- index.html boot script :: decides the chrome before first paint. In Tauri: macOS gets `has-overlay-titlebar` and `has-native-menus`; elsewhere `window.__FFB_TITLEBAR__` (set by the shell's initialization script) gives `has-desktop-titlebar` or `has-caption-buttons`. On Android `__FORM_PLATFORM__` gives `data-platform="android"` and `data-form`. `has-caption-buttons` reserves the caption buttons' width in the titlebar, so nothing moves when `CaptionButtons` mounts.
+- ui/caption-buttons.ts :: `titlebarMode()` is `own`, `desktop`, `mac` or `none`. The buttons, the drag on empty titlebar space, double-click to maximise and eight resize grips (`cv-edges`, hidden while maximised) work only in `own`. `useDesktopTitlebar(on)` calls `titlebar_set`, which writes the setting and sets the live window's decorations; the next start builds the window that way. The old `formfabric.customTitleBar` and `formfabric.menusInWindow` keys are no longer read.
+- ui/native-menu.ts :: macOS only, always; a failed build no longer drops `has-native-menus`, so no menu bar is ever drawn in a macOS window.
+- ui/providers.ts :: `providerSettings()` builds Preferences, Providers in place: the provider select and the model datalist are patched by key, the key line and the status line have reserved heights. A custom provider is `custom-N`; removing one clears its key first. `ff:providers` tells the Model Assistant tab about changes.
+- ui/model-assistant.ts :: the dock's own tab `model-assistant`; the log only appends lines. `app.model_assistant` opens the dock and clicks the tab by its title, as the dock module has no public select for own tabs.
+- dock-adapter.ts :: `strings.grok` relabels the module's Grok as Grok Build; OpenCode and Ollama are extra builtin kinds whose labels come from the engine's status rows. The shared dock module is unchanged (2.3.1).
+- ui/android.ts, ui/termux.ts, styles/android.css :: the bridge `FormfabricAndroid` answers through `__formfabricAndroidDone(token, text)`; `__formfabricOpen(paths)` opens shared files after the engine is up. On Android the dock offers only the Model Assistant and Termux agents tabs. The titlebar becomes a flex row that scrolls sideways; tablet and phone get 48 px rows, 40 px menu buttons and menu items. A phone starts on Pattern Only when the layout was split. Exports (`ANDROID_EXPORTS` in app.ts) and Save a Copy to the Device hand the written file to the save sheet.
+- ui/ollama.ts :: the Android dock's Ollama tab reaches an Ollama server by its address (on the device in Termux or on another computer): Load Models saves the address to the Ollama provider and reads its model list; choosing a model makes Ollama the active provider. Its select is `data-native` and its labels are strings the tables already hold.
+- Strings: 41 new ones in all 27 full tables (providers, Model Assistant, Termux agents, the titlebar setting, the install commands, Save a Copy to the Device).
+
 ## v0.43.0 · 2026-12-13 · FormShot
 
 - viz/formshot.ts :: `FormShot` · a `Pop` after Schematic: a status note (fixed 22 px line, text changed in place), Send to FormShot, Keep in step (toggles `formshot.send {follow: true}` and `formshot.stop`, marked `is-on` while following; the toolbar button is marked too). Status is read when the menu opens. The camera sent is the orbit camera's eye and target with the focal length for the same horizontal angle on a 36 mm sensor: `36 / 2 / tan(hfov / 2)`, `hfov = 2 atan(tan(fov / 2) aspect)`.

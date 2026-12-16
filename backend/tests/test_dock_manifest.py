@@ -67,7 +67,7 @@ def test_only_stand_in_agent_programs_are_found(tmp_path):
     from app.services import agent_lookup
 
     assert agent_lookup.system_folders() == []
-    for name in ("claude", "codex", "cursor-agent", "agy", "grok"):
+    for name in ("claude", "codex", "cursor-agent", "agy", "grok", "opencode", "ollama"):
         found = shutil.which(name)
         assert found is None or "formfabric-tests-" in found, found
     assert os.environ["SHELL"].endswith(os.path.join("shell", "sh")) or os.name == "nt"

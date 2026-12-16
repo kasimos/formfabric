@@ -4,24 +4,23 @@ import { icon } from './icons';
 import { language, languages, onLanguage, setLanguage, t, type Lang } from './i18n';
 import { DEFAULT_PREFS, FONT_SIZES, LAYOUTS, UNITS, loadPrefs, resetPrefs, updatePrefs, type Prefs } from './prefs';
 import { THEMES, readChoice, setAccent, setIntensity, setTheme } from './themes';
+import { canChooseTitlebar } from './caption-buttons';
 import { checkOf, numberRow, selectRow, sliderRow, toggleRow, type Row } from './controls';
 import { serviceUrl } from '../engine/service';
+import { providerSettings } from './providers';
 import { onDesktopEntry, setDesktopEntry } from '../shell/desktop-entry';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 
-export const PREF_SECTIONS = ['General', 'Interface', 'Workspace', 'Performance', 'History & Cache', 'Pattern', 'Drape', 'Viewport', 'Plugins'] as const;
+export const PREF_SECTIONS = ['General', 'Interface', 'Workspace', 'Performance', 'History & Cache', 'Pattern', 'Drape', 'Viewport', 'Providers', 'Plugins'] as const;
 export type PrefSection = (typeof PREF_SECTIONS)[number];
 
 const RAIL_ICONS: Record<PrefSection, string> = {
   General: 'pfGeneral', Interface: 'pfInterface', Workspace: 'pfWorkspace', Performance: 'pfPerformance', 'History & Cache': 'pfHistory',
-  Pattern: 'pen', Drape: 'panel', Viewport: 'layout3d', Plugins: 'pfPlugins',
+  Pattern: 'pen', Drape: 'panel', Viewport: 'layout3d', Providers: 'agentChat', Plugins: 'pfPlugins',
 };
 
 type SealState = { sealBroken?: unknown; sealWasBroken?: unknown };
 const RAIL_KEY = 'formfabric.prefsRailCollapsed';
-const TITLE_BAR_KEY = 'formfabric.customTitleBar';
-const MENUS_KEY = 'formfabric.menusInWindow';
-const isMac = /Mac/.test(navigator.platform);
 
 function stored(key: string): boolean {
   try { return localStorage.getItem(key) === '1'; } catch { return false; }
@@ -99,10 +98,10 @@ export class SettingsDialog extends Dialog {
       });
     });
 
-    const titleBar = checkOf('Use a custom title bar', () => stored(TITLE_BAR_KEY), (on) => { store(TITLE_BAR_KEY, on); this.onPrefs(loadPrefs(), ['customTitleBar']); });
-    const menusIn = checkOf('Keep the menus in the window (next start)', () => stored(MENUS_KEY), (on) => store(MENUS_KEY, on));
-    titleBar.disable(!('__TAURI_INTERNALS__' in window) || isMac);
-    menusIn.disable(!('__TAURI_INTERNALS__' in window) || !isMac);
+    const titleBar = checkOf("Use the desktop's titlebar", () => document.documentElement.classList.contains('has-desktop-titlebar'),
+      (on) => document.dispatchEvent(new CustomEvent('ff:desktop-titlebar', { detail: { on } })));
+    setHidden(titleBar.el, !canChooseTitlebar());
+    this.titleRow = titleBar;
     const appMenu = toggleRow('Add to the applications menu (AppImage)', (on) => void setDesktopEntry(on));
     onDesktopEntry((s) => { setHidden(appMenu.el, !s?.appimage); appMenu.set(!!s?.enabled); });
 
@@ -146,7 +145,7 @@ export class SettingsDialog extends Dialog {
 
     add('Workspace',
       grp('Layout', pickRow('defaultLayout', 'Layout at start', [['split', 'Pattern and 3D'], ['2d', 'Pattern only'], ['3d', '3D only']]).el, toggle('rememberLayout', 'Remember the layout between sessions').el),
-      grp('Window', titleBar.el, menusIn.el, appMenu.el),
+      grp('Window', titleBar.el, appMenu.el),
       grp('Settings File', ...(['app.settings_export', 'app.settings_import'] as const).map((id) => {
         const b = el<HTMLButtonElement>(`<button class="cv-btn" type="button" data-cmd="${id}">${id === 'app.settings_export' ? 'Export Settings...' : 'Import Settings...'}</button>`);
         b.addEventListener('click', () => document.dispatchEvent(new CustomEvent('ff:command', { detail: { id } })));
@@ -193,6 +192,7 @@ export class SettingsDialog extends Dialog {
     nodemode.disabled = true;
     nodemodeRow.classList.add('is-off');
     onLanguage(() => this.paintSeal());
+    add('Providers', grp('Model Assistant', ...providerSettings()));
     add('Plugins',
       grp('Connected Apps', toggle('agentsAllowed', 'Allow outside agents').el, this.sealSay, mcpRow,
         note('Agents connect to the address above; every command in the menus is also a tool for them.'), nodemodeRow, soon()),
@@ -247,6 +247,7 @@ export class SettingsDialog extends Dialog {
   private intensity!: Row<number>;
   private nodemode!: HTMLInputElement;
   private syncScale: () => void = () => undefined;
+  private titleRow: Row<boolean> | null = null;
 
   private keep<T>(key: keyof Prefs, row: Row<T>): Row<T> {
     this.rows.set(key, row as unknown as Row<never>);
@@ -263,6 +264,7 @@ export class SettingsDialog extends Dialog {
     this.rows.get('language')?.set(language() as never);
     this.intensity.set(Math.round((readChoice().intensity ?? 1) * 100));
     this.syncScale();
+    this.titleRow?.set(document.documentElement.classList.contains('has-desktop-titlebar'));
     setValue(this.nodemode, this.prefs.nodemodeUrl);
     this.paintSeal();
     void fetch(serviceUrl('/api/mcp/status'), { cache: 'no-store' })

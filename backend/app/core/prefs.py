@@ -10,6 +10,8 @@ DEFAULTS: dict = {
     "claudeFirstMessage": "",
     "agentsAllowed": True,
     "agentFolders": [],
+    "providers": {},
+    "assistant": {"enabled": False},
 }
 _lock = threading.Lock()
 

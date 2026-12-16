@@ -1,0 +1,5 @@
+XZ Utils (liblzma) is linked into Chaquopy's Python for the lzma module.
+Repository: https://github.com/tukaani-project/xz
+Ref: v5.4.6
+Files:
+  COPYING: https://github.com/tukaani-project/xz/blob/v5.4.6/COPYING

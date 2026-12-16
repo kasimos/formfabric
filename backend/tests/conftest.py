@@ -15,7 +15,7 @@ for name in [k for k in os.environ if k.startswith(("FFB_", "FORMFABRIC_"))]:
     del os.environ[name]
 os.environ.update(FORMFABRIC_DATA_DIR=str(_SANDBOX / "data"), FFB_PORT=str(PORT), HOME=str(_SANDBOX / "home"), XDG_DATA_HOME=str(_SANDBOX / "share"))
 (_SANDBOX / "home").mkdir()
-AGENT_NAMES = ("claude", "codex", "cursor-agent", "agent", "agy", "grok")
+AGENT_NAMES = ("claude", "codex", "cursor-agent", "agent", "agy", "grok", "opencode", "ollama")
 AGENT_CALLS = _SANDBOX / "agent-calls.log"
 AGENT_SHELL = """#!/bin/sh
 script=""

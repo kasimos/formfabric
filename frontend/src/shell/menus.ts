@@ -41,7 +41,7 @@ export function buildMenus(commands: Commands, recent: () => string[], layoutSlo
       const others = group('Export');
       const sub: MenuItem[] = [...exports, ...(exports.length && others.length ? ['-' as const] : []), ...others];
       const samples: MenuItem[] = SAMPLES.map(([n, label]) => ({ label, items: fixed(SAMPLE_BODIES.map(([slot]) => `app.sample.${n}.${slot}`)) }));
-      return tidy([...fixed(['app.home', '-', 'file.new', 'file.open']), { label: 'Open Recent', items: files.length ? [...files, '-', 'app.clear_recent'] : NONE }, { label: 'Open Sample', items: samples }, '-', ...fixed(['file.save', 'app.save_as']), ...(sub.length ? ['-' as const, { label: 'Export', items: sub }] : []), '-', ...fixed(['app.close', '-', 'app.exit'])]);
+      return tidy([...fixed(['app.home', '-', 'file.new', 'file.open']), { label: 'Open Recent', items: files.length ? [...files, '-', 'app.clear_recent'] : NONE }, { label: 'Open Sample', items: samples }, '-', ...fixed(['file.save', 'app.save_as', 'app.save_copy']), ...(sub.length ? ['-' as const, { label: 'Export', items: sub }] : []), '-', ...fixed(['app.close', '-', 'app.exit'])]);
     } },
     { label: 'Edit', items: () => {
       used.clear();
@@ -55,12 +55,12 @@ export function buildMenus(commands: Commands, recent: () => string[], layoutSlo
     { label: 'Output', items: () => { used.clear(); return tidy(fixed(['app.output.panel', 'app.output.uv', '-', 'app.output.guides', 'app.output.topology', 'app.output.bake', 'app.output.gameready'])); } },
     { label: 'View', items: () => {
       used.clear();
-      return withGroup(fixed(['app.layout_2d', 'app.layout_split', 'app.layout_3d', '-', 'app.snap_grid', 'app.snap_points', 'app.snap_edges', '-', 'app.units_mm', 'app.units_cm', 'app.units_in', '-', 'app.zoom_in', 'app.zoom_out', 'app.zoom_reset', '-', 'app.theme_toggle', 'app.custom_title_bar', 'app.menus_in_window']), 'View');
+      return withGroup(fixed(['app.layout_2d', 'app.layout_split', 'app.layout_3d', '-', 'app.snap_grid', 'app.snap_points', 'app.snap_edges', '-', 'app.units_mm', 'app.units_cm', 'app.units_in', '-', 'app.zoom_in', 'app.zoom_out', 'app.zoom_reset', '-', 'app.theme_toggle', 'app.desktop_titlebar']), 'View');
     } },
     { label: 'Window', items: () => {
       used.clear();
       const slots = fixed(layoutSlots());
-      const head = fixed(['app.ws_pattern', 'app.ws_sew', 'app.ws_drape', 'app.ws_animate', 'app.ws_render', 'app.ws_uv', 'app.ws_retopo', '-', 'app.library', 'app.library_snapshots', 'app.library_components', 'app.objects', 'app.assist', '-', 'app.terminal', 'app.claude', '-']);
+      const head = fixed(['app.ws_pattern', 'app.ws_sew', 'app.ws_drape', 'app.ws_animate', 'app.ws_render', 'app.ws_uv', 'app.ws_retopo', '-', 'app.library', 'app.library_snapshots', 'app.library_components', 'app.objects', 'app.assist', '-', 'app.terminal', 'app.claude', 'app.model_assistant', '-']);
       const manage = fixed(['app.layout.save', 'app.layout.delete']);
       return tidy([...head, { label: 'Layouts', items: tidy([...slots, ...(slots.length ? ['-' as const] : []), ...manage]) }, '-', ...fixed(['app.key_hints', 'app.settings_export', 'app.settings_import'])]);
     } },

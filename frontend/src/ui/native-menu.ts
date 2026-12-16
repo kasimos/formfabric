@@ -4,12 +4,7 @@ import { anyDialogOpen } from './dialogs';
 import { t } from './i18n';
 import { VERSION } from '../version';
 
-export const wantsNativeMenus = (): boolean => '__TAURI_INTERNALS__' in window && /Mac/.test(navigator.platform) && !menusInWindow();
-
-export const MENUS_IN_WINDOW_KEY = 'formfabric.menusInWindow';
-export function menusInWindow(): boolean {
-  try { return localStorage.getItem(MENUS_IN_WINDOW_KEY) === '1'; } catch { return false; }
-}
+export const wantsNativeMenus = (): boolean => '__TAURI_INTERNALS__' in window && /Mac/.test(navigator.platform);
 
 const NAMES: Record<string, string> = { Mod: 'CmdOrCtrl', Alt: 'Alt', Shift: 'Shift', Ctrl: 'Ctrl', Plus: 'Plus', '=': '=', '-': '-', '[': '[', ']': ']', ',': ',', '.': '.', '/': '/', ';': ';', "'": "'", '\\': '\\', '`': '`', Delete: 'Delete', Backspace: 'Backspace', Escape: 'Escape', Enter: 'Enter', Tab: 'Tab', Space: 'Space', Up: 'Up', Down: 'Down', Left: 'Left', Right: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown' };
 
@@ -154,7 +149,6 @@ export class NativeMenus {
       if (!document.documentElement.classList.contains('has-native-menus')) document.documentElement.classList.add('has-native-menus');
     } catch (err) {
       this.late = false;
-      if (!this.items.length) document.documentElement.classList.remove('has-native-menus');
       throw err;
     } finally {
       this.building = false;

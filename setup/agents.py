@@ -184,7 +184,7 @@ def sync(check: bool) -> int:
 
 
 MANIFEST = ROOT / "agents" / "manifest.json"
-DOCK = {"present": True, "positions": ["bottom", "right"], "tabs": ["chat", "terminal", "claude-code", "codex", "cursor", "antigravity", "grok"]}
+DOCK = {"present": True, "positions": ["bottom", "right"], "tabs": ["chat", "terminal", "claude-code", "codex", "opencode", "grok-build", "cursor", "antigravity", "ollama", "providers"]}
 CLIENTS = ("claude", "codex", "cursor", "antigravity")
 DOCK_DIR = ROOT / "frontend" / "src" / "dock"
 DOCK_MANIFEST = DOCK_DIR / "MANIFEST.json"

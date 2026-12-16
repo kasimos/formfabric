@@ -6,6 +6,8 @@ import './styles/dock-tokens.css';
 import './styles/terminal.css';
 import './styles/agent.css';
 import { formfabricDock } from './dock-adapter';
+import { MODEL_ASSISTANT_LABEL } from './ui/model-assistant';
+import { formFactor, onAndroid, saveOutside, startAndroid } from './ui/android';
 import { mountWorkspace } from './workspace';
 import { CaptionButtons } from './ui/caption-buttons';
 import { Commands, engineCommands, hasRequired } from './ui/commands';
@@ -51,6 +53,11 @@ const SHELL = '<div class="cv-app"><header class="cv-titlebar"></header><main cl
 const FONT_BASE = [9, 10, 11, 12, 13, 14, 16, 18];
 const FONT_SCALE = { small: 0.92, normal: 1, large: 1.1 };
 const message = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+const ANDROID_EXPORTS = new Set(['exchange.export_dxf', 'fabric.export', 'export.run', 'gameready.run', 'schematic.export', 'component.save', 'capture.write']);
+const offerCopy = async (path: string): Promise<void> => {
+  const label = await saveOutside(path);
+  if (label) toast(`${t('Saved a copy as')} ${label}`);
+};
 
 class AboutDialog extends Dialog {
   constructor() {
@@ -132,6 +139,7 @@ export function startApp(): void {
     const end = status.working(c.label);
     try {
       const result = await call(c.id, args ?? {});
+      if (onAndroid() && typeof args?.path === 'string' && ANDROID_EXPORTS.has(c.id)) void offerCopy(args.path);
       const path = typeof args?.path === 'string' ? args.path : session.path;
       if (c.id === 'file.new') session.set(null, false);
       else if ((c.id === 'file.open' || c.id === 'file.save') && path) { session.set(path, false); session.remember(path, loadPrefs().recentFileCount); void session.pull(); }
@@ -183,9 +191,8 @@ export function startApp(): void {
   const about = new AboutDialog();
   let wsLayouts: WorkspaceLayouts | null = null;
   const titlebar = new TitleBar(q(app, '.cv-titlebar'), commands, (id) => { wsLayouts?.applyWorkspace(id); });
-  const captions = new CaptionButtons(q(app, '.cv-titlebar'), () => localStorage.getItem('formfabric.customTitleBar') === '1');
-  document.addEventListener('ff:title-bar', () => captions.sync());
-  document.addEventListener(PREFS_EVENT, () => captions.sync());
+  const captions = new CaptionButtons(q(app, '.cv-titlebar'));
+  document.addEventListener('ff:desktop-titlebar', (e) => { void captions.useDesktopTitlebar((e as CustomEvent<{ on: boolean }>).detail.on).then(() => native?.refresh()); });
   let agentsSent: Promise<unknown> = Promise.resolve();
   const pushAgents = (): void => {
     agentsSent = agentsSent.then(() => fetch(serviceUrl('/api/commands/agents.prefs'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ agentsAllowed: loadPrefs().agentsAllowed }) })).catch(() => undefined);
@@ -302,6 +309,12 @@ export function startApp(): void {
     exitRequested: () => { void exitApp(); },
   }).catch(() => undefined);
   document.addEventListener('ff:exit', () => { void exitApp(); });
+  startAndroid((paths) => { const path = paths.find((p) => /\.(ffbrc|dxf)$/i.test(p)); if (path) void engineReady.then(() => openPattern(path)); });
+  if (onAndroid() && formFactor() === 'phone' && layout.get() === 'split') layout.set('2d');
+  if (onAndroid()) commands.add({ id: 'app.save_copy', label: 'Save a Copy to the Device...', enabled: () => session.active, run: async () => {
+    if ((await commands.call('file.save')).result === undefined || !session.path) return;
+    await offerCopy(session.path);
+  } });
 
   status.onUnits = () => {
     const order = ['mm', 'cm', 'in'] as const;
@@ -355,7 +368,7 @@ export function startApp(): void {
 
   const mountPoint = q<HTMLElement>(app, '[data-region="workspace"]');
   mountWorkspace(mountPoint, deps);
-  const fabricDock = formfabricDock({ t, icons: { icon }, serviceUrl, language, onFail: (err) => toast(message(err), 'error') }, () => settings.show('Plugins'));
+  const fabricDock = formfabricDock({ t, icons: { icon }, serviceUrl, language, onFail: (err) => toast(message(err), 'error') }, () => settings.show('Plugins'), () => settings.show('Providers'));
   const dock = new Dock(fabricDock.adapter);
   fabricDock.attach(dock);
   dock.onTab = () => titlebar.syncDock(dock.isOpen(), dock.activeKind());
@@ -373,6 +386,11 @@ export function startApp(): void {
     else if (on !== dock.isOpen()) dock.toggle(on);
   });
   document.addEventListener('ff:dock-install', (e) => { void dock.install((e as CustomEvent<{ kind: string }>).detail.kind); });
+  document.addEventListener('ff:model-assistant', () => {
+    if (!dock.isOpen()) dock.toggle(true, 'none');
+    const name = t(MODEL_ASSISTANT_LABEL);
+    [...document.querySelectorAll<HTMLElement>('.ft-dock-tab.is-app')].find((tab) => tab.textContent?.trim() === name)?.click();
+  });
 
   const fonts = (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts;
   void Promise.race([fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).then(() => { revealApp(); void announceDesktopEntry(); void syncScale(); });

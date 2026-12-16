@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version v0.47.0" src="https://img.shields.io/badge/version-v0.47.0-f97316?style=flat-square">
+  <img alt="version v0.48.0" src="https://img.shields.io/badge/version-v0.48.0-f97316?style=flat-square">
   <img alt="Rust 1.99" src="https://img.shields.io/badge/Rust-1.99-000000?style=flat-square&logo=rust&logoColor=white">
   <img alt="TypeScript and Vite" src="https://img.shields.io/badge/TypeScript-Vite-3178C6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Linux, Windows" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux%20%C2%B7%20Windows-native-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.47.0" src="https://img.shields.io/badge/status-Live%20--%20v0.47.0-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.48.0" src="https://img.shields.io/badge/status-Live%20--%20v0.48.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -86,14 +86,16 @@
 ```sh
 ./formfabric py -m formfabric commands   # list the engine commands
 ./formfabric py my_script.py             # run a script against the engine
-./formfabric mcp                         # MCP server on stdio for Claude Code, Codex, Cursor, Antigravity and Grok
+./formfabric mcp                         # MCP server on stdio for Claude Code, Codex, OpenCode, Cursor, Antigravity and Grok Build
 ./formfabric assist                      # the assistant: size, chart, fabric, pattern, yardage, list (python3 only)
 python manual-cmd/main.py                # the same assistant w/ no install at all
 ```
 
 `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. See [`AGENTS.md`](AGENTS.md).
 
-The agent dock (Ctrl+J, Cmd+J on a Mac) holds a shell, Chat & tabs that run the real Claude Code, Codex, Cursor, Antigravity & Grok w/ formfabric's MCP server already connected, each tab w/ its own key that ends when the tab closes. A program that is not installed shows its install line & an Install button that runs the maker's installer in a new tab, then opens the program.
+The agent dock (Ctrl+J, Cmd+J on a Mac) holds a shell, Chat & tabs that run the real Claude Code, Codex, OpenCode, Grok Build, Cursor & Antigravity w/ formfabric's MCP server already connected, each tab w/ its own key that ends when the tab closes, plus Ollama w/ the model you chose. A program that is not installed shows its install line & an Install button that runs the maker's installer in a new tab, then opens the program.
+
+**Model Assistant.** Preferences, Providers picks a language model: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio or your own OpenAI-compatible address, w/ its model list & key. Keys stay in the system keychain, or encrypted in the data folder (mode 0600) where there is none. Turn the Model Assistant on there (it is off by default) & ask it in the dock's Model Assistant tab (Window, Model Assistant); it changes the garment through formfabric's own commands, each one undoable.
 
 ```sh
 ./formfabric agents install             # register formfabric w/ Claude Code, Codex, Cursor & Antigravity (--dry-run to preview)
@@ -106,7 +108,8 @@ The agent dock (Ctrl+J, Cmd+J on a Mac) holds a shell, Chat & tabs that run the 
 - **Engine:** a Rust workspace of 14 crates, with a native cloth solver (block descent and implicit) and an opt-in wgpu compute path
 - **Interface:** vanilla TypeScript and Vite, with the shared Form shell, zero flash on load and every string in 30 languages
 - **Service:** Python and FastAPI on 127.0.0.1 only, with autosave, a recovery journal and plugins
-- **Desktop:** Tauri 2, with the engine as a sidecar and the frame stream as a binary WebSocket; the Form family splash & menu bar, w/ the same menus in the native macOS menu bar
+- **Desktop:** Tauri 2, with the engine as a sidecar and the frame stream as a binary WebSocket; the Form family splash; on Linux & Windows formfabric's own titlebar w/ the menus in it (Linux: Preferences, Workspace, Use the desktop's titlebar puts them in a row under your desktop's titlebar), on macOS the menus only in the global menu bar
+- **Android:** the same window & engine in a Kotlin app, Chaquopy running the engine on 127.0.0.1 (see [Android](#android))
 - **Scripting:** a standard-library Python package, plus a Live Link that streams a USD layer to Unreal
 
 ## Download
@@ -118,6 +121,20 @@ The agent dock (Ctrl+J, Cmd+J on a Mac) holds a shell, Chat & tabs that run the 
 | Linux | [Download FormFabric for Linux](https://formai.tools/get/formfabric/linux) | [FormFabric releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formfabric-v&expanded=true) |
 
 All FormFabric builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler); this repo holds the source.
+
+## Android
+
+FormFabric for Android runs on Android 14 or newer (64-bit Arm): tablets, Samsung DeX & Chromebook-class screens first, phones too. It is the same window & engine as on a computer: the desktop layout w/ a mouse on a wide screen, a touch-sized layout on tablets & the pattern view first on phones, w/ the full menu row on each (it scrolls sideways when narrow).
+
+- **Files.** `.ffbrc` projects & DXF patterns open from Files or Share. Exports & File, Save a Copy to the Device go out through Android's save sheet.
+- **Engine.** The Rust engine is built as a Python module for Android & runs inside the app; the GPU solver stays on the desktop, the CPU solvers run.
+- **Agents.** The dock has the Model Assistant (any provider above), Ollama by its address (in Termux or on another computer) & Termux agents: Claude Code, Codex, OpenCode & Grok Build run inside Termux, and the dock lists the ones Termux has, or the two setup steps when it is not ready. The terminal, Cursor & Antigravity stay on the desktop.
+
+```sh
+setup/build_android             # release-dist/formfabric-<version>-android-arm64.apk
+```
+
+It needs Java 17, the Android SDK (`ANDROID_SDK_ROOT`), Python 3.13, Node & Rust w/ the `aarch64-linux-android` & `wasm32-unknown-unknown` targets; the NDK is installed when `NDK_HOME` is not set. The APK is signed w/ the family's release key when `FORMAI_ANDROID_KEYSTORE` and its three companions are set, w/ the debug key otherwise. See [`android/README.md`](android/README.md).
 
 ## Run it from source
 
