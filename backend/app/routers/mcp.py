@@ -96,7 +96,7 @@ class Consent(BaseModel):
 @router.get("/mcp/status")
 def status(request: Request) -> dict:
     body = {"endpoint": "/api/mcp", "engine": engine.available(), "tools": len(mcp_tools.tools()), **agents.status()}
-    if request.scope.get(window_guard.CALLER) != "agent":
+    if request.scope.get(window_guard.CALLER) == "window":
         return body
     out = {k: body[k] for k in ("endpoint", "engine", "tools", "window", "enabled", "asking", "waiting", "declined", "always")}
     waiting = agents.pending()
