@@ -2,6 +2,12 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## after v0.48.1 · 2026-12-16 · Vite 8.3.8, no version change
+
+- package.json, package-lock.json :: GHSA-p4f5-76q4-ffq7 (critical): Vite 8.3.0 to 8.3.6 lets a dev server exposed to the network run code sent to it, and `npm audit` reported it on 8.3.5, against the family rule of zero audit findings. Vite moves to 8.3.8, still an exact pin; 8.3.7 has the fix and 8.3.8 is the newest 8.3 release. Not 8.4.x, so the window stays on the minor it was built and checked with. The dev server was never exposed (`server.host` is false) and Vite does not ship in the app, so no user was at risk.
+- The lockfile is npm's output (`npm install --save-exact vite@8.3.8`); it also moves Vite's own dependencies (rolldown 1.2.16 to 1.2.19, @rolldown/pluginutils 1.0.1 to 1.1.2) and adds rolldown's optional wasm32-wasi binding with its helpers.
+- Checked: `npm ci`, `npm audit --audit-level=low` (0 vulnerabilities), `npm run typecheck` and `npm run build` pass.
+
 ## v0.48.0 · 2026-12-15 · titlebar, providers, Model Assistant, Android
 
 - index.html boot script :: decides the chrome before first paint. In Tauri: macOS gets `has-overlay-titlebar` and `has-native-menus`; elsewhere `window.__FFB_TITLEBAR__` (set by the shell's initialization script) gives `has-desktop-titlebar` or `has-caption-buttons`. On Android `__FORM_PLATFORM__` gives `data-platform="android"` and `data-form`. `has-caption-buttons` reserves the caption buttons' width in the titlebar, so nothing moves when `CaptionButtons` mounts.
