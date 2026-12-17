@@ -167,10 +167,12 @@ def test_a_window_write_without_its_own_origin_is_refused(bare):
     assert r.status_code == 403
 
 
-def test_the_agent_key_opens_the_mcp_endpoint_and_nothing_else(agent):
+def test_the_agent_key_opens_the_mcp_endpoint_and_its_status_and_nothing_else(agent):
     r = agent.post("/api/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "ping"})
     assert r.status_code == 200 and r.json()["result"] == {}
-    for method, path in (("GET", "/api/recent"), ("POST", "/api/mcp/consent"), ("GET", "/api/mcp/status"), ("POST", "/api/commands/agents.prefs")):
+    status = agent.get("/api/mcp/status")
+    assert status.status_code == 200 and status.json()["asking"] is False and "seal" not in status.json()
+    for method, path in (("GET", "/api/recent"), ("POST", "/api/mcp/consent"), ("POST", "/api/mcp/status"), ("POST", "/api/commands/agents.prefs")):
         r = agent.request(method, path, json={})
         assert r.status_code == 403, f"{method} {path}"
 
@@ -186,7 +188,9 @@ def test_the_agent_key_file_is_private_to_this_user(client):
 
 def test_without_any_key_the_mcp_endpoint_says_where_the_agent_key_lives(bare):
     r = bare.post("/api/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "ping"})
-    assert r.status_code == 403 and "mcp-agent.key" in r.json()["detail"]
+    assert r.status_code == 401 and "mcp-agent.key" in r.json()["detail"]
+    assert "Bearer" in r.headers["www-authenticate"]
+    assert r.json()["endpoint"].endswith("/api/mcp") and r.json()["keyFile"].endswith("mcp-agent.key")
 
 
 def test_a_picture_in_chat_loads_only_with_a_fresh_ticket_for_that_picture(bare, client):

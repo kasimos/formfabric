@@ -2,6 +2,11 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## unreleased - 2026-12-17 - consent prompt attention
+
+- `agent/agent-link.ts` :: `attention` - when a new MCP consent question appears, the desktop window requests critical user attention (flashes the window and taskbar button on Windows, bounces the dock on macOS, urgency on Linux) and clears it when the person answers, the question disappears or the link stops. Uses the already-granted `core:window:allow-request-user-attention` permission; no new strings.
+- `styles/agent.css` :: `.ff-consent` - the consent overlay sat at `--z-modal` (1000), below the fixed Home root at `--z-home` (10000), so questions raised while the person was on Home were rendered behind it and looked missing. It now uses `--z-overlay-modal`, above Home and the other modal bands.
+
 ## after v0.48.1 · 2026-12-16 · Vite 8.3.8, no version change
 
 - package.json, package-lock.json :: GHSA-p4f5-76q4-ffq7 (critical): Vite 8.3.0 to 8.3.6 lets a dev server exposed to the network run code sent to it, and `npm audit` reported it on 8.3.5, against the family rule of zero audit findings. Vite moves to 8.3.8, still an exact pin; 8.3.7 has the fix and 8.3.8 is the newest 8.3 release. Not 8.4.x, so the window stays on the minor it was built and checked with. The dev server was never exposed (`server.host` is false) and Vite does not ship in the app, so no user was at risk.

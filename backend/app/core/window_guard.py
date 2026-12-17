@@ -20,16 +20,13 @@ from app.core import config
 _ORIGIN = re.compile(r"^([a-z][a-z0-9+.\-]*)://(\[[0-9a-f:]+\]|[a-z0-9._\-]+)(?::([0-9]{1,5}))?$")
 _DEFAULT_PORT = {"http": 80, "https": 443}
 REFUSAL = "Only the formfabric window can do this"
-AGENT_REFUSAL = (
-    "formfabric's MCP endpoint needs its agent key (Authorization: Bearer, from mcp-agent.key in the formfabric data folder). "
-    "Connect through ./formfabric mcp, or run ./formfabric agents install."
-)
 CLAIM_CLOSED = "This engine hands its window key only to the window it opened. Open formfabric (the app, or the address ./formfabric printed in its terminal)."
 WINDOW_HEADER = "x-ffb-window"
 READS = ("GET", "HEAD")
 OPEN = ("/api/window/key", "/api/mcp/permit")
 OPEN_READS = ("/api/health", "/api/version", "/api/engine/catalogue")
 AGENT_PATHS = ("/api/mcp",)
+AGENT_READS = ("/api/mcp/status",)
 TICKET_READS = (re.compile(r"/api/chat/image/[^/]+"),)
 TICKET_LIFE = 60
 CLAIM_ENV = "FFB_WINDOW_CLAIM_CODE"
@@ -46,6 +43,21 @@ HANDSHAKE_SECONDS = 5
 
 def _digest(value: str) -> bytes:
     return hashlib.sha256(value.encode("utf-8")).digest()
+
+
+def agent_refusal() -> dict:
+    from app.core import agent_key
+
+    key = agent_key.path_in(config.data_dir())
+    endpoint = f"{config.engine_url()}/api/mcp"
+    return {
+        "detail": (
+            f"formfabric's MCP endpoint at {endpoint} needs its agent key: send Authorization: Bearer with the token from {key}. "
+            "The key and port change each launch; connect through ./formfabric mcp for a stable setup, or run ./formfabric agents install."
+        ),
+        "endpoint": endpoint,
+        "keyFile": str(key),
+    }
 
 
 _CLAIM_GIVEN = os.environ.pop(CLAIM_ENV, "").strip()
@@ -235,7 +247,7 @@ def bearer(headers) -> str | None:
 def caller(scope, headers: dict[str, str]) -> str | None:
     path = str(scope.get("path", ""))
     method = str(scope.get("method", ""))
-    if path in AGENT_PATHS:
+    if path in AGENT_PATHS or (path in AGENT_READS and method in READS):
         from app.core import agent_key
         from app.services import agents
 
@@ -258,9 +270,10 @@ def caller(scope, headers: dict[str, str]) -> str | None:
     return None
 
 
-async def _refuse(send, detail: str, status: int = 403) -> None:
-    body = json.dumps({"detail": detail}).encode("utf-8")
-    await send({"type": "http.response.start", "status": status, "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]})
+async def _refuse(send, detail: str | dict, status: int = 403, extra: list[tuple[bytes, bytes]] | None = None) -> None:
+    body = json.dumps(detail if isinstance(detail, dict) else {"detail": detail}).encode("utf-8")
+    headers = [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode()), *(extra or [])]
+    await send({"type": "http.response.start", "status": status, "headers": headers})
     await send({"type": "http.response.body", "body": body})
 
 
@@ -286,7 +299,10 @@ class WindowKeyGuard:
         headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
         who = caller(scope, headers)
         if who is None:
-            await _refuse(send, AGENT_REFUSAL if path in AGENT_PATHS else REFUSAL)
+            if path in AGENT_PATHS:
+                await _refuse(send, agent_refusal(), 401, [(b"www-authenticate", b'Bearer realm="formfabric"')])
+            else:
+                await _refuse(send, REFUSAL)
             return
         await self.app({**scope, CALLER: who}, receive, send)
 

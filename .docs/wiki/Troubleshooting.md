@@ -7,6 +7,8 @@ Start with `./formfabric doctor`: it checks the toolchain, the installs and the 
 | 503, "engine module is not built" | the `ffb_engine` Python module is missing or stale | `./formfabric engine build`, then restart the service |
 | A new command is missing in menus, MCP or the skill | the engine was not rebuilt or the reference not synced | `./formfabric engine build`, then `./formfabric agents sync` |
 | Window opens but nothing draws; 401 or 403 on `/api/` | the page was opened without this launch's claim address, or the key went to another page | open the `formfabric window: open ...#claim=...` address the launcher printed in its terminal, or restart `./formfabric boot`; the service gives its key only to the page that brings that one-time code |
+| 401 on `POST /api/mcp` | an outside HTTP agent sent no agent key or the one from an earlier launch | send `Authorization: Bearer` with the token in `mcp-agent.key` from the data folder; the port and key change each launch, so use `./formfabric mcp` (stdio) for a saved configuration |
+| A changing tool waits with no prompt visible | the formfabric window is behind other windows or minimised | check the taskbar: a new question flashes the formfabric window; read `GET /api/mcp/status` with the agent key to see whether a question is waiting or was declined |
 | Port already in use | 8380 or 5380 taken | stop the other process or set `FFB_PORT` and `FFB_FRONTEND_PORT`; the Vite HMR port is the frontend port plus one |
 | `sample_load` fails with `unsaved_changes` | the open project has edits | save, or pass `force` true after asking the person |
 | The drape does nothing | no placement, or cloth not built | `sim_reset` first; place panels with `place_panel` or `arrange_place` when the garment is hand-drafted |

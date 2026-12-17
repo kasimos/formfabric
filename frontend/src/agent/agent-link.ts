@@ -33,6 +33,7 @@ export class AgentLink {
   private answered = new Set<string>();
   private timer = 0;
   private guard = 0;
+  private alerting = false;
   onChange: (() => void) | null = null;
   shouldWait: () => boolean = () => false;
 
@@ -60,7 +61,16 @@ export class AgentLink {
     window.clearInterval(this.timer);
     window.clearTimeout(this.guard);
     this.timer = 0;
+    this.attention(false);
     this.dialog.remove();
+  }
+
+  private attention(on: boolean): void {
+    if (this.alerting === on || !('__TAURI_INTERNALS__' in window)) return;
+    this.alerting = on;
+    void import('@tauri-apps/api/window')
+      .then((m) => m.getCurrentWindow().requestUserAttention(on ? m.UserAttentionType.Critical : null))
+      .catch(() => undefined);
   }
 
   private async tick(): Promise<void> {
@@ -89,6 +99,7 @@ export class AgentLink {
     if (!consent) {
       this.current = '';
       this.dialog.hidden = true;
+      this.attention(false);
       return;
     }
     if (consent.id === this.current) return;
@@ -98,6 +109,7 @@ export class AgentLink {
     this.alwaysButton.hidden = !consent.always;
     this.hold();
     this.dialog.hidden = false;
+    this.attention(true);
   }
 
   private hold(): void {
@@ -112,6 +124,7 @@ export class AgentLink {
     this.answered.add(id);
     this.current = '';
     this.dialog.hidden = true;
+    this.attention(false);
     await fetch(this.link.url('/api/mcp/consent'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, choice }) }).catch(() => undefined);
   }
 }

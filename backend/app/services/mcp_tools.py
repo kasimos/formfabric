@@ -15,13 +15,15 @@ INSTRUCTIONS = (
     "Files: give full absolute paths. Agents read and write inside formfabric's Agent folder (in its data folder) and the folders the person "
     "granted; any other path is asked about every time, and a file that already exists is never replaced. "
     "The assist_ tools are the formfabric assistant: sizes in 13 size systems, fabric advice, and sewing plans for 52 garments; "
-    "they only answer, change nothing, and work even when the engine is not built."
+    "they only answer, change nothing, and work even when the engine is not built. "
+    "Over HTTP, GET /api/mcp/status with the same Authorization header reports whether the window is live and whether a consent question is waiting or declined."
 )
 HINTS = ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint")
 ASK_ARGS_MAX = 20_000
 HIDDEN = ("Cc", "Cf", "Zl", "Zp", "Co", "Cs", "Cn")
 SECRET_KEYS = ("token", "password", "secret", "api_key", "apikey")
 SNAPSHOT = Path(__file__).resolve().parents[3] / "python" / "formfabric" / "catalogue.json"
+READ_WHEN_EMPTY = frozenset({"sim.settings", "view.units"})
 
 
 class ToolContractError(RuntimeError):
@@ -200,8 +202,14 @@ def path_keys(name: str, tool: dict, spec: dict | None = None, at: tuple[str, ..
     return found
 
 
-def _asks(tool: dict, plan) -> bool:
-    return bool(plan and plan.outside) or not (tool.get("annotations") or {}).get("readOnlyHint")
+def _reads_only(name: str, args: dict, tool: dict) -> bool:
+    if (tool.get("annotations") or {}).get("readOnlyHint"):
+        return True
+    return not args and command_of(name) in READ_WHEN_EMPTY
+
+
+def _asks(tool: dict, plan, name: str, args: dict) -> bool:
+    return bool(plan and plan.outside) or not _reads_only(name, args, tool)
 
 
 async def _asked(ask, name: str, said: str, outside: bool) -> str | None:
@@ -230,7 +238,7 @@ async def call(name: str, args: dict, tool: dict, ask, who: str = "") -> dict:
         return refusal(str(exc))
     title = tool.get("title") or name
     outside = bool(plan and plan.outside) or command_of(name) in agent_paths.STORED_WRITES
-    if _asks(tool, plan):
+    if _asks(tool, plan, name, args):
         refused = await _asked(ask, name, question(name, title, args, plan, keys), outside)
         if refused:
             return refusal(refused)
