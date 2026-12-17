@@ -38,7 +38,6 @@ SWITCHED_OFF = "Agents are switched off in formfabric (Preferences, Plugins, All
 NO_WINDOW = "The formfabric window is not open, so nobody can approve this call and it was not made. Read-only tools still work. Ask the person to open formfabric, then retry."
 BUSY = "Four questions are already waiting in the formfabric window. Wait for the person to answer them, then retry."
 NO_ANSWER = "Nobody answered the question in the formfabric window within 90 seconds, so the call was not made. Ask the person to check the window, then retry."
-CANCELLED = "The question was cancelled before anyone answered it in the formfabric window, so the call was not made. Ask the person to check the window, then retry."
 DECLINED = "The person declined {tool} in the formfabric window. Do not retry unless they ask you to."
 
 _last_poll = 0.0
@@ -139,7 +138,7 @@ async def permit(tool: str, inapp: bool = False, question: str = "", paths: bool
     except asyncio.CancelledError:
         if item in _queue:
             _queue.remove(item)
-        return CANCELLED
+        raise
     if item["answer"] == "always":
         ALWAYS_TOOLS.add(tool)
     if item["answer"] in ("once", "always"):
