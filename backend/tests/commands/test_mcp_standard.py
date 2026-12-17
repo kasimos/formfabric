@@ -130,7 +130,7 @@ def test_every_api_read_but_a_short_named_list_refuses_a_caller_without_a_key(ap
             continue
         concrete = path.replace("{", "").replace("}", "")
         r = bare.get(concrete)
-        if r.status_code != 403:
+        if r.status_code != (401 if path in window_guard.AGENT_READS else 403):
             answered.append(f"{path} {r.status_code}")
     assert not answered, "reads that answer a caller with no key: " + ", ".join(answered)
     assert set(window_guard.OPEN_READS) == {"/api/health", "/api/version", "/api/engine/catalogue"}

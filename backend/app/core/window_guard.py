@@ -299,7 +299,7 @@ class WindowKeyGuard:
         headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
         who = caller(scope, headers)
         if who is None:
-            if path in AGENT_PATHS:
+            if path in AGENT_PATHS or (path in AGENT_READS and method in READS):
                 await _refuse(send, agent_refusal(), 401, [(b"www-authenticate", b'Bearer realm="formfabric"')])
             else:
                 await _refuse(send, REFUSAL)
