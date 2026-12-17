@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.48.2 · 2026-12-17
+
+A small fix release for agents and the consent question, from kasimos's report and pull request (#47, #48).
+
+### Fixed
+
+- The question that asks whether an agent may change the garment showed behind the Home screen, so it looked as if no question came (#47, on Windows 11 and on every system). It now shows above everything, and the window and its taskbar button flash until it is answered.
+- An agent connecting over HTTP without its key, or with one from an earlier launch, is now told where the endpoint and the key file are, with a standard 401 answer.
+
+### Improved
+
+- Agents can read whether the window is open and whether a question is waiting or was declined, over HTTP with the same key they use for the tools.
+- `sim_settings` and `view_units` with no arguments only read, so they answer without asking.
+
 ## v0.48.1 · 2026-12-16
 
 A small fix release.

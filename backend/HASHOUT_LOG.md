@@ -2,7 +2,7 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
-## unreleased - 2026-12-17 - MCP discovery, read-only getters, shutdown and status
+## v0.48.2 · 2026-12-17 · MCP discovery, read-only getters, shutdown and status (kasimos, #48)
 
 - `core/window_guard.py` :: `agent_refusal`, `AGENT_READS` - `POST /api/mcp` without a valid key now answers 401 with `WWW-Authenticate: Bearer realm="formfabric"` and JSON naming the live endpoint and the absolute `mcp-agent.key` path; the old 403 with only the folder name made HTTP discovery guesswork. `GET /api/mcp/status` accepts the agent bearer key (and still the window key); other methods and routes stay closed. A `GET` or `HEAD` of the status route with no valid key gets the same 401, Bearer challenge and body as `/api/mcp`, since agents are pointed at it; before, it still answered the old 403 "Only the formfabric window can do this". The window's own read (Preferences, the seal note) treats any non-OK answer the same, so it is unaffected. Ports and keys still rotate every launch by design, so the body and wiki point saved configurations at `./formfabric mcp`.
 - `routers/mcp.py` :: `status` - an agent caller gets `window`, `enabled`, `asking`, `waiting`, `declined`, `always` and `pending` (`tool`, `who`, `always`, `asked`), without the preference seal fields the window reads.

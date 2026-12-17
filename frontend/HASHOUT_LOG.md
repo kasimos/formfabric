@@ -2,7 +2,7 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
-## unreleased - 2026-12-17 - consent prompt attention
+## v0.48.2 · 2026-12-17 · consent prompt attention (kasimos, #48)
 
 - `agent/agent-link.ts` :: `attention` - when a new MCP consent question appears, the desktop window requests critical user attention (flashes the window and taskbar button on Windows, bounces the dock on macOS, urgency on Linux) and clears it when the person answers, the question disappears or the link stops. Uses the already-granted `core:window:allow-request-user-attention` permission; no new strings.
 - `styles/agent.css` :: `.ff-consent` - the consent overlay sat at `--z-modal` (1000), below the fixed Home root at `--z-home` (10000), so questions raised while the person was on Home were rendered behind it and looked missing. It now uses `--z-overlay-modal`, above Home and the other modal bands.
